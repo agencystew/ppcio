@@ -62,6 +62,9 @@ def col(row, names):
 
 def norm_stage(raw):
     s = str(raw or "").strip().lower()
+    # Junk first: "unqualified", "disqualified" and "not qualified" hold the word "qualified" (review, 28 Nov).
+    if any(w in s for w in ("spam", "junk", "disqual", "unqual", "not qualified", "non-qualified", "invalid", "out of area", "wrong number")) or s == "dq":
+        return "junk"
     if any(w in s for w in ("won", "closed-won", "closed won", "customer", "booked job", "signed", "sale")):
         return "won"
     if any(w in s for w in ("sql", "qualified", "opportunity", "demo booked", "quote sent", "proposal")):
@@ -119,8 +122,9 @@ def analyze_lead_quality(ads_rows, crm_rows, currency="$", currency_code="USD"):
             tot_won += 1
             tot_won_rev += val
 
-        if gclid and st in ("sql", "won"):
-            oct_records.append({"gclid": gclid, "stage": st, "time": ts or "2026-11-01 12:00:00", "actual_val": val})
+        # Google needs the real conversion time. A row with no date is never uploaded (review, 28 Nov: every row got one fixed date).
+        if gclid and st in ("sql", "won") and ts:
+            oct_records.append({"gclid": gclid, "stage": st, "time": ts, "actual_val": val})
 
     avg_deal = round(tot_won_rev / tot_won, 2) if tot_won > 0 else 0.0
     sql_close_rate = (tot_won / tot_sql) if tot_sql > 0 else 0.0
