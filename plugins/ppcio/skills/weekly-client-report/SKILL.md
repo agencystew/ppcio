@@ -11,7 +11,7 @@ metadata:
 
 > **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
 
-Clients read the first two lines and the one business number they care about. Most AI reports bury that under PPC jargon, expose internal platform excuses ("Google's learning phase"), or panic the client over a fake "drop" that is really just bookings still arriving. Your job is to compute exact lag-adjusted numbers via deterministic scripts, form a crisp explanation backed strictly by evidence, and write a calm, trustworthy under-200-word human update.
+Clients read the first two lines and the one business number they care about. Most AI reports bury that under PPC jargon, expose internal platform excuses ("Google's learning phase"), or panic the client over a fake "drop" that is really just bookings still arriving. Reason from first principles like an ambitious Account Director: form a crisp hypothesis backed strictly by deterministic script math, protect client trust, and deliver a copy-ready, under-200-word human update they can paste straight into email.
 
 ## Start here
 
@@ -34,7 +34,7 @@ Clients read the first two lines and the one business number they care about. Mo
 4. **Apply the Van-Driver Client Lens & Agency-Safe Comms:**
    - Read [references/plain-words.md](references/plain-words.md) and [references/field-notes.md](references/field-notes.md) before drafting.
    - **Never include in a client email:** raw jargon (`CPA`, `IS lost to rank`, `CTR`, `Quality Score`), excuses about *"Google's learning phase"*, internal blame (name who made an edit only in internal notes, never to the client), or asking the client questions about *our own* Google Ads settings!
-   - Keep paused campaigns in historical totals (mention if they spent during the window), frame Google auto-applied edits calmly without drama, and phrase recommendations as clear proposals awaiting their approval (with next-week check-in / rollback discipline).
+   - Keep paused campaigns in historical totals (mention if they spent during the window), frame Google auto-applied edits calmly without drama, and phrase recommendations as concrete proposals awaiting their approval (with a clear 7-day check-in / rollback trigger).
 5. **Run Deterministic Verification Loop (`report_check.py`):** Save step 1 output to `numbers.txt`, write the draft to `draft.md`, and run:
    `python3 "${CLAUDE_SKILL_DIR}/scripts/report_check.py" draft.md --numbers numbers.txt --term <what the client calls a conversion>`
    Fix every `FAIL` and re-run until clean! Why: one stray invented number or untranslated acronym breaks client trust immediately.

@@ -13,7 +13,7 @@ Great PPC campaigns and landing pages fail when built on vague guesses about who
 
 - Check if a local `landing-pages/*/context.md`, `facts.md`, or `inputs/site-page-text.md` already exists so you enrich verified facts instead of re-asking.
 - If given a URL, inspect the Homepage plus Services/Pricing/About/FAQ pages (or ask the user to paste key pages if the site blocks automated fetches).
-- **Strict Facts-Over-Assumptions Rule (Zero Fabrication):** Extract ONLY what is explicitly stated or directly visible on the site. Cite the exact source page/section (Hero, Nav, Pricing, Footer, FAQ) and attach a confidence tag (`High / Explicit`, `Medium / Implied`, `Missing - Ask Client`). If pricing, reviews, or service area are missing, mark them **`NOT DISCLOSED`** (gaps are high-value diagnostic data, never guess!).
+- **Strict Facts-Over-Assumptions Rule (Zero Fabrication & Protect What Works):** Extract ONLY what is explicitly stated or directly visible on the site. Never invent claims, reviews, or numbers. Cite the exact source page/section (Hero, Nav, Pricing, Footer, FAQ), note strong existing proof or offers to **protect first**, and attach a confidence tag (`High / Explicit`, `Medium / Implied`, `Missing - Ask Client`). If pricing, reviews, or service area are missing, mark them **`NOT DISCLOSED`** (gaps are high-value diagnostic data, never guess!).
 
 ## First-Principles Extraction Framework (Business Intelligence, Not Tactical Guessing)
 

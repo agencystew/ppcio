@@ -28,9 +28,11 @@ Ask **at most 3 short plain-English questions** (or jump straight to diagnosis i
 
 When they share an existing audit doc, critique it honestly first: expose missing Brand separation, menu-path teases (*"Open Google Ads > Campaigns"*), missing tracking-first dependency locks, confected `/100` scores, or low-sample noise.
 
-## Step 2. Harvest Real Brand & Run Deterministic Ops Engine
+## Step 2. Harvest Real Brand & Run Deterministic Ops Engine (Or Instant 90-Second MCC Demo)
 
 Never invent generic themes and never hand-wave dependency gating! Run both truth scripts first:
+0. **No MCC CSV handy yet? Run the 90-second Real-Brand Instant Demo:** If they want to experience the Agency OS Studio immediately with only their organization's website URL, seed a realistic 4-account MCC dataset (quiet-gap broken tracking, LP leak, Broad waste, healthy winner, labeled `DEMO`):
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/demo_seed.py" --mode ops --out-dir ops`
 1. **Harvest real website brand tokens:**
    `node "${CLAUDE_SKILL_DIR}/scripts/brand_harvest.cjs" --out-dir ops --org "<Org>" [--url "<https://...>"] [--accent "<#hex>"] [--polarity <light|dark>]`
 2. **Build `ops_state.json` + Batch Queue & Google Ads Editor CSV Exports:**
@@ -48,6 +50,7 @@ Follow [steps/4-versions.md](steps/4-versions.md) and [TASTE.md](TASTE.md) compl
    - `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" verify-dom ops/final/page.html --state ops/ops_state.json`
    - `python3 "${CLAUDE_SKILL_DIR}/scripts/verify_audit.py" --draft ops/final/page.html --state ops/ops_state.json --type <lead_gen|ecommerce|saas>`
    Open `ops/final/shots/desktop.png` and `phone.png`, score every `TASTE.md` dimension, and iterate until every score clears 9/10. Also compile `ops/audit-summary.md` through `verify_audit.py`.
+4. **Launch the Live Unified Studio Server:** Run `node "${CLAUDE_SKILL_DIR}/scripts/studio_serve.cjs" . --focus ops` so the team can switch between all 4 Ops OS versions, toggle Desktop/Phone 390px, download Google Ads Editor CSVs, and send change requests straight back to chat.
 
 ### Weak 5/10 vs. 10/10 Agent-to-Agent Ops OS Delivery
 

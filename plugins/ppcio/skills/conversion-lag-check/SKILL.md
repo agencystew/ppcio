@@ -48,7 +48,7 @@ Missing-data guardrails (zero fabrication):
 
 ## Guardrails & Closed-Loop Self-Check (Run Before Answering)
 
-- **Read-only restraint:** Never pause or edit bids/budgets; never call a drop real on the newest 1 to 3 days alone; keep paused/removed campaigns in every historical total (dropping them understates past spend/conversions); always name the exact conversion column (`Conversions` vs. `All conv.`).
+- **Read-only restraint (protect what works first):** Never pause or edit bids/budgets while conversions are still settling; never call a drop real on the newest 1 to 3 days alone; keep paused/removed campaigns in every historical total (dropping them understates past spend/conversions); always name the exact conversion column (`Conversions` vs. `All conv.`), and never invent or fabricate missing lag numbers.
 - **Self-critique before sending:**
   1. **Math & totals check:** Does the script's totals check report OK (or is any mismatch explained)? Did I report the 90% lag-adjusted range (never a false-precision single number) and state whether lag was measured or assumed?
   2. **Competing-hypothesis check:** Did I rule out Brand distortion, small-sample Poisson noise, and tag breakage (`conversion-tracking-planner`) before blaming campaign performance?

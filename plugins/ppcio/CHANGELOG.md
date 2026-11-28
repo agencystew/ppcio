@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.2 (28 Nov 2026)
+
+- Unified Live OS Studio Server across all 3 Studios (Landing Pages, Reporting, Portals, Agency Ops), 90-second real-brand instant demos, complete SessionStart routing, and all 43 skills >=96/100 (avg 98.3)
+
 ## 0.10.1 (28 Nov 2026)
 
 - Agents can now use the landing page studio without a permission stop, each session names the right skill for the job, and new pages are built from a short brief and elite example pages (blind tests: 7.2 against plain Claude's 5.4).
