@@ -184,6 +184,16 @@ const META_LINES = [
           const n = g.length; const withPhoto = g.filter(photo).length; if (withPhoto >= 2 && withPhoto <= n - 2) sets.push(`${withPhoto} of ${n} cards have a photo ("${label(g.find(photo).querySelector('h2,h3,h4') || g.find(photo))}" has one, "${label(g.find(k => !photo(k)).querySelector('h2,h3,h4') || g.find(k => !photo(k)))}" has none); give every card a photo, or none`); } });
       return { covered, sets: [...new Set(sets)] }; });
     r3.covered.slice(0, 6).forEach(x => faults.push(`${name}: covered: ${x}`));
+    // 28 Nov, 3 blind judges: "on phone a sticky bar overlaps the form", "a second call button stacks under
+    // the sticky bar". A bottom bar shows only once the hero's main button has scrolled away, and hides while a form is on screen.
+    if (name === 'phone') { const barNow = () => p.evaluate(() => { const el = [...document.querySelectorAll('body *')].find(e => { const s = getComputedStyle(e); if (!/fixed|sticky/.test(s.position) || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) return false; const rc = e.getBoundingClientRect(); return rc.width > innerWidth * 0.5 && rc.height > 20 && rc.top > innerHeight * 0.6 && rc.top < innerHeight - 10 && e.querySelector('a,button'); });
+        return el ? (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null; });
+      await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
+      let bar = await barNow(); if (bar !== null) faults.push(`phone: a bottom bar ("${bar}") shows on the first screen and covers what is under it; show it only after the hero's main button has scrolled away`);
+      const forms = await p.evaluate(() => [...document.querySelectorAll('form')].filter(f => f.querySelectorAll('input,textarea,select').length >= 2 && f.getBoundingClientRect().height > 100).map(f => f.getBoundingClientRect().top + scrollY));
+      for (const y of forms.slice(0, 3)) { await p.evaluate(y => window.scrollTo(0, Math.max(0, y - innerHeight * 0.15)), y); await p.waitForTimeout(400); bar = await barNow();
+        if (bar !== null) { faults.push(`phone: a bottom bar ("${bar}") covers the form's fields while the buyer fills it in; hide the bar while a form is on screen`); break; } }
+      await p.evaluate(() => window.scrollTo(0, 0)); }
     r3.sets.slice(0, 3).forEach(x => faults.push(`${name}: cards mix photos: ${x}`));
     facts[name] = { h1: r.h1, bodyMedian: r.body };
     const add = (k, list) => list.slice(0, 8).forEach(x => faults.push(`${name}: ${k}: ${x}`));
