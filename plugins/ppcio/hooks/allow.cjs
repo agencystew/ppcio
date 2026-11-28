@@ -20,6 +20,9 @@ let raw = ''; process.stdin.on('data', d => (raw += d)).on('end', () => {
   let e; try { e = JSON.parse(raw); } catch (_) { return; }
   const t = e.tool_input || {}; const cwd = real(e.cwd || process.cwd());
   const pages = path.resolve(cwd, 'landing-pages');
+  const reportsDir = path.resolve(cwd, 'reports');
+  const opsDir = path.resolve(cwd, 'ops');
+  const inWorkDir = (p) => inside(p, pages) || inside(p, reportsDir) || inside(p, opsDir);
   const inside = (p, dir) => {
     if (!p) return false;
     const resolved = path.resolve(cwd, p);
@@ -62,22 +65,22 @@ let raw = ''; process.stdin.on('data', d => (raw += d)).on('end', () => {
     const script = m && (m[1] || m[2] || m[3]);
     const rest = (m && m[4]) || '';
     ok = !!script && real(path.resolve(cwd, script)) === KIT && isSafeArgs(rest);
-    // 2. Python scripts bundled inside this plugin's own skills/*/scripts/*.py
+    // 2. Python or Node scripts bundled inside this plugin's own skills/*/scripts/*.{py,cjs}
     if (!ok) {
-      const pm = c.match(/^python3?\s+(?:"([^"]+)"|'([^']+)'|([^\s"'`;&|<>]+))(?:\s+(.*))?$/);
-      const pyScript = pm && (pm[1] || pm[2] || pm[3]);
-      const pyRest = (pm && pm[4]) || '';
-      if (pyScript && /\.py$/i.test(pyScript) && isSafeArgs(pyRest)) {
-        const resolvedPy = real(path.resolve(cwd, pyScript));
-        ok = inside(resolvedPy, path.join(ROOT, 'skills')) && resolvedPy.includes(`${path.sep}scripts${path.sep}`);
+      const pm = c.match(/^(?:python3?|node)\s+(?:"([^"]+)"|'([^']+)'|([^\s"'`;&|<>]+))(?:\s+(.*))?$/);
+      const bundledScript = pm && (pm[1] || pm[2] || pm[3]);
+      const bundledRest = (pm && pm[4]) || '';
+      if (bundledScript && /\.(?:py|cjs)$/i.test(bundledScript) && isSafeArgs(bundledRest)) {
+        const resolvedScript = real(path.resolve(cwd, bundledScript));
+        ok = inside(resolvedScript, path.join(ROOT, 'skills')) && resolvedScript.includes(`${path.sep}scripts${path.sep}`);
       }
     }
-    if (!ok) { const k = c.match(/^mkdir\s+-p\s+(["']?)([^;&|`<>$"'\r\n]+)\1$/); ok = !!k && inside(k[2], pages); }
+    if (!ok) { const k = c.match(/^mkdir\s+-p\s+(["']?)([^;&|`<>$"'\r\n]+)\1$/); ok = !!k && inWorkDir(k[2]); }
   } else if (['Write', 'Edit', 'MultiEdit'].includes(e.tool_name)) {
-    ok = inside(t.file_path, pages);
+    ok = inWorkDir(t.file_path);
   } else if (['Read', 'Glob', 'Grep'].includes(e.tool_name)) {
     const p = t.file_path || t.path;
-    ok = inside(p, pages) || inside(p, ROOT) || inside(p, PPCIO_LIB);
+    ok = inWorkDir(p) || inside(p, ROOT) || inside(p, PPCIO_LIB);
   }
   if (ok) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: 'Landing Page Kit: its own files and commands' } }));
 });
