@@ -15,11 +15,14 @@ Use this path when the buyer wants the report itself now: "build the report I se
 - Read the account like a senior PPC manager before you design. Find the one thing that limits results (budget, searches, click cost, the page or tracking) and prove it with 2 numbers.
 - Read every search term. A term for a different buyer is waste even when it looks relevant: "stag" for a hen business, "jobs" or "free" for a paid service, a city they do not serve. Name each one with its cost.
 - Read every live ad against their website. A price, offer, date or place in an ad that the site does not match costs trust and money: quote both ("Ad: from £150pp. Site: from £299pp").
-- Before you design, sweep 4 things and write what you find in `reports/<slug>/findings.md`. Each one goes in the report when it costs money or trust:
+- Before you design, sweep 6 things and write what you find in `reports/<slug>/findings.md`. Each one goes in the report when it costs money or trust:
   1. Wrong-buyer search terms, with their cost.
   2. Every live ad against the site: prices, offers, dates ("2026 Dates Booking Fast"), places it names that the account does not serve, and claims the site does not make.
   3. Tracking: do conversions count real enquiries? A conversion value that is a round placeholder (for example £200 on 33 conversions) means the account cannot see revenue. Say so and say the fix.
   4. Dead ad groups and keywords with no impressions, and why.
+  5. Ads against each other in the same ad group: name the winner with both conversion rates ("new Bath ad 25%, old ad 7%").
+  6. How much of the spend the search terms report shows. When it is under 80%, say what share you can see.
+- Act, do not watch. A search term that is clearly for another buyer is added as a negative keyword now, and the report says so. "Watching" is only for a term that could still convert.
 - Name each campaign and ad group as it is named in the account, then say in plain words what it targets only when the data shows it.
 - Say what you changed or will change, and what the client must decide. One decision, with the cost and the expected result.
 

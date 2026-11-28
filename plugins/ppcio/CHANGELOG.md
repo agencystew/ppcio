@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.6 (28 Nov 2026)
+
+- Client reports: compare ads in the same ad group, say how much spend the search terms show, add clear wrong-buyer terms as negatives
+
 ## 0.10.5 (28 Nov 2026)
 
 - Plain words everywhere; client reports in the real brand with a full account sweep; safer lead, profit and rollback tools
