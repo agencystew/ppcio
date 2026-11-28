@@ -24,9 +24,11 @@ Ask **at most 3 short plain-English questions** (or jump straight in if they alr
 
 When they share an existing report, critique it sharply first: expose Brand-padded ROAS, missing pacing-vs-return verdicts, unadjusted last-3-day lag dips, or vanity metric walls so they immediately feel the gap.
 
-## Step 2. Harvest Real Brand & Lock Deterministic `facts.json`
+## Step 2. Harvest Real Brand & Lock Deterministic `facts.json` (Or Instant 90-Second Demo)
 
 Never invent generic themes and never hand-calculate report figures! Run both truth scripts first:
+0. **No CSV handy yet? Run the 90-second Real-Brand Instant Demo:** If they want to see what the Reporting Studio looks like right away with only their agency website URL, seed a realistic sample plumbing dataset (`clearflw` typo, 107% overspend, Broad leak, labeled `DEMO`):
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/demo_seed.py" --mode reporting --out-dir reports/demo-clearflow`
 1. **Harvest real website brand tokens** (and stage any current report for side-by-side contrast):
    `node "${CLAUDE_SKILL_DIR}/scripts/brand_harvest.cjs" --out-dir reports/<slug> --org "<Brand>" [--url "<https://...>"] [--current-report <path>] [--accent "<#hex>"] [--polarity <light|dark>]`
 2. **Build immutable `_week`-locked `facts.json`** (fuzzy Brand stripping, 12-week own-normal, scale elasticity, MTD pacing verdict, plain-English change translation, Safety Hold check):
@@ -44,8 +46,9 @@ Follow [steps/4-versions.md](steps/4-versions.md) and [TASTE.md](TASTE.md) compl
    - `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" verify-dom reports/<slug>/final/page.html --facts reports/<slug>/facts.json`
    - `python3 "${CLAUDE_SKILL_DIR}/scripts/verify_report.py" --facts reports/<slug>/facts.json --draft reports/<slug>/final/page.html`
    Open `final/shots/desktop.png` and `phone.png`, score every `TASTE.md` dimension, and iterate until every score clears 9/10.
-4. **Package the winning bespoke HTML into the `$0/mo` multi-client static portal:**
-   `python3 "${CLAUDE_SKILL_DIR}/scripts/portal_pack.py" --html reports/<slug>/final/page.html --facts reports/<slug>/facts.json --portal reports/portal-dist --agency "<Brand>" --brand-json reports/<slug>/inputs/brand.json`
+4. **Package the winning bespoke HTML into the `$0/mo` multi-client static portal & open the Live Unified Studio:**
+   - `python3 "${CLAUDE_SKILL_DIR}/scripts/portal_pack.py" --html reports/<slug>/final/page.html --facts reports/<slug>/facts.json --portal reports/portal-dist --agency "<Brand>" --brand-json reports/<slug>/inputs/brand.json`
+   - Start the live unified Studio server (`node "${CLAUDE_SKILL_DIR}/scripts/studio_serve.cjs" . --focus reports/<slug>`) so they can browse all 4 versions, toggle Desktop/Phone 390px, open the `$0/mo` portal, and send change requests straight back into chat.
 
 ### Weak 5/10 vs. 10/10 Agent-to-Agent Studio Delivery
 

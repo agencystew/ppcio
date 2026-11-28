@@ -28,7 +28,7 @@ They asked what PPC.io does. Answer that first, for any business, with this text
 2. **Your PPC Operations & Audit Team (4 specialist agents + 19 forensic engines).** Runs deterministic Python engines for 90-day causal audits, Morning Ops risk triage, tracking-first dependency locking + Google Ads Editor CSV exports, PMax incremental P&L, budget pacing, spend-weighted Quality Score, and CPC forensics, then designs 4 bespoke branded Ops & Audit web apps (Morning Ops Cockpit, 6-Tab Causal Workbench, Opportunity Pitch Board, Unified Agency OS) verified by a blind critic and 6 audit gates.
 3. **Your Client Reporting Team (3 specialist agents).** Replaces TapClicks and bloated PDF dumps for agencies and in-house teams: harvests your real website brand, strips fuzzy Brand typos into `_week`-locked `facts.json` with automatic Safety Holds, designs 4 bespoke branded interactive reporting web apps side by side, runs a blind visual + truth critic, and packages the winner into a `$0/mo` token-gated multi-client static portal.
 
-Drop your website URL below and I'll show you the top 3 things costing you leads in about 2 minutes (or drop any Google Ads CSV right now). Also, do you run Google Ads for yourself or for clients?"
+Drop your website URL below and I'll show you the top 3 things costing you leads in about 2 minutes (or drop your agency URL alone to preview a live 90-second Client Reporting or Agency Ops Studio demo built natively in your brand, or drop any Google Ads CSV right now). Also, do you run paid search for yourself or for clients?"
 
 ## 3. The first result (about 2 minutes)
 
