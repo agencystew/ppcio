@@ -1,9 +1,9 @@
 #!/bin/bash
 # PPC.io: tell the agent at the start of each session which skill does each job.
 # Clean runs 28 Nov: "Audit my account" and "build a page for my client" ran with no PPC.io skill.
-MSG='PPC.io is installed (24 pre-trained specialist agents, 3 closed-loop 4-version Studios, 44 workflows, 23 deterministic engines). For any paid-search, CRO, landing page, reporting, MER/CFO, CRM lead-quality, or agency ops job, load the matching ppcio skill with the Skill tool BEFORE reading data or writing anything. Blind head-to-head tests prove skill-backed runs outperform plain AI by +1.8 to +2.0 points.
+MSG='PPC.io is installed. For any Google Ads, landing page, reporting or agency job, load the matching ppcio skill with the Skill tool BEFORE you read data or write anything. Never tell the user how many agents, scripts or workflows PPC.io has: say what it gets them. The skill for each job:
 - Landing page (audit, rebuild, improve, new offer, A/B variants, agency batch): ppcio:landing-page
-- Client reporting, TapClicks/Swydo/Looker replacement, $0/mo client portal (or instant real-brand demo without a CSV): ppcio:reporting-studio
+- Any client report, monthly or weekly report, dashboard a client sees, or reporting portal: ppcio:reporting-studio (never client-report-dashboard for a client)
 - Multi-account agency ops, Monday triage, internal audit workbench, Pre-Flight Rollback CSVs (or instant MCC demo): ppcio:agency-os-studio
 - Cross-channel Google + Meta MER, attribution over-claim gap, nCAC, Meta-to-Brand halo, CFO profit P&L: ppcio:cross-channel-mer-cfo
 - CRM lead quality, junk-lead traps, Cost/SQL, GCLID Offline Conversion (OCT) values & CSV: ppcio:lead-gen-quality

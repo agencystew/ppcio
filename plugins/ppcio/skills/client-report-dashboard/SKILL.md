@@ -1,6 +1,6 @@
 ---
 name: client-report-dashboard
-description: "Build a polished, self-contained interactive HTML Google Ads client performance dashboard (KPI cards with sparklines, brand vs. non-brand split, budget pacing bar, campaign table, bad-news-first executive narrative, and optional multi-client static portal hub) in the user's own agency or client branding across 4 selectable design themes. Use when someone asks for a visual HTML client report, interactive dashboard, or shareable reporting portal from CSV exports or live data. Not for short Monday client emails (use weekly-client-report) or internal manager triage (use weekly-pulse)."
+description: "Internal only: a quick unbranded HTML dashboard template of Google Ads KPIs, for when the user asks for a plain template by name. For any report a client or boss will see, use the reporting-studio skill instead."
 ---
 
 # Interactive Client Report Dashboard & Portal

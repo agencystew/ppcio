@@ -1,6 +1,6 @@
 ---
 name: reporting-studio
-description: "Agent-to-Agent Client Reporting Studio for agencies and in-house teams that replaces TapClicks, Swydo, and Looker Studio PDFs: harvests your real website brand (logo, exact colors, webfonts, polarity), builds an immutable _week-locked facts.json from messy Google Ads CSVs, unleashes your AI to design 4 genuinely bespoke branded interactive reporting prototypes in parallel, renders a desktop+phone visual comparison board, runs a closed-loop Visual + Truth Critic (verify_report.py + verify-dom), and packages the winner into a $0/mo token-gated multi-client static portal. Use when building, upgrading, or automating client or executive PPC reporting. Not for a single quick Monday email only (use weekly-client-report)."
+description: "The client report studio for agencies and in-house teams. Builds the Google Ads report a client actually reads, in the real brand of the agency or the client (logo, colours, fonts), with every figure computed from their data and a plain diagnosis of what limits results. Use for any report, dashboard or monthly or weekly update a client or boss will see: \"build my client report\", \"monthly report\", \"report for my client\", \"replace our Looker/TapClicks report\", \"reporting portal for my clients\"."
 ---
 
 # Client Reporting Studio (Replace TapClicks & PDF Dumps Forever)
@@ -8,6 +8,11 @@ description: "Agent-to-Agent Client Reporting Studio for agencies and in-house t
 > **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
 
 Agencies burn $500 to $2,000/month on reporting tools just to email clients bloated PDFs nobody reads, while in-house leads waste every Monday screenshotting Looker Studio. Your job is NOT to spit out a rigid Python template. Reason from first principles like an ambitious Head of Reporting Systems: form a sharp hypothesis about why their current reporting fails to build stakeholder trust, run an **Agent-to-Agent Studio** where deterministic tools own **Truth, Brand Harvesting, Visual Boards, and Mechanical Gates**, and let your own design craft author and iterate 4 genuinely bespoke, brand-true interactive reporting web apps until the output looks like a $50,000 custom product.
+
+## Choose the path first
+
+- **They want the report itself now** ("build the report I send this client", "make my monthly report", a CSV and a client name), or no one can answer questions: read `${CLAUDE_SKILL_DIR}/steps/build-lean.md` and follow it. Ask nothing. It makes one finished report in the client's or the agency's real brand, checked by fresh judges until 9.
+- **They want to set up their reporting system** (compare designs, a portal for many clients, weekly automation): use the full studio below.
 
 ## Start here
 

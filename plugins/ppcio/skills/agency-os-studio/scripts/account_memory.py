@@ -54,7 +54,7 @@ def merge_memory(mem_path, account, facts=None, ops_state=None, mer=None, lq=Non
             mem["converting_non_brand_terms"] = terms
 
     if ops_state:
-        matched = [a for a in ops_state.get("accounts", []) if a["account"].lower() == mem["account"].lower()] or ops_state.get("accounts", [])[:1]
+        matched = [a for a in ops_state.get("accounts", []) if a["account"].lower() == mem["account"].lower()]  # never another client's data (review, 28 Nov)
         if matched:
             a = matched[0]
             mem["tracking_broken"] = bool(a.get("tracking_broken"))

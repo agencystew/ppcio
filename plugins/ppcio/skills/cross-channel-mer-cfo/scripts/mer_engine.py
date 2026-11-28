@@ -86,7 +86,7 @@ def analyze_mer(
     meta_rows=None,
     rev_rows=None,
     brand_pattern="",
-    gross_margin=0.55,
+    gross_margin=None,
     payment_fee_pct=0.029,
     ltv_multiplier=1.0,
     currency="$",
@@ -147,10 +147,14 @@ def analyze_mer(
     total_ad_spend = g_spend + m_spend
     platform_claimed_rev = g_rev + m_rev
     platform_roas = round(platform_claimed_rev / total_ad_spend, 2) if total_ad_spend > 0 else 0.0
+    flags = []
+    margin_known = gross_margin is not None
+    if not margin_known:
+        flags.append("MARGIN_NOT_GIVEN: profit and break-even use a 55% placeholder margin. Ask the owner for their real gross margin before you quote either.")
+        gross_margin = 0.55
     net_margin = max(0.05, gross_margin - payment_fee_pct)
     break_even_mer = round(1.0 / net_margin, 2)
 
-    flags = []
     if actual_total_rev > 0:
         blended_mer = round(actual_total_rev / total_ad_spend, 2) if total_ad_spend > 0 else 0.0
         overclaim_dollars = round(platform_claimed_rev - actual_total_rev, 2)
@@ -169,7 +173,7 @@ def analyze_mer(
         blended_mer = None
         overclaim_dollars = None
         overclaim_pct = None
-        contrib_profit = round(platform_claimed_rev * net_margin - total_ad_spend, 2)
+        contrib_profit = None  # platform revenue double-counts, so no profit figure without real revenue (review, 28 Nov)
         flags.append("MISSING_ACTUAL_REVENUE_CSV: Attach Shopify/Stripe/CRM total revenue CSV to expose true Blended MER & attribution double-counting.")
 
     amer = round(actual_new_rev / total_ad_spend, 2) if (actual_new_rev > 0 and total_ad_spend > 0) else None
@@ -194,7 +198,7 @@ def analyze_mer(
     if halo_r is not None and halo_r >= 0.45:
         flags.append(
             f"META_BRAND_HALO_DETECTED (r={halo_r}): Meta spend correlates strongly with Google Brand Search clicks across {len(common_days)} days. "
-            "Do NOT pause Meta prospecting purely on last-click Meta ROAS or Google Brand conversions will drop 7 to 14 days later."
+            "This is a same-day link, not proof that Meta causes brand searches. Before you cut Meta prospecting, test it: pause it in one region for 2 weeks and compare brand searches there with the rest."
         )
 
     if actual_new_rev > 0 and amer is not None and amer < break_even_mer and (ltv_to_ncac is None or ltv_to_ncac < 2.5):
@@ -203,6 +207,8 @@ def analyze_mer(
         verdict = "STOP_BLEEDING_CASH"
     elif any("ATTRIBUTION_DOUBLE_COUNT" in f for f in flags):
         verdict = "HOLD_AND_FIX_ATTRIBUTION"
+    elif blended_mer is None or not margin_known:
+        verdict = "NEEDS_REAL_REVENUE_AND_MARGIN"
     else:
         verdict = "SCALE_SAFELY_WITHIN_MER_GUARDRAIL"
 
@@ -257,7 +263,7 @@ def main():
     ap.add_argument("--meta", default="", help="Optional Meta Ads campaign/daily CSV")
     ap.add_argument("--revenue", default="", help="Optional actual Shopify/Stripe/CRM revenue CSV")
     ap.add_argument("--brand", default="", help="Brand regex for isolating Google Brand")
-    ap.add_argument("--gross-margin", type=float, default=0.55, help="Gross margin fraction (e.g. 0.55)")
+    ap.add_argument("--gross-margin", type=float, default=None, help="Gross margin fraction (e.g. 0.55)")
     ap.add_argument("--payment-fee-pct", type=float, default=0.029, help="Payment processing fee fraction")
     ap.add_argument("--ltv-multiplier", type=float, default=1.0, help="12-month LTV multiplier on first order")
     ap.add_argument("--currency", default="$")

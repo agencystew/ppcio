@@ -186,7 +186,9 @@ def write_editor_csvs(approved, out_dir):
         camp = ch.get("campaign", "")
         if t == "pause_campaign":
             apply_rows.append({"Action": "Edit", "Campaign": camp, "Campaign Status": "Paused", "Budget": "", "Keyword": "", "Criterion Type": ""})
-            rollback_rows.append({"Action": "Edit", "Campaign": camp, "Campaign Status": "Enabled", "Budget": "", "Keyword": "", "Criterion Type": ""})
+            # Roll back to the status it had, never to Enabled by default (a paused campaign stays paused).
+            if str(ch.get("current_status", "")).lower() == "enabled":
+                rollback_rows.append({"Action": "Edit", "Campaign": camp, "Campaign Status": "Enabled", "Budget": "", "Keyword": "", "Criterion Type": ""})
         elif t == "budget_change":
             apply_rows.append({"Action": "Edit", "Campaign": camp, "Campaign Status": "", "Budget": ch["new_budget"], "Keyword": "", "Criterion Type": ""})
             rollback_rows.append({"Action": "Edit", "Campaign": camp, "Campaign Status": "", "Budget": ch.get("current_budget", ""), "Keyword": "", "Criterion Type": ""})
