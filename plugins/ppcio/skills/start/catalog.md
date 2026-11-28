@@ -11,10 +11,10 @@
 - **Connect your analytics & ad data**: Walk step by step through connecting Google Ads, GA4, Microsoft Clarity, Meta Ads, or Google Search Console (live read-only connection or 30-second CSV export) so audits, landing pages, and dashboards use real search terms, scroll drop-offs, rage-clicks, and conversion rates.
 - **Many clients at once**: Agency mode audits and builds a list of client landing pages side by side with one summary board.
 
-## Client Reporting Studio & Agency/In-House Operations OS (Flagship Systems)
+## Client reports and agency account checks
 
-- **Client Reporting Studio** *(replaces TapClicks, Swydo & Looker PDFs)*: Interviews you about your current reporting setup (or critiques your current PDF/CSV), builds one `_week`-locked `facts.json` (fuzzy Brand stripping, 12-week own-normal, scale elasticity, MTD pacing verdict, Safety Hold), generates **3 live clickable white-label HTML prototypes straight off the bat** (Executive Dashboard, 390px Mobile Plain-English Brief, Dual-View Call Prep + Client Email), and builds a `$0/mo` token-gated multi-client static portal.
-- **Agency & In-House PPC Operations / Audit OS Studio** *(internal audit & management system)*: Ingests single-account or MCC exports, runs statistical quiet-gap break checks and 8-step causal diagnosis, generates **3 live clickable HTML Ops & Audit prototypes straight off the bat** (Morning Risk Triage + Dependency-Gated Team Batches + Google Ads Editor CSV exports, 6-Tab Causal Account Audit Workbench with persistent "Not right?" rejection memory, and Revenue Opportunity Pitch Board), verified through a 6-gate audit compiler.
+- **Client reports**: Builds weekly client reports in each client's brand from their real Google Ads numbers. You pick from 3 live designs, and every figure is checked against the data before a client sees it. One private link per client, with no monthly tool fee.
+- **Agency and in-house account checks**: Reads one account or a whole MCC export and says what broke, why, and what to change first. It gives you a morning list of risks for the team and Google Ads Editor files ready to upload.
 
 ## Quick-CRO Tools (Standalone or On Your Audits)
 
@@ -37,7 +37,7 @@
 
 - **RSA Asset Writer** *(recommended for real accounts)*: Writes and script-lints RSA headlines and descriptions against strict 30/90-character limits and your verified facts sheet.
 - **RSA Headline Generator** *(quick brainstorm)*: Rapidly generates 15 direct-response headlines across 8 buying angles and 4 mobile-front-loaded descriptions when you have no existing ad CSV or facts file yet.
-- **Competitor Messaging Analysis**: Compares how your top 3 to 5 real auction rivals position themselves across Offer, Proof, Specificity, and Risk Reversal to uncover unclaimed SERP white space.
+- **Competitor Messaging Analysis**: Compares how your top 3 to 5 real competitors in the auction position themselves across Offer, Proof, Specificity, and Risk Reversal, and finds the claims none of them make.
 - **Channel Expansion Planner**: Tests whether Google Search has truly earned expansion, then benchmarks Meta, Microsoft, LinkedIn, and TikTok against your unit economics with explicit stop-loss rules.
 
 ## Google Ads Audits & Troubleshooting
