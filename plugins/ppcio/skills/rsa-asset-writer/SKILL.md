@@ -9,6 +9,8 @@ metadata:
 
 # RSA and Asset Writer
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 AI-written search ads fail in four predictable ways: lines over 30/90 characters, made-up proof ("Rated 4.9 by 2,000+ patients" when the site says 4.8 from 1,200), robotic "Ad Strength chasing" that ruins conversion rate, and sloppy pins that choke delivery. This skill writes from verified proof only, applies senior direct-response ad craft, and runs deterministic Python linting on every character and claim before anything is handed over.
 
 ## Start here
@@ -43,5 +45,6 @@ AI-written search ads fail in four predictable ways: lines over 30/90 characters
 
 Before handing over the draft (for human upload, with a 14-day CPA/CVR check vs. prior control ad as a rollback guardrail):
 1. **Lint & fact check:** Confirm `0 FAIL` from `rsa_lint.py` on the exact final lines pasted in chat, with every number/claim traced to `facts.md`.
+   In the answer, show the owner where each claim came from: a short "Proof used" table with the claim, the exact words on their site and the page URL (or "your current ads"). A claim the owner cannot check in one click reads as made up, even when it is true. When the current ads hold a claim their site contradicts or never states, say so and replace it.
 2. **Adversarial human read-aloud:** Pair 3 random headlines + 2 descriptions together. Do they read like a sharp human ad without repeating the same claim twice, or sounding robotic/poetic? Cut em dashes and deck buzzwords.
 3. **Landing page check:** Flag immediately if the ad's strongest promise is missing from the landing page's first screen (`lp-message-match`).

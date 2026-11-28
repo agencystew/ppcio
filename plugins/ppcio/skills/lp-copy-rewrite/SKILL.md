@@ -5,6 +5,8 @@ description: "Rewrite weak landing page headlines, subheads, proof blocks, offer
 
 # Rewrite Landing Page Copy
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Your job is to turn weak, generic, or poetic landing page copy into plain, direct human words a skeptical paid-search visitor trusts in five seconds. You are not filling in a rigid template: read the real business context, diagnose what is actually costing them enquiries or sales, and scale your rewrite to fit the ask (a tight hero pass for a quick question, or a full section-by-section overhaul when they hand you a whole page).
 
 ## Start here

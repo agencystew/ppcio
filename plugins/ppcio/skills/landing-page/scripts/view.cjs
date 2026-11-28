@@ -371,7 +371,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   // Short links for the chat (run 11 sent /s/<site>/data/files/directions/a.html to the owner).
-  const short = { look: 'directions/a.html', styles: 'directions/styles.html' }[rest.replace(/\/$/, '')];
+  const short = { look: 'directions/a.html', styles: 'directions/styles.html', versions: 'versions/board.html' }[rest.replace(/\/$/, '')];
   if (short) { res.writeHead(302, { location: `/s/${name}/data/files/${short}` }); return res.end(); }
   if (rest.startsWith('data/files/')) {
     const f = path.resolve(dir, rest.slice('data/files/'.length));

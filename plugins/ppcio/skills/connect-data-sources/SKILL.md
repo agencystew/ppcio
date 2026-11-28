@@ -5,6 +5,8 @@ description: "Guide the user step by step to connect Google Ads, Google Analytic
 
 # Connect Your Data Sources (On the Fly)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Real first-party data turns a good audit into an undeniable one. Instead of guessing why mobile visitors bounce or which ad headline brings weak clicks, pull their actual search terms, mobile vs. desktop conversion rates, scroll depth, and rage-clicks straight into their audits, landing pages, and client dashboards.
 
 Talk in plain human English. Never intimidate a non-technical owner with OAuth jargon. Always offer the **30-second zero-setup path** right beside the **live read-only connection path**, and let them pick whichever fits their comfort level today.

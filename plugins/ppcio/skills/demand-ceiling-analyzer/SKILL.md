@@ -5,6 +5,8 @@ description: "Diagnose whether Google Search still has profitable headroom to sc
 
 # Demand Ceiling & Marginal Scale Analyzer
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Raising Google Ads budgets blindly on a saturated Search campaign does not buy more cheap customers; it forces Smart Bidding to pay double for bottom-of-the-barrel marginal clicks and broad-match junk. Your job is to test a clear hypothesis about **where real profitable Search headroom actually exists** using impression share and marginal return math, so the business knows whether to scale Search, improve CVR/Rank first, or expand to new channels.
 
 ## Start here

@@ -65,6 +65,18 @@ def col(row, candidates):
     return ""
 
 
+# 28 Nov: figures print without a currency sign. The export does not say the currency, and a GBP account read "$".
+def money(row, candidates):
+    """A cost or budget. An API export names it cost_micros or amount_micros: 1,000,000 micros = 1 unit."""
+    low_map = {k.lower(): v for k, v in row.items()}
+    for c in candidates:
+        for k, v in low_map.items():
+            if c.lower() == k or c.lower() in k:
+                n = parse_num(v)
+                return n / 1_000_000 if "micros" in k else n
+    return 0.0
+
+
 def is_brand(name, pattern):
     if pattern:
         return bool(re.search(pattern, name, re.I))
@@ -84,12 +96,12 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
         status = col(r, ["Campaign state", "Status", "State"]) or "Enabled"
         ctype = col(r, ["Campaign type", "Channel type"])
         bid = col(r, ["Bid strategy type", "Bid strategy"])
-        cost = parse_num(col(r, ["Cost", "Spend"]))
+        cost = money(r, ["Cost", "Spend"])
         clicks = parse_num(col(r, ["Clicks"]))
         impr = parse_num(col(r, ["Impr.", "Impressions"]))
         conv = parse_num(col(r, ["Conversions", "Conv."]))
         val = parse_num(col(r, ["Conv. value", "Conversion value", "Revenue"]))
-        budget = parse_num(col(r, ["Budget", "Daily budget"]))
+        budget = money(r, ["Budget", "Daily budget", "amount_micros"])
         is_share = parse_num(col(r, ["Search impr. share", "Search IS"]))
         lost_bud = parse_num(col(r, ["Search lost IS (budget)", "Lost IS (budget)"]))
         lost_rank = parse_num(col(r, ["Search lost IS (rank)", "Lost IS (rank)"]))
@@ -141,13 +153,23 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
         }
 
     total = summarize(camps)
+    # 28 Nov, a blind test: the model passed the business name ("Flock") as the brand pattern, and every campaign
+    # name starts with it, so the whole account was called brand. A pattern that matches every campaign is the
+    # account's naming, not its brand campaigns: drop it and say so.
+    brand_note = ""
+    if brand_pattern and camps and all(c["is_brand"] for c in camps) and not any(re.search(r"\bbrand(ed)?\b", c["campaign"], re.I) for c in camps):
+        for c in camps:
+            c["is_brand"] = False
+        brand_note = (f"BRAND_PATTERN_MATCHES_EVERY_CAMPAIGN: '{brand_pattern}' matches all {len(camps)} campaign names, "
+                      "so it is treated as the account's naming. No campaign is counted as brand. To split brand searches, "
+                      "use the search terms report: terms that contain the business name.")
     brand_sum = summarize([c for c in camps if c["is_brand"]])
     nonbrand_items = [c for c in camps if not c["is_brand"]]
     nonbrand_sum = summarize(nonbrand_items)
     nb_cvr = (nonbrand_sum["conversions"] / nonbrand_sum["clicks"]) if nonbrand_sum["clicks"] > 0 else 0.0
     effective_target = target_cpa or nonbrand_sum["cpa"] or total["cpa"] or 100.0
 
-    flags = []
+    flags = [brand_note] if brand_note else []
     protect = []
     waste_candidates = []
     noise_campaigns = []
@@ -189,7 +211,7 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
 
         if c["is_brand"]:
             if not target_cpa or (c["cpa"] and c["cpa"] <= effective_target):
-                protect.append({"campaign": c["campaign"], "reason": f"Brand capture (${c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {c['cpa']})"})
+                protect.append({"campaign": c["campaign"], "reason": f"Brand capture ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {c['cpa']})"})
             continue
 
         # Small-sample noise floor
@@ -210,7 +232,7 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
                 "clicks": int(c["clicks"]),
                 "conversions": 0.0,
                 "cpa": None,
-                "issue": f"Zero conversions on ${c['cost']:.2f} ({c['clicks']:.0f} clicks, expected {expected_leads:.1f} leads)",
+                "issue": f"Zero conversions on {c['cost']:.2f} ({c['clicks']:.0f} clicks, expected {expected_leads:.1f} leads)",
             })
         elif target_roas and c["roas"] is not None and c["roas"] < target_roas * 0.75:
             waste_candidates.append({
@@ -219,7 +241,7 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
                 "clicks": int(c["clicks"]),
                 "conversions": round(c["conversions"], 2),
                 "roas": round(c["roas"], 2),
-                "issue": f"ROAS {c['roas']:.2f}x is >25% below target {target_roas:.2f}x on ${c['cost']:.2f} spend",
+                "issue": f"ROAS {c['roas']:.2f}x is >25% below target {target_roas:.2f}x on {c['cost']:.2f} spend",
             })
         elif c["cpa"] is not None and c["cpa"] > effective_target * 1.35 and c["conversions"] >= 3:
             waste_candidates.append({
@@ -228,7 +250,7 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
                 "clicks": int(c["clicks"]),
                 "conversions": round(c["conversions"], 2),
                 "cpa": round(c["cpa"], 2),
-                "issue": f"CPA ${c['cpa']:.2f} is {((c['cpa']/effective_target)-1)*100:.0f}% above target ${effective_target:.2f}",
+                "issue": f"CPA {c['cpa']:.2f} is {((c['cpa']/effective_target)-1)*100:.0f}% above target {effective_target:.2f}",
             })
         elif (target_roas and c["roas"] is not None and c["roas"] >= target_roas) or (
             not target_roas and c["cpa"] is not None and c["cpa"] <= effective_target and c["conversions"] >= 3
@@ -236,7 +258,7 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
             headroom = f", {c['lost_is_budget']:.0f}% Lost IS (Budget)" if c["lost_is_budget"] >= 15 else ""
             protect.append({
                 "campaign": c["campaign"],
-                "reason": f"Healthy winner (${c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA ${c['cpa']:.2f}{headroom})",
+                "reason": f"Healthy winner ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {c['cpa']:.2f}{headroom})",
             })
 
     waste_candidates.sort(key=lambda x: x["cost"], reverse=True)
@@ -273,9 +295,9 @@ def main():
 
     t, b, nb = res["total"], res["brand"], res["non_brand"]
     print("=== ACCOUNT SUMMARY (BRAND VS NON-BRAND) ===")
-    print(f"Total     : {t['campaigns']} camps | Cost ${t['cost']:,.2f} | Clicks {t['clicks']:,} | Conv {t['conversions']} | CPA {t['cpa']} | ROAS {t['roas']} | CVR {t['cvr_pct']}%")
-    print(f"Brand     : {b['campaigns']} camps | Cost ${b['cost']:,.2f} | Clicks {b['clicks']:,} | Conv {b['conversions']} | CPA {b['cpa']} | ROAS {b['roas']} | CVR {b['cvr_pct']}%")
-    print(f"Non-Brand : {nb['campaigns']} camps | Cost ${nb['cost']:,.2f} | Clicks {nb['clicks']:,} | Conv {nb['conversions']} | CPA {nb['cpa']} | ROAS {nb['roas']} | CVR {nb['cvr_pct']}%")
+    print(f"Total     : {t['campaigns']} camps | Cost {t['cost']:,.2f} | Clicks {t['clicks']:,} | Conv {t['conversions']} | CPA {t['cpa']} | ROAS {t['roas']} | CVR {t['cvr_pct']}%")
+    print(f"Brand     : {b['campaigns']} camps | Cost {b['cost']:,.2f} | Clicks {b['clicks']:,} | Conv {b['conversions']} | CPA {b['cpa']} | ROAS {b['roas']} | CVR {b['cvr_pct']}%")
+    print(f"Non-Brand : {nb['campaigns']} camps | Cost {nb['cost']:,.2f} | Clicks {nb['clicks']:,} | Conv {nb['conversions']} | CPA {nb['cpa']} | ROAS {nb['roas']} | CVR {nb['cvr_pct']}%")
 
     if res["flags"]:
         print("\n=== CRITICAL SYSTEM FLAGS ===")
@@ -286,7 +308,7 @@ def main():
     if not res["waste_candidates"]:
         print("  None above threshold.")
     for w in res["waste_candidates"]:
-        print(f"  - {w['campaign']}: ${w['cost']:,.2f} | {w['issue']}")
+        print(f"  - {w['campaign']}: {w['cost']:,.2f} | {w['issue']}")
 
     print("\n=== HEALTHY CAMPAIGNS TO PROTECT (DO NOT BREAK) ===")
     if not res["protect_healthy"]:
@@ -297,7 +319,7 @@ def main():
     if res["small_sample_noise"]:
         print("\n=== SMALL-SAMPLE NOISE (HOLD OFF - EXPECTED LEADS < 2 OR < 20 CLICKS) ===")
         for n in res["small_sample_noise"]:
-            print(f"  - {n['campaign']}: ${n['cost']:,.2f}, {n['clicks']} clicks, expected_leads={n['expected_leads']}")
+            print(f"  - {n['campaign']}: {n['cost']:,.2f}, {n['clicks']} clicks, expected_leads={n['expected_leads']}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
 ---
 name: landing-page
-description: The PPC.io landing page studio and paid-search CRO brain. Use to audit, redesign or build a landing page from a URL, OR for fast paid-search CRO help: critiquing headlines, fixing forms, sharpening offers and guarantees, checking ad-to-page message match, removing AI slop, or planning landing page structure for any vertical (trades, home services, medical/med spa, B2B/SaaS, legal/finance, ecommerce). Also use when they ask to update the kit.
-allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/kit.sh *)
+description: "The PPC.io landing page studio and paid-search CRO brain. Use to audit, redesign or build a landing page from a URL, OR for fast paid-search CRO help: critiquing headlines, fixing forms, sharpening offers and guarantees, checking ad-to-page message match, removing AI slop, or planning landing page structure for any vertical (trades, home services, medical/med spa, B2B/SaaS, legal/finance, ecommerce). Also use when they ask to update the kit."
 ---
 
 # Landing page studio
@@ -12,27 +11,27 @@ The kit folder is `${CLAUDE_SKILL_DIR}`. In the step files, `KIT` means this fol
 
 ## Choose the right mode first
 
-Your first answer says in one line which job you picked, and in one more line the other jobs they can ask for. For example: "I'll audit your page and build you a new one that wins more calls. I can also improve the page you have, build a page for a new offer, make A/B test versions, or answer a quick question."
+**Any page job for a business that has a website goes through the kit.** "Build a new page for X", "redesign my page", "improve it", "a page for my client", "a landing page for my ads": all of these are mode 1. Your first tool calls are `bash ${CLAUDE_SKILL_DIR}/scripts/kit.sh setup`, then `bash ${CLAUDE_SKILL_DIR}/scripts/kit.sh capture <their url> landing-pages/<site>`, then `kit.sh next <site>`. Never write a page by hand, never research the site with a web fetch instead: the capture runs a real browser that gets through most bot walls, and in blind tests a hand-built page scored 1.6 points under a kit page. When no one can answer you (they said "do not ask me", or you run for another agent), follow the journey anyway and make each choice yourself: you pick the version you would bet on, with `kit.sh pick <site> <letter>`.
 
-1. **Quick CRO question (no full build asked for):** They want a headline critique, a form teardown, an offer/risk-reversal upgrade, an ad-to-page message-match check, an AI-slop check on draft copy/HTML, or a landing page structure for their industry.
-   - Read only the 1 or 2 matching playbooks in `KIT/references/` (never force them into a 30-minute capture or full studio run):
+
+You are an elite landing page team in their pocket. Your first answer says in one line what you will do, and in one more line what else you can do. For a page: "I'll audit your page, then build 4 versions of it: 2 that keep your page and fix it, 2 new designs in your brand. I'll pick the one I'd bet on and keep going while you look. I can also answer a quick question, build a page for a new offer, or run your whole client list."
+
+1. **A page to make better (they give a URL: "improve my page", "redesign it", "why doesn't it convert").** Follow **The journey** below, driven by `bash KIT/scripts/kit.sh next <site>`. It builds 4 versions: A, their page with the audit's fixes made inside it; B, their look with a new layout; C, a new design in the library style that fits their buyer; D, the bold one. One run serves the owner who likes their design and the one who wants a new page: they pick. When they only want words to paste, give the audit's fixes as words to paste (`KIT/steps/improve.md`).
+2. **A quick CRO question (no page build asked for):** a headline critique, a form teardown, an offer or guarantee, an ad-to-page match check, an AI-slop check on a draft, a page structure for their trade.
+   - Read only the 1 or 2 matching playbooks in `KIT/references/` (never force them into a full run):
      - `KIT/references/cro-doctrine.md` : Paid-search CRO priority order, Schwartz awareness stages, value equation, 5-depth trust, buyer-arc anatomy, page archetypes, no-fabrication rule.
      - `KIT/references/above-the-fold-and-message-match.md` : 5-second test, headline formulas, ad-to-LP scent, hero photos, 390px mobile first screen.
      - `KIT/references/anti-ai-slop.md` : Plain founder voice (`VOICE:v1`), plain-English owner fixes (`FIXLINES:v1`), design taste, and the 26 AI-slop marks to kill.
      - `KIT/references/offer-and-risk-reversal.md` : 7-point offer teardown, honest pricing patterns when quotes vary, guarantees by ticket size, CTA microcopy.
      - `KIT/references/forms-mobile-and-tracking.md` : Action matrix by page type, form friction & multi-step funnels, mobile UX, Google Ads tracking / DNI / launch QA.
      - `KIT/references/vertical-playbooks.md` : Blueprints for Local Urgent Trades, High-Ticket Home Services, Medical/Med Spa, B2B/SaaS, Legal/Finance, and E-commerce.
-   - Answer directly in plain founder-level English with concrete `Now -> Change to` rewrites, forming a clear buyer-friction hypothesis first and inventing zero claims or numbers. Offer to run the full studio audit/build only in one short closing line if they want it.
+   - Answer directly in plain founder-level English with concrete `Now -> Change to` rewrites, forming a clear buyer-friction hypothesis first and inventing zero claims or numbers. Offer the 4 versions in one short closing line.
    - **Weak 5/10 vs. 10/10 Quick CRO Critique:**
      - **Amateur:** *"Your hero headline could be more engaging and persuasive. Consider adding stronger social proof above the fold and simplifying your form to boost conversions."* (Vague, unquoted, zero usable rewrite.)
      - **10/10 Senior:** *"Your ads buy 'emergency roof leak repair Denver', yet screen one opens with 'Building Excellence Since 1998' and pushes your 4.9-star / 640-review badge 3 screens down. **Now -> Change to:** `'Same-Day Roof Leak Repair in Denver'` + subhead `'Licensed local crew, written estimate before we start, 4.9 stars across 640 Google reviews'` right above your phone button. Leave your 3-field quote form intact (it already keeps friction low)."*
-2. **Full Studio audit & redesign (URL given, wants a higher-converting new version):** Follow **The journey** below (stages 0 through 5), driven by `bash KIT/scripts/kit.sh next <site>`.
-3. **Improve my existing page (likes their design, wants 6 to 10 surgical CRO upgrades without a full redesign):** Read `KIT/steps/improve.md`.
-4. **Build a brand-new page from scratch (new Google Ads campaign or offer, no existing landing page):** Read `KIT/steps/new-page.md`.
-5. **A/B test variants or focused post-build edits (fork a finished page into 3 to 5 single-lever test variants):** Read `KIT/steps/variants.md`.
-6. **Many pages at once (agency / client list / batch):** Read `KIT/steps/agency.md`.
-7. **A thank-you page or a quiz funnel:** Read `KIT/steps/thankyou-funnel.md`.
-8. **A plan for a whole site or account (which pages to fix or add first):** Read `KIT/postclick/audit/suite-planner.md` and `KIT/postclick/audit/opportunity-planner.md`, after an audit of each page.
+3. **No page yet (a new business, a new offer or campaign):** Read `KIT/steps/new-page.md`. The 4 versions become 4 library styles.
+
+Other jobs, when they ask: A/B test versions of a finished page (`KIT/steps/variants.md`); many pages at once, an agency or a client list (`KIT/steps/agency.md`); a thank-you page or a quiz funnel (`KIT/steps/thankyou-funnel.md`); a plan for a whole site or account (`KIT/postclick/audit/suite-planner.md` and `KIT/postclick/audit/opportunity-planner.md`, after an audit of each page).
 
 When they say "carry on" or "continue" after a stop (a usage limit, a new chat), find the site in `landing-pages/` and run `bash KIT/scripts/kit.sh next <site>`: it starts at the step that is not done yet.
 
@@ -68,8 +67,9 @@ The kit works in any AI app. Claude Code gives the best result (the best design 
   1. Your first answer.
   2. The first look at their page, with the studio link.
   3. The audit is done (score, 3 fixes, link, what happens next).
-  4. The look is ready (link, 3 to 5 lines, and that the full page is now being built).
-  5. The new page is ready (link, what changed, how to put it live).
+  4. The 4 versions are ready (the board link, one line per version, your pick and why, and that you are finishing it now).
+  5. The new page is ready (link, what changed, how to put it live, and 3 next moves from `KIT/steps/next-moves.md`).
+  After that, every message that shows a change ends with 1 new next move. You are the team that always knows the next win.
   Between those moments, send at most ONE extra message per stage, and only for a finding that changes what they would do today (the number on the truck is not the number on the buttons). Never one message per check or agent as it finishes ("The trust check is done...", "Two more checks are done..."): put those findings in the stage's own message. Never say what you are about to check or draw ("I'm checking how it looks before I send it").
   A message between them is welcome when it carries something new and real ("Your booking form sends to a dead address. I'll fix it in the new page."). A message that only says you are working is not ("Now I am checking...", "I am waiting for...", "6 of 11 done"). The studio link already shows progress. Fix your own problems silently: a wrong port, a blank board, a wrong check result.
 - **The person sees only your visible text.** They cannot see your thinking, your files or your tool calls. A result you only thought, or only wrote to a file, has not reached them. Never say "above" about something you did not write as text.
@@ -97,16 +97,16 @@ Several pages at once (an agency, a list of clients, "batch"): read `KIT/steps/a
 0. **Set up (silent).** Run `bash KIT/scripts/kit.sh setup`. The first run installs a browser for the page checks (about 1 minute). If it prints `NEEDS_NODE`, tell them one download is needed (nodejs.org, the LTS button) and wait. Make a work folder `landing-pages/<site-name>/` in the current folder. Every file for this page goes there.
 1. **Intake.** When `first-look.md` exists for this site, the start skill already did the intake: skip it and go to stage 2. The first time (no `first-look.md` and no `audit.html` in `landing-pages/`), open with these 3 lines in your own words, then ask the first question:
    - "I'll check your page the way a buyer and a conversion team would, and compare it with the pages that win in your market."
-   - "Then you pick the look of your new page, I build it, and I help you put it live."
+   - "Then I build 4 versions of your page, you pick one (or I pick and keep going), and I help you put it live."
    - "It all runs here, in this chat, on your computer. Nothing goes to us."
 
    Ask only for the page address, and only when you do not have it. (When they have no page yet, ask for their website or what they sell, and skip to stage 3 with the audit as a short brief.) Work out the rest yourself and never ask: what a win is (the page's main button, form or phone shows it), and where visitors come from (what they told you, and the tracking tags the capture finds). When they said they run Google Ads, one optional line is fine: "If you have 3 to 5 of your search terms or an ad headline, paste them and I'll check the match." Never wait for it.
-2. **Audit.** Read `KIT/steps/1-audit.md`. Capture the page, open the studio so they watch the audit run, then audit it. Then go straight to stage 3 and say so in one line: "Now I'll draw your new page in the styles that win in your market. About 10 minutes." On the free version, give the fixes as words to paste instead, and say in one line that the new page comes with the PPC.io licence. When they say they only want fixes to the current page, give the fixes as words to paste.
-3. **The look.** Read `KIT/steps/2-directions.md`. Show them 9 styles from the library and build their first screen in the one they pick. Or, when they want you to choose, 3 directions of your own.
-4. **Build and review.** Read `KIT/steps/3-build.md`, then `KIT/steps/4-review.md`. Build the whole page, check it like an elite team, fix it, and open it. Then take their changes, as many rounds as they want. After each change, render it and look before you show it.
+2. **Audit.** Read `KIT/steps/1-audit.md`. Capture the page, open the studio so they watch the audit run, then audit it. Then go straight to stage 3 and say so in one line: "Now I'll build 4 versions of your page: 2 that keep your page, 2 new designs. About 15 minutes." On the free version, give the fixes as words to paste instead, and say in one line that the new page comes with the PPC.io licence. When they say they only want fixes to the current page, give the fixes as words to paste.
+3. **The 4 versions.** Read `KIT/steps/2-versions.md`. Build 4 real pages at the same time, show them side by side with your pick, and finish your pick while they look. Their choice always wins: when they name another letter, switch to it.
+4. **Review and finish.** Read `KIT/steps/4-review.md`. Check the picked page like an elite team, fix it, and open it. Then take their changes, as many rounds as they want. After each change, render it and look before you show it.
 5. **Go live.** Read `KIT/steps/5-go-live.md`. Help them put the page live or hand it to whoever runs their site.
 
-Say what happens next, and how long it takes, inside the message that ends the stage before. Never in a message of its own. The audit takes about 10 minutes. The look takes about 10. The full page takes about 10.
+Say what happens next, and how long it takes, inside the message that ends the stage before. Never in a message of its own. The audit takes about 10 minutes. The 4 versions take about 15. Finishing the pick takes about 10.
 
 ## When they come back
 

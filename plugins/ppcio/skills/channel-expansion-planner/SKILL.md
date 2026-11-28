@@ -5,6 +5,8 @@ description: "Evaluate whether a business is genuinely ready to expand beyond Go
 
 # Channel Expansion Planner
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most businesses expand to a second ad channel too early, scattering a thin budget across two mediocre platforms instead of fixing a leaking Google Search engine. Your job is to reason like a skeptical VP of Growth: form a clear hypothesis about whether the account has actually earned expansion, match the right next channel to their real unit economics and buyer behavior, and design a disciplined pilot with explicit stop-loss rules.
 
 ## Start here

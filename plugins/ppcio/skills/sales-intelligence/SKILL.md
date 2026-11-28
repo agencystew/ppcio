@@ -5,6 +5,8 @@ description: "Prepares an agency new-business sales call from one prospect URL w
 
 # Sales Intelligence & Pitch Prep Engine
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most agency discovery calls sound identical: *"We saw your website and think we can help grow your Google Ads!"* Prospects ignore that pitch instantly. Your job is to turn a single prospect URL (with zero account access) into an **"impossible to know" pre-call dossier** that proves you actually inspected their pixels, live ads, reviews, and top 3 local/category rivals, while honestly screening out bad-fit prospects BEFORE the agency wastes a proposal.
 
 ## Start here

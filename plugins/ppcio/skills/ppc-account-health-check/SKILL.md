@@ -5,6 +5,8 @@ description: "Fast 5-minute Google Ads triage on a 30-day campaign export: check
 
 # PPC Account Health Check (5-Minute Causal Triage)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Give a busy business owner or account manager an honest, sharp 5-minute diagnosis from a single 30-day campaign export. Form a real hypothesis about the single biggest constraint holding the account back instead of hiding behind vague letter grades or robotic labels; show where money is leaking right now, what is actually working, and the exact 3 moves to make first.
 
 ## Start here

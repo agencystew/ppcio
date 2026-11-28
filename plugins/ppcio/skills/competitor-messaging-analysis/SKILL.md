@@ -5,6 +5,8 @@ description: "Compare how real paid-search competitors position themselves, what
 
 # Competitor Messaging & Positioning Analysis
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most marketers look at competitor ads and blindly copy the exact same boring headlines everyone else is running. Your job is to investigate like a skeptical senior strategist: form a sharp hypothesis about why buyers click one rival over another, map what the real auction competitors actually say across their ads and first screens, score the gaps in **Offer, Proof, Specificity, and Risk Reversal**, and hand the business a concrete angle nobody in their SERP is claiming yet.
 
 ## Start here

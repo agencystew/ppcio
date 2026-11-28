@@ -5,6 +5,8 @@ description: "Fast 5-minute causal diagnostic to find why Google Ads are not sho
 
 # Ads Not Showing Causal Troubleshooter
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 When ads stop serving or stay stuck at zero impressions, guessing randomly wastes hours. Your job is to act like a sharp Google Ads engineer: form a probability-ranked hypothesis, isolate the exact blocking constraint in minutes, give the exact fix, and verify delivery without distorting account metrics.
 
 ## Start here

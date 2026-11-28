@@ -5,6 +5,8 @@ description: "Diagnoses Google Ads monthly budget pacing (underpacing or overspe
 
 # Budget Pacer & Spend Reallocation Diagnostics
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Answering "are we going to hit monthly budget?" with `MTD spend / calendar days` breaks constantly whenever a campaign launched mid-month, paused for 3 days, or got throttled by Smart Bidding. Your job is to compute exact pacing math via `python3`, form a clear hypothesis about *why* spend velocity drifted, protect hard budget caps, and reallocate money strictly from expensive campaigns to proven profitable winners.
 
 ## Start here

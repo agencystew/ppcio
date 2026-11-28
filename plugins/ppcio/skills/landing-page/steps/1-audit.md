@@ -95,7 +95,7 @@ Run `bash KIT/scripts/kit.sh report landing-pages/<site>`. It draws `audit.html`
 
 For an agency, put `brand.json` in the work folder first: `{"name": "Agency name", "logo": "brand/logo.png"}`.
 
-Then send ONE message in chat: the text that `kit.sh report` printed between the two `----` lines, word for word. It holds the score, the verdict, the 3 fixes and the studio link. Add one last line on what happens next, as a fact, not a question. Licensed: "Now I'll pick the style that wins in your market and draw your new page in it, about 10 minutes." Free: give the fixes as words to paste, and say in one line that the new page comes with the PPC.io licence. Only when `## To confirm` in facts.md has items, add: "One thing to check when you have a second: <claim>. I've left it out until you confirm."
+Then send ONE message in chat: the text that `kit.sh report` printed between the two `----` lines, word for word. It holds the score, the verdict, the 3 fixes and the studio link. Add one last line on what happens next, as a fact, not a question. Licensed: "Now I'll build 4 versions of your page: 2 that keep your page, 2 new designs. About 15 minutes." Free: give the fixes as words to paste, and say in one line that the new page comes with the PPC.io licence. Only when `## To confirm` in facts.md has items, add: "One thing to check when you have a second: <claim>. I've left it out until you confirm."
 
 No homework in this message. Send it and start stage 3 in the same turn: the message must not be your last action.
 

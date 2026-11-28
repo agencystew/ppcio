@@ -2,6 +2,7 @@
 // --quick (a competitor): the laptop and phone first screens, the text and the facts only.
 // Captures a live landing page for the audit, with no model and no account:
 //   inputs/live-page-today.png    laptop first screen (1440 x 900)
+//   inputs/live.html              their page as drawn, scripts removed, addresses absolute (version A starts from it)
 //   inputs/live-phone-today.png   phone first screen (390 x 844)
 //   inputs/live-full.jpg          the whole laptop page (capped at 9000 px)
 //   inputs/site-page-text.md      the visible text, headings marked
@@ -14,7 +15,8 @@ const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
 const { textNodes } = require('./textmap.cjs');
 
-const url = process.argv[2]; const work = path.resolve(process.argv[3] || '.'); const QUICK = process.argv.includes('--quick');
+// A flag before the folder ("capture <url> --quick") once made a folder named "--quick" (26 Nov), so flags are not places.
+const pos = process.argv.slice(2).filter(a => !a.startsWith('--')); const url = pos[0]; const work = path.resolve(pos[1] || '.'); const QUICK = process.argv.includes('--quick');
 if (!url) { console.log('Usage: capture.cjs <url> <work folder>'); process.exit(1); }
 const IN = path.join(work, 'inputs'); fs.mkdirSync(path.join(IN, 'photos'), { recursive: true });
 fs.rmSync(path.join(work, 'NOT-CAPTURED.txt'), { force: true });
@@ -39,7 +41,9 @@ const PLATFORMS = [
   ['Next.js', '/_next/static/'], ['GoDaddy', 'img1\\.wsimg\\.com'], ['Duda', 'dudaone|cdn-website\\.com'],
 ];
 
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+// The browser's own version goes in the name. 28 Nov: wbplumbingsewer.com refused a fixed "Chrome/131" from a
+// Chrome 143 browser (HTTP2 protocol error); the real version loaded it.
+const uaFor = b => `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${String(b.version()).split('.')[0]}.0.0.0 Safari/537.36`;
 
 async function settle(p) {
   // Act like a visitor: move the mouse and turn the wheel. Many sites hold their scripts (review widgets,
@@ -53,7 +57,16 @@ async function settle(p) {
     await p.waitForTimeout(250);
   }
   await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  // 28 Nov: videos that start only when scrolled into view stayed black in the shots (squarespace.com). Load and
+  // start every muted video, and wait up to 5 s for a first frame.
+  // 28 Nov: only videos shown in the page. Playing Bubolo's hidden Wistia video opened its lightbox over the whole page.
+  await p.evaluate(() => Promise.race([Promise.all([...document.querySelectorAll('video')].filter(v => v.offsetParent!==null&&!v.closest('[class*=popover i],[id*=popover i],[class*=lightbox i],[class*=modal i],[role=dialog],[aria-modal=true]')).map(v => new Promise(r => {
+    try { v.muted = true; v.preload = 'auto'; if (!v.currentSrc && v.dataset.src) v.src = v.dataset.src; if (v.readyState < 2) { v.load(); v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', r, { once: true }); } else r(); v.play().catch(() => {}); } catch (e) { r(); }
+  }))), new Promise(r => setTimeout(r, 5000))])).catch(() => {});
   await toTop(p);
+  // 28 Nov: a number counter shot mid-count reads broken (Palmetto's "099,594"). Wait until every number on the
+  // page has held still for 1.5 s, 12 s at most.
+  await p.evaluate(async () => {let last='',same=0;for(let i=0;i<24;i++){const t=((document.body.innerText||'').match(/\d[\d,.]*/g)||[]).join(' ');if(t===last){if(++same>=3)break}else{same=0;last=t}await new Promise(r=>setTimeout(r,500))}}).catch(() => {});
 }
 
 // Back to the top, for real. After a wheel scroll, a plain scrollTo(0, 0) can lose to smooth scrolling or
@@ -75,7 +88,10 @@ async function toTop(p) {
 
 // Show the parts that wait for a scroll effect (fade-ins), so the full screenshot has no blank bands.
 async function revealAll(p) {
-  await p.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}' }).catch(() => {});
+  // 28 Nov: mainstreetrenovators.com sets content-visibility: auto, so the browser draws no section that is off
+  // screen. The full shot, the page text and version A's copy all lost everything below the third section.
+  await p.addStyleTag({ content: '*{content-visibility:visible!important}*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}' }).catch(() => {});
+  await p.waitForTimeout(300);
   await p.evaluate(() => {
     for (const e of document.querySelectorAll('body *')) {
       const c = getComputedStyle(e);
@@ -84,6 +100,11 @@ async function revealAll(p) {
       if (r.width < 40 || r.height < 20) continue;
       if (parseFloat(c.opacity) < 0.05 || c.visibility === 'hidden') {
         if (e.closest('[role=dialog],[aria-modal=true],nav,header [aria-hidden=true]')) continue;
+        // 28 Nov: a hidden HubSpot pop-up backdrop (hs-interactives-modal-overlay) was shown and dimmed the whole page.
+        // A hidden pop-up, backdrop or menu stays hidden, and so does anything inside a fixed layer.
+        if (e.closest('[id*=modal i],[class*=modal i],[id*=overlay i],[class*=overlay i],[id*=popup i],[class*=popup i],[class*=backdrop i],[class*=lightbox i],[class*=drawer i]')) continue;
+        let fx = false; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') { fx = true; break; }
+        if (fx) continue;
         // Hover tips and pop-overs stay hidden: a visitor sees them only on hover.
         if (e.closest('[role=tooltip],[class*=tooltip i],[class*=popover i],[class*=dropdown i]') || (c.position === 'absolute' && r.width < 320)) continue;
         e.style.setProperty('opacity', '1', 'important'); e.style.setProperty('visibility', 'visible', 'important'); e.style.setProperty('transform', 'none', 'important');
@@ -177,7 +198,7 @@ async function clearPopups(p) {
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, userAgent: UA, ignoreHTTPSErrors: true });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, userAgent: uaFor(b), ignoreHTTPSErrors: true });
   // Record the largest paint as it happens. Read after load, the browser has no entry.
   await ctx.addInitScript(() => { try { new PerformanceObserver(l => { const e = l.getEntries().pop(); if (e) window.__lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {} });
   const p = await ctx.newPage();
@@ -205,7 +226,31 @@ async function clearPopups(p) {
   await revealAll(p);
   const h = await p.evaluate(() => document.documentElement.scrollHeight);
   if (h > 9000) await p.setViewportSize({ width: 1440, height: 900 });
-  await p.screenshot({ path: path.join(IN, 'live-full.jpg'), fullPage: h <= 9000, quality: 70, type: 'jpeg', clip: h > 9000 ? { x: 0, y: 0, width: 1440, height: 9000 } : undefined }).catch(() => {});
+  // 28 Nov: with fullPage false the crop stops at the screen, so every page over 9000 px tall saved only its first
+  // screen here (mainstreetrenovators.com, 10,412 px). fullPage with the crop keeps the top 9000 px.
+  await p.screenshot({ path: path.join(IN, 'live-full.jpg'), fullPage: true, quality: 70, type: 'jpeg', clip: h > 9000 ? { x: 0, y: 0, width: 1440, height: 9000 } : undefined }).catch(() => {});
+  // 0.9.0, version A ("Your page, fixed") starts from their own page, not a rebuild: the page as the browser drew
+  // it, with every script, frame and tracker removed and every address made absolute, so it opens from a file and
+  // looks like their live page (Stewart, 28 Nov: "I just built upon your existing page so I kind of cloned it").
+  if (!QUICK) { try {
+    const snap = await p.evaluate(() => {
+      const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
+      const d = document.documentElement.cloneNode(true);
+      d.querySelectorAll('script,noscript,iframe,object,embed,link[rel=preload],link[rel=prefetch],link[rel=modulepreload]').forEach(e => e.remove());
+      // The capture's own style (draw every section, no animation) is not theirs: their hover effects stay.
+      d.querySelectorAll('style').forEach(e => { if (/^\*\{content-visibility:visible!important\}/.test(e.textContent)) e.remove(); });
+      d.querySelectorAll('[src]').forEach(e => e.setAttribute('src', abs(e.getAttribute('src'))));
+      d.querySelectorAll('[href]').forEach(e => e.setAttribute('href', abs(e.getAttribute('href'))));
+      d.querySelectorAll('img').forEach(e => { e.removeAttribute('loading'); for (const k of ['data-src', 'data-lazy-src', 'data-original']) if (e.getAttribute(k) && !/^data:/.test(e.getAttribute(k))) e.setAttribute('src', abs(e.getAttribute(k)));
+        const ss = e.getAttribute('data-srcset') || e.getAttribute('srcset'); if (ss) e.setAttribute('srcset', ss.split(',').map(x => { const [u, w] = x.trim().split(/\s+/); return abs(u) + (w ? ' ' + w : ''); }).join(', ')); });
+      d.querySelectorAll('source[srcset]').forEach(e => e.setAttribute('srcset', e.getAttribute('srcset').split(',').map(x => { const [u, w] = x.trim().split(/\s+/); return abs(u) + (w ? ' ' + w : ''); }).join(', ')));
+      [...d.attributes].forEach(a => { if (/^on/i.test(a.name)) d.removeAttribute(a.name); });
+      d.querySelectorAll('*').forEach(e => { for (const a of [...e.attributes]) if (/^on/i.test(a.name)) e.removeAttribute(a.name); });
+      const head = d.querySelector('head'); if (head) { const base = document.createElement('base'); base.href = location.href; head.prepend(base); }
+      return '<!doctype html>\n<!-- Their live page as captured: ' + location.href + ' -->\n' + d.outerHTML;
+    });
+    fs.writeFileSync(path.join(IN, 'live.html'), snap);
+  } catch (e) {} }
   // Where each line of text sits on live-full.jpg: the studio's spotlight boxes.
   const nodes = { desk: QUICK ? [] : await textNodes(p, 9000), phone: [] };
 
@@ -310,7 +355,7 @@ async function clearPopups(p) {
   if (!QUICK) {
     // The whole phone page, and where its text sits, for the studio's phone view.
     const ph2 = await pp.evaluate(() => document.documentElement.scrollHeight).catch(() => 0);
-    await pp.screenshot({ path: path.join(IN, 'live-full-phone.jpg'), type: 'jpeg', quality: 70, fullPage: ph2 <= 9000, clip: ph2 > 9000 ? { x: 0, y: 0, width: 390, height: 9000 } : undefined }).catch(() => {});
+    await pp.screenshot({ path: path.join(IN, 'live-full-phone.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: ph2 > 9000 ? { x: 0, y: 0, width: 390, height: 9000 } : undefined }).catch(() => {});
     nodes.phone = await textNodes(pp, 9000);
     fs.writeFileSync(path.join(IN, 'text-nodes.json'), JSON.stringify(nodes));
   }
@@ -322,6 +367,11 @@ async function clearPopups(p) {
     tel_on_first_screen: [...document.querySelectorAll('a[href^="tel:"]')].some(a => { const r = a.getBoundingClientRect(); return r.width > 0 && r.top < 844; }),
   })).catch(() => ({}));
   if (pf) facts.phone.actions = { forms: pf.forms, buttons: pf.buttons, phones: pf.phones };
+  // 28 Nov: wbplumbingsewer.com showed a different main number on each visit, even in its raw HTML: a call tracking
+  // tool. A new page that hard-codes the number one visit saw can break the client's call tracking. The laptop and
+  // phone visits are 2 separate visitors, so a different first number on each means the number rotates.
+  { const dg = x => String(x || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); const a = dg((facts.phones || [])[0]), c = dg(((pf && pf.phones) || [])[0]);
+    if (a.length >= 10 && c.length >= 10 && a !== c && !(facts.phones || []).some(x => dg(x) === c)) facts.phone_rotates = { laptop: (facts.phones || [])[0], phone: pf.phones[0] }; }
 
   // Their logo, saved, so the build can use the real file.
   facts.logo = null;
@@ -371,6 +421,7 @@ async function clearPopups(p) {
   }
   console.log(`Captured ${url} (status ${status}, loaded in ${(loadMs / 1000).toFixed(1)} s, largest paint ${lcpMs == null ? 'not measured' : (lcpMs / 1000).toFixed(1) + ' s'}).`);
   console.log(`Tags found: ${tags.join(', ') || 'none'}. Forms: ${facts.forms.length}. Phone links: ${facts.phones.length}. Photos saved: ${saved.length}.`);
+  if (facts.phone_rotates) console.log(`CALL TRACKING: their page showed ${facts.phone_rotates.laptop} to one visit and ${facts.phone_rotates.phone} to another, so a call tracking tool swaps the number for each visitor. Keep their tracking tags (inputs/tracking-tags.html) on every new page and use ${facts.phone_rotates.laptop}. The page-ready message must say the page shows a tracking number, and ask for the main number their tracking swaps out before it goes live.`);
   const pns = facts.phone_numbers || [];
   if (pns.length > 5) console.log(`PHONE NUMBERS: ${pns.length} numbers on the page, likely a location list. Use the main one in the header.`);
   else if (pns.length > 1 || pns.some(n => n.where.some(w => /dials another/.test(w)))) console.log(`PHONE NUMBERS DIFFER: ${pns.map(n => `${n.digits} (${n.where.join(', ')})`).join('; ')}. Use the number on their live first screen without stopping to ask, and flag the mismatch first in the page-ready message (or in agency mode under "check before it goes live").`);

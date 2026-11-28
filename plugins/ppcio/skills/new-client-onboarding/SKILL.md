@@ -5,6 +5,8 @@ description: "First-90-days Google Ads onboarding state machine (Stabilization -
 
 # New Client Onboarding (First 90 Days State Machine)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Taking over a new Google Ads account and rewriting everything in Week 1 is the fastest way to blow up baseline data and lose client trust. The first 90 days require a disciplined, phase-gated state machine where risk tolerance expands ONLY as real conversion data accumulates. Your job is to classify the account's exact phase from verified data, apply vertical-specific guardrails, and output concrete weekly milestones with safe rollout rules.
 
 ## Start here

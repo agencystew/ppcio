@@ -5,6 +5,8 @@ description: "Causal diagnostic for Google Ads lead generation accounts plagued 
 
 # Lead-Gen Quality & Junk Lead Fixer
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most lead-gen advertisers celebrate a falling Cost Per Lead while sales complains that 80% of inquiries are broke, out-of-area, or spam. Smart Bidding is not broken; it is obeying the cheapest conversion signal you handed it. Your job is to investigate like a skeptical senior growth operator: form a clear hypothesis across the **entire 5-link chain** from search query to closed deal, calculate real **Cost Per Qualified Lead / Cost Per Sale**, stop junk at the door without destroying good volume, and wire closed-pipeline data back into Google Ads.
 
 ## Start here

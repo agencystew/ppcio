@@ -63,7 +63,9 @@ const cap = t => t && t[0].toUpperCase() + t.slice(1);
 const line = re => cap((ready.match(re) || [])[1]);
 const today = line(/^\s*\**today:?\**:?\s*(.+)$/im);
 const ask = line(/^\s*\**ask:?\**:?\s*(.+)$/im);
-const says = ready.split('\n').map(l => l.match(/^\s*\d+\.\s+(.+)$/)).filter(Boolean).map(m => cap(m[1].trim())).slice(0, 3);
+// 0.9.0: the 3 next moves (steps/next-moves.md), one of each size, so the owner always has a strong next step.
+const moves = (ready.split(/^##\s*Next\b.*$/im)[1] || '').split('\n').map(l => l.match(/^\s*[-*]\s*\**(quick|bigger|bold)\**:?\**\s*(.+)$/i)).filter(Boolean).slice(0, 3).map(m => [cap(m[1].toLowerCase()), cap(m[2].trim())]);
+const says = ready.split(/^##\s*Next\b/im)[0].split('\n').map(l => l.match(/^\s*\d+\.\s+(.+)$/)).filter(Boolean).map(m => cap(m[1].trim())).slice(0, 3);
 let sf = {}; try { sf = JSON.parse(read('inputs/site-facts.json')); } catch (e) {}
 const platform = String(sf.platform || 'unknown').toLowerCase();
 const GO = {
@@ -82,7 +84,7 @@ const msg = [
   says.length > 1 ? says.map((s, i) => `${i + 1}. ${s}`).join('\n') : says.join(' '), '',
   `${go}`, `The file to hand over: ${handover}`, '',
   ask ? `${ask}\n` : '',
-  'Tell me any change and I\'ll fold it in.',
+  moves.length ? `**What I'd do next:**\n${moves.map(([k, t], i) => `${i + 1}. ${k}: ${t}`).join('\n')}\n\nSay 1, 2 or 3, or tell me any change and I'll fold it in.` : 'Tell me any change and I\'ll fold it in.',
 ].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 try { fs.writeFileSync(path.join(work, '.page-sent'), msg); } catch (e) {}
 console.log(`\nMESSAGE TO SEND NOW. Send the text between the lines as your very next chat message, word for word and in full (a short-replies style does not apply to it), as visible text and never in your thinking. Do not end your turn after it: that stops the work until the owner writes back. Send it before any other tool call. Attach page.html too, or show it in your app's preview, so they can share it. Then run kit.sh next ${site}: it checks the owner got the message.\n----\n${msg}\n----`);

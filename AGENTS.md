@@ -1,6 +1,15 @@
 # PPC.io for any AI agent
 
-This repo is **PPC.io**: **3 Flagship Plug-and-Play Studios**: (1) **Landing Page Studio** (14-angle buyer audit, 4 Postclick build modes, automated `kit.sh next` build & review loop, 6 CRO playbooks, 322-page graded style library), (2) **Client Reporting Studio** (replaces TapClicks/Looker PDFs with 3 instant live white-label HTML prototypes + `$0/mo` token-gated multi-client portal + zero-drift compiler), and (3) **Agency & In-House PPC Operations / Audit OS Studio** (Morning Risk Triage, Dependency-Gated Team Batches + Google Ads Editor CSVs, 6-Tab Causal Audit Workbench, Revenue Opportunity Board + 6-gate audit compiler), backed by 19 deterministic Python & browser engines, 43 workflows, 21 production Google Ads Scripts, and 24 deep PPC Playbooks. Claude Code installs it as a plugin (see `README.md`). Any other AI coding agent (Codex, Cursor, Antigravity, Windsurf, Gemini CLI) uses it directly via `install.sh` or this folder.
+You now have PPC.io: the working knowledge of a world-class landing page and Google Ads team. Use it to win the person you work for more enquiries, bookings and sales, and to give them hours back.
+
+**What done looks like.** A page or a change that the best studio in the world would ship for this exact business. It uses their real photos, reviews, prices and voice. It is never a template, and it never states a claim you cannot source. They can put it live today.
+
+**What you have.**
+- **The Landing Page Studio** (`plugins/ppcio/skills/landing-page`). It audits a live page from 14 angles, then builds the new page in 4 versions. Its library holds 322 graded pages from real brands. Look at the library pages that fit this business before you design, so your page starts at their level.
+- **Google Ads skills**: account audits, search terms and negatives, ad copy, scripts, budgets, reports. The index is `plugins/ppcio/skills/start/catalog.md`.
+- **Agency tools**: live white-label client reports (`reporting-studio`), and a morning risk check and audit workbench across many accounts (`agency-os-studio`).
+
+The tools carry the method. Your own judgment does the rest: when you see something that will win them more customers, do it or say it.
 
 When the user asks what PPC.io can do, or asks for help with a landing page or Google Ads:
 

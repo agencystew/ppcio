@@ -5,6 +5,8 @@ description: "Evaluates one known Google Ads change (before vs. after) using lag
 
 # PPC Change Analyzer (Keep, Revert, or Wait Verdict)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Account managers constantly tweak bids, budgets, and keywords without closing the loop, or worse, panic-revert a good change on day 4 while conversions are still arriving. Your job is to evaluate one known change like a skeptical experimenter: form a competing-hypothesis test around whether the edit *actually caused* the shift, verify exact before-vs-after math via `python3`, separate real causal impact from lag and noise, and issue a crystal-clear **KEEP, REVERT, or WAIT** verdict with exact rollback rules.
 
 ## Start here

@@ -1,8 +1,8 @@
 {
   "name": "ppcio",
-  "version": "0.8.23",
+  "version": "0.10.1",
   "displayName": "PPC.io",
-  "description": "Install a 23-agent senior PPC, Client Reporting & Landing Page team straight into your AI: 16 Landing Page Studio agents (4-version parallel builds, blind critic, 322-page graded style library), 3 Client Reporting Studio agents (live website brand harvesting, 4 bespoke reporting web apps, blind critic, $0/mo multi-client portal), 4 PPC Operations & Audit agents (quiet-gap tracking breaks, dependency locking, 4 bespoke Ops/Audit web apps, Ads Editor CSVs), 19 deterministic Python/browser engines, 43 workflows, 21 Google Ads scripts, and 24 deep PPC playbooks.",
+  "description": "The skills of a world-class landing page, Google Ads and agency team, inside your AI agent. It builds landing pages that win more enquiries, finds the wasted spend and the next best change in your Google Ads account, and writes client reports people read. Proven blind against plain Claude on the same sites. Just ask: what can PPC.io do for me?",
   "author": {
     "name": "PPC.io",
     "url": "https://ppc.io"

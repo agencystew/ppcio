@@ -5,6 +5,8 @@ description: "Quick triage for small pasted search-term tables (under 50 rows) w
 
 # Negative Keyword Analyzer (Quick Small-Table Triage)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 When a user pastes 10 to 50 search queries straight into chat, they want fast, sharp judgment that stops obvious waste without accidentally blocking profitable buyers. If they attach a full CSV export (>50 rows), route straight to `search-term-miner` so our Python n-gram miner and simulator prove every single negative mathematically.
 
 ## Start here

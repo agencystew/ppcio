@@ -8,6 +8,8 @@ metadata:
 
 # GPT to Skill (Foundation Audit & Karpathy-Style Migration)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Copying a ChatGPT custom GPT verbatim into a `SKILL.md` produces an amateur, bloated skill. Most custom GPTs are one giant wall of shouted `ALL CAPS / MUST / NEVER` rules, rigid fill-in-the-blank templates, and prose trying (and failing) to enforce exact math or character limits. Your job is to perform a **Foundation Audit** and rebuild the GPT into a **lean, portable, reasoning-first Agent Skill** that outperforms the original GPT across every frontier model.
 
 ## Start here

@@ -217,10 +217,12 @@ G.scores = (W, n) => {
 
 // ready.md, read by review.cjs: an optional "Today:" line, then 3 numbered sentences (blind-8's best final message).
 G.ready = W => {
-  const r = read(W, 'ready.md'); const f = []; const its = items(r);
+  const all = read(W, 'ready.md'); const r = all.split(/^##\s*Next\b/im)[0]; const f = []; const its = items(r);
+  const nx = (all.split(/^##\s*Next\b.*$/im)[1] || '').split('\n').filter(l => /^\s*[-*]\s*\**(quick|bigger|bold)\b/i.test(l));
+  if (nx.length !== 3) f.push(`ready.md has ${nx.length} next moves. Add "## Next" with 3 lines, "- Quick: ...", "- Bigger: ..." and "- Bold: ...", from KIT/steps/next-moves.md.`);
   if (its.length < 2 || its.length > 4) f.push(`ready.md has ${its.length} numbered sentences. Write 3: what the new page does differently, and why a buyer acts.`);
   its.forEach((it, i) => { if (words(it) > 55) f.push(`ready.md sentence ${i + 1} is ${words(it)} words. Keep each under 55.`); });
-  return [...f, ...banned(r, 'ready.md'), ...stray(W, r).slice(0, 3).map(n => `ready.md says "${n}", a figure that is not on their site.`)];
+  return [...f, ...banned(all, 'ready.md'), ...stray(W, all).slice(0, 3).map(n => `ready.md says "${n}", a figure that is not on their site.`)];
 };
 
 module.exports = G;

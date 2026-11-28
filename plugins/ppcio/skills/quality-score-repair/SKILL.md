@@ -5,6 +5,8 @@ description: "Spend-weighted Google Ads Quality Score diagnostic (Expected CTR, 
 
 # Quality Score Repair & CPC Penalty Analyzer
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Quality Score is not a vanity report card; it directly taxes your Cost Per Click via Ad Rank. Yet most advertisers waste hours polishing QS 2 keywords spending $14/month or ripping price qualifiers out of their ads just to chase a higher Expected CTR, tanking conversion rate in the process. Your job is to focus strictly on **spend-carrying keywords**, isolate the single dominant failing component, protect real conversion efficiency, and sequence fixes by speed and dollar savings.
 
 ## Start here

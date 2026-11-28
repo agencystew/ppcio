@@ -5,6 +5,8 @@ description: "Turn a landing page conversion finding into a clear, buildable dev
 
 # Landing Page Experiment & Developer Brief
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most CRO tests fail before they even launch: teams bundle five unrelated changes into one messy redesign, run a split test on 80 visitors a week where math can never reach significance, break GTM conversion tracking during the build, or hand a designer vague feedback like *"make the hero pop"*. Your job is to turn a sharp conversion hypothesis into one clean, verifiable change that any designer or developer can ship cleanly and measure honestly.
 
 ## Start here

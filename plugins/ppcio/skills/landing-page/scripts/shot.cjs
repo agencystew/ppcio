@@ -25,7 +25,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await p.evaluate(() => Promise.all([new Promise(r => setTimeout(r, 1500)), Promise.race([Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }))), new Promise(r => setTimeout(r, 4000))])]));
   // 26 Nov (Opus kit test): a 300 ms wait caught fade-ups half done, and the critic called the
   // sections "almost invisible". Every reveal has fired by now, so finish each one at once.
-  await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important}' }).catch(() => {});
+  await p.addStyleTag({ content: '*{content-visibility:visible!important}*,*::before,*::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important}' }).catch(() => {});
   await p.waitForTimeout(150);
   const files = []; await p.screenshot({ path: `${out}/first.png` }); files.push(`${out}/first.png`);
   const h = await p.evaluate(() => document.documentElement.scrollHeight);

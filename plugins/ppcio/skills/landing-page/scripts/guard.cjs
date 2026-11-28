@@ -4,12 +4,21 @@ const SITE = process.env.SITE_DIR || (fs.existsSync('/workspace/site/prompt.md')
 // Review 14 (20 Nov): the guard checks only the new page. Before page.html or
 // directions/ exist it says so in one line and stops: our audit already read
 // their live page, and a guard and critic on it again cost build f5fc9fe0 90 s.
-if (!fs.existsSync(path.join(SITE, 'page.html')) && !fs.existsSync(path.join(SITE, 'directions'))) { console.log('There is no new page to check yet. Our audit already read their live page: build directions/ or page.html first.'); process.exit(1); }
-const src = path.resolve(SITE, process.argv[2] || 'page.html'); const dir = path.dirname(src);
+if (!fs.existsSync(path.join(SITE, 'page.html')) && !fs.existsSync(path.join(SITE, 'directions')) && !fs.existsSync(path.join(SITE, 'versions'))) { console.log('There is no new page to check yet. Our audit already read their live page: build directions/ or page.html first.'); process.exit(1); }
+// 0.9.0: `--version a` checks version A ("Your page, fixed"), which is their live page with the audit's fixes.
+// A fault their live page has too (inputs/live.html) is their own design: it is named and stays. New faults, and
+// the faults in MUST below, still block. Stewart, 28 Nov: 2 of the 4 versions are "a clone, tightened up".
+const ARGS = process.argv.slice(2); const VI = ARGS.indexOf('--version');
+const LEAN = ARGS.includes('--lean');
+const VA = VI >= 0 && /^a$/i.test(ARGS[VI + 1] || ''); const POS = ARGS.filter((a, i) => !a.startsWith('--') && (VI < 0 || i !== VI + 1));
+const src = path.resolve(SITE, POS[0] || 'page.html'); const dir = path.dirname(src);
+// A version in versions/<letter>/ shares brand.md and kit.css with the whole site.
+const slopNames = h => require(path.join(__dirname, 'slop.cjs')).slopMarks(h, []).map(m => m.mark);
+const near = f => fs.existsSync(path.join(dir, f)) ? path.join(dir, f) : path.join(SITE, f);
 if (!fs.existsSync(src)) { console.log(`There is no ${path.relative(SITE, src) || src} yet, so there is nothing to check.`); process.exit(1); }
 const { chromium } = require('playwright');
 (async () => {
-  let html = fs.readFileSync(src, 'utf8'); const kit = path.join(dir, 'kit.css');
+  let html = fs.readFileSync(src, 'utf8'); const kit = near('kit.css');
   if (fs.existsSync(kit)) html = html.replace(/<head[^>]*>/i, m => m + '<style id="brand-kit">' + fs.readFileSync(kit, 'utf8') + '</style>');
   const tmp = path.join(dir, '.guard.html'); fs.writeFileSync(tmp, html);
 // Lines about the site itself (24 Nov, Subaru). Each matches one sentence.
@@ -32,7 +41,7 @@ const META_LINES = [
   const tagHits = [...new Set((html.match(/googletagmanager\.com\/(?:gtag\/js|gtm\.js)[^"'\s]*|\bgtag\(\s*['"]config['"]\s*,\s*['"][^'"]+|\bfbq\(\s*['"]init['"]\s*,\s*['"][^'"]+|clarity\.ms\/tag\/\w+|GTM-[A-Z0-9]{4,}/g) || []))];
   if (tagHits.length) faults.push(`tracking tags in page.html (${tagHits.slice(0, 3).join(' | ')}): take them out and leave <!-- ppcio:tracking-tags --> in the <head>. pack puts them into the live copy only.`);
   for (const [name, vp] of [['laptop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
-    const p = await b.newPage({ viewport: vp, ignoreHTTPSErrors: true }); const loaded = new Set(); p.on('request', q => { if (q.url().startsWith('file://')) loaded.add(q.url()); }); await p.route(/googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net|connect\.facebook\.net|facebook\.com\/tr|clarity\.ms|hotjar\.com|bat\.bing\.com|analytics\.tiktok\.com|snap\.licdn\.com/i, r => r.abort()).catch(() => {}); await p.goto('file://' + tmp, { waitUntil: 'load', timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1200); await p.evaluate(() => document.fonts.ready).catch(() => {});
+    const p = await b.newPage({ viewport: vp, ignoreHTTPSErrors: true }); const loaded = new Set(); p.on('request', q => { if (q.url().startsWith('file://')) loaded.add(q.url()); }); await p.route(/googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net|connect\.facebook\.net|facebook\.com\/tr|clarity\.ms|hotjar\.com|bat\.bing\.com|analytics\.tiktok\.com|snap\.licdn\.com/i, r => r.abort()).catch(() => {}); await p.goto('file://' + tmp, { waitUntil: 'load', timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1200); await p.evaluate(() => document.fonts.ready).catch(() => {}); await p.addStyleTag({ content: '*{content-visibility:visible!important}' }).catch(() => {}); // off-screen parts drawn (28 Nov)
     const r = await p.evaluate(() => {
       const out = { small: [], dash: [], buttons: [], fonts: [], strips: [], broken: [], dupes: [], overflow: 0 };
       const vis = el => { const s = getComputedStyle(el); const rc = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && rc.width > 0 && rc.height > 0; };
@@ -323,15 +332,15 @@ const META_LINES = [
     }
     if (r.overflow > 2) faults.push(`${name}: page is ${r.overflow}px wider than the screen`);
     if (name === 'laptop' && r.body && r.body < 17) faults.push(`laptop: body text median is ${r.body}px (17px or more)`);
-    if (name === 'laptop' && fs.existsSync(path.join(dir, 'brand.md'))) {
+    if (name === 'laptop' && fs.existsSync(near('brand.md'))) {
       await p.addStyleTag({ content: 'img,video,picture,svg image{visibility:hidden!important} *{background-image:none!important}' });
       const shot = path.join(dir, '.colour.png'); await p.screenshot({ path: shot, fullPage: true });
-      const r2 = require('child_process').spawnSync('python3', [path.join(__dirname, 'colourshare.py'), shot, path.join(dir, 'brand.md')], { encoding: 'utf8' });
+      const r2 = require('child_process').spawnSync('python3', [path.join(__dirname, 'colourshare.py'), shot, near('brand.md')], { encoding: 'utf8' });
       let line = (r2.stdout || '').trim();
       if (!line) {
         // Pure-Playwright fallback when python3 or Pillow is absent on a buyer's computer.
         try {
-          const hexes = [...new Set((fs.readFileSync(path.join(dir, 'brand.md'), 'utf8').match(/#[0-9a-fA-F]{6}\b/g) || []))].slice(0, 6);
+          const hexes = [...new Set((fs.readFileSync(near('brand.md'), 'utf8').match(/#[0-9a-fA-F]{6}\b/g) || []))].slice(0, 6);
           const b64 = fs.readFileSync(shot).toString('base64');
           line = await p.evaluate(async ([img64, hx]) => {
             const hls = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, l, 0]; const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); return [h * 60, l, s]; };
@@ -365,6 +374,7 @@ const META_LINES = [
       const slop = require(path.join(__dirname, 'slop.cjs'));
       const read = f => { try { return fs.readFileSync(path.join(SITE, f), 'utf8'); } catch (e) { return ''; } };
       let live = []; try { live = JSON.parse(read('.live-marks.json') || '[]'); } catch (e) {}
+      if (VA && read('inputs/live.html')) try { live = live.concat(slopNames(read('inputs/live.html'))); } catch (e) {}
       const brandText = read('brand.md') + '\n' + read('inputs/brand-pack.json');
       let rawHtml = fs.readFileSync(src, 'utf8');
       // Strip unused @font-face blocks (e.g. a site's own Mono font in pasted inputs/fonts.css that no element uses)
@@ -405,14 +415,43 @@ const META_LINES = [
       return slop.marksToReport(marks, Array.isArray(live) ? live : [], slop.styleWorksOf(styleNotes), brandText);
     } catch (e) { return { error: String((e && e.message) || e).slice(0, 120) }; }
   })();
+  // Version A: split the faults into new ones (block) and ones their live page has too (stay).
+  let theirs = [];
+  if (process.env.PPCIO_GUARD_BASE) { console.log(JSON.stringify({ base: faults })); process.exit(0); }
+  if (VA) {
+    const live = path.join(SITE, 'inputs', 'live.html'); const cache = path.join(SITE, '.live-guard.json');
+    let base = null;
+    if (!fs.existsSync(live)) console.log('version a: there is no inputs/live.html (capture.cjs writes it), so every fault blocks');
+    else {
+      try { const c = JSON.parse(fs.readFileSync(cache, 'utf8')); if (c.mtime === fs.statSync(live).mtimeMs) base = c.base; } catch (e) {}
+      if (!base) {
+        const r = require('child_process').spawnSync(process.execPath, [__filename, path.relative(SITE, live)], { encoding: 'utf8', env: { ...process.env, SITE_DIR: SITE, PPCIO_GUARD_BASE: '1' }, timeout: 240000 });
+        try { base = JSON.parse((r.stdout || '').trim().split('\n').filter(l => l.startsWith('{"base"')).pop()).base; fs.writeFileSync(cache, JSON.stringify({ mtime: fs.statSync(live).mtimeMs, base })); }
+        catch (e) { console.log('version a: the check of their live page did not run, so every fault blocks'); }
+      }
+    }
+    if (base) {
+      const key = f => f.replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
+      // These block even when their live page has them: the page must work on a phone, show its photos,
+      // show the main button on the first phone screen, send its form, and call their real number.
+      const MUST = /wider than the screen|broken image|no filled main button|opens the mail app|sends nothing|goes to https?:|use their number/i;
+      const had = new Set(base.map(key));
+      theirs = faults.filter(f => had.has(key(f)) && !MUST.test(f));
+      const keep = faults.filter(f => !theirs.includes(f)); faults.length = 0; faults.push(...keep);
+    }
+  }
   console.log(JSON.stringify({ measured: facts, faults: faults.length }, null, 0)); faults.forEach(f => console.log('- ' + f));
+  if (theirs.length) { console.log(`their own page has these too, so they stay unless the audit names one (${theirs.length}):`); theirs.forEach(f => console.log('  . ' + f)); }
+  if (VA && !ai.error) { let lm = []; try { lm = slopNames(fs.readFileSync(path.join(SITE, 'inputs', 'live.html'), 'utf8')); } catch (e) {}
+    const own = ai.fix.filter(m => lm.includes(m.mark)); ai.fix = ai.fix.filter(m => !lm.includes(m.mark)); ai.theirs = [...new Set([...(ai.theirs || []), ...own.map(m => m.mark)])]; }
   if (ai.error) console.log(`ai marks: the scan did not run (${ai.error})`);
   else {
+    if (LEAN) { ai.fix.forEach(m => console.log(`note (taste, not a rule): looks AI-made? ${m.mark}: ${m.found}. Change it only when it makes the page weaker than the examples.`)); ai.fix = []; }
     ai.fix.forEach(m => console.log(`- ai mark: ${m.mark}: ${m.found}. Fix: ${m.fix}`));
     if (ai.theirs.length) console.log(`ai marks that are their own look (their live page or their brand has them), so they stay: ${ai.theirs.join(', ')}`);
     if (ai.style.length) console.log(`ai marks the style the owner picked shows, so they stay: ${ai.style.join(', ')}`);
     console.log(ai.fix.length ? `ai marks: ${ai.fix.length} to fix. Each "- ai mark" line makes the page look AI-made: fix it in this round.` : 'ai marks: none to fix');
   }
   notes.forEach(n => console.log('note (taste, not a rule): ' + n.replace(/^laptop: /, ''))); console.log(faults.length || (ai.fix && ai.fix.length) ? 'FAIL: fix every line above, then run the guard again.' : 'CLEAN');
-  process.exit(faults.length ? 1 : 0);
+  process.exit(faults.length || (ai.fix && ai.fix.length) ? 1 : 0);
 })();

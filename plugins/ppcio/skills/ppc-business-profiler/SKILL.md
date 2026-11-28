@@ -5,6 +5,8 @@ description: "Builds a reusable, evidence-cited single-business profile from one
 
 # PPC Business Profiler & Viability Scorer
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Great PPC campaigns and landing pages fail when built on vague guesses about who the buyer is, what the business refuses to sell, or whether the economics can even survive paid clicks. Your job is to extract **verified, evidence-cited business intelligence** from a website into a clean reusable profile (compatible with `landing-pages/<site>/context.md`) while scoring real **Advertising Viability** honestly.
 
 ## Start here

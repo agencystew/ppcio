@@ -9,6 +9,8 @@ metadata:
 
 # Search Term Miner
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 A bad negative keyword is worse than wasted spend because it silently blocks profitable searches for months. This skill follows a **mechanical before magical** discipline: deterministic Python scripts calculate n-gram waste against the account's real target CPA/ROAS and simulate every proposed negative against Google's exact matching rules before a human ever approves it.
 
 ## Start here

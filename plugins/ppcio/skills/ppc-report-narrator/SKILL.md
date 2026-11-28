@@ -5,6 +5,8 @@ description: "Turns monthly, quarterly, or QBR Google Ads performance tables int
 
 # PPC Report Narrator (Executive & QBR Storytelling)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Clients and executives do not pay for a spreadsheet pasted into prose or a fake "Account Health Score: B+". They want to know whether paid search made them money this month/quarter, *why* the key business number moved, what trade-offs we accepted deliberately, and what happens next. Your job is to form a clear executive thesis from verified numbers and write it in the exact language of the reader sitting across the table.
 
 ## Start here
