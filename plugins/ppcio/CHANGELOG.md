@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.7 (28 Nov 2026)
+
+- New pages: 3 first-screen ideas, judged for pull before the full build; one big signature element; phone sticky bar and mid-page action rules
+
 ## 0.10.6 (28 Nov 2026)
 
 - Client reports: compare ads in the same ad group, say how much spend the search terms show, add clear wrong-buyer terms as negatives
