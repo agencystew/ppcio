@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.8 (28 Nov 2026)
+
+- New pages: the phone call bar hides on the first screen and while a form is open; page builders always compare 3 first screens
+
 ## 0.10.7 (28 Nov 2026)
 
 - New pages: 3 first-screen ideas, judged for pull before the full build; one big signature element; phone sticky bar and mid-page action rules
