@@ -35,11 +35,19 @@ Study what makes each one pull you in: confident type, real product and people s
 9. Short beats long. After the first screen, at most 6 sections. Each one answers a new buyer question. Never repeat an offer, a review wall, a price block or the owner's story: say it once, in the right place. A blind judge marked 8 of 10 of our pages down for length and repeats.
 10. Local proof for a local buyer. A review count or rating for every office of a chain is not proof of this office: use it only when it says so in the same line, and lead with this office's own proof when facts.md has it.
 
+11. On the phone, nothing hides behind a sticky bar, and there is one call button per screen, never two stacked.
+12. The main action also comes in the middle of the page, not only at the end: a short form or booking for the buyer who will not call.
+13. No template patterns: no grid of equal icon cards, no numbered 3 steps, no pricing tiers with progress bars, no stock photos. Each section uses a real photo or a real detail of this business.
+
+## Pull is where pages lose
+Blind judges score our pages 8 on fit and brand and 7 on pull: "strong, but not something you remember". Every page needs one signature element that a visitor would describe to a friend afterwards, made from their own material (their photos, product, numbers, place, history), shown big: full width on laptop, full screen on phone. A small clever card is not a signature element.
+
 Everything else is your call: the argument, the order, the copy, the art direction, the motion.
 
 ## How you work
-1. Look at their page, their photos and every example. Write `idea.md` next to your page: in 5 lines, the one idea that makes this page unmistakably theirs and the case it makes to the buyer.
-2. Build the page.
-3. Render it: `bash KIT/scripts/kit.sh shot <your page> 1` and again with `phone`. Look at every image. Fix what is weak. Do this at least 3 times. Each round, put your page next to the examples and ask: would the studio behind them be proud of this?
-4. Fresh eyes, until it is a 9. Start a subagent (the Agent tool) as an outside judge. Give it only `KIT/steps/judge-lean.md` and the paths of your 4 render images. It writes critique-N.md (N is the round). Fix the worst points first. Cutting is the strongest fix: delete what repeats or answers no new buyer question. Then render and look again. Repeat with a NEW subagent each round (never one that saw an earlier round) until a judge scores the page 9 or more overall, or after 3 rounds. Keep the best round's page.
-5. Run `bash KIT/scripts/kit.sh checkfacts landing-pages/<site>` and `bash KIT/scripts/kit.sh guard <your page> --lean`. Fix every `-` line. A `note` line is advice: act on it only when it makes the page better.
+1. Look at their page, their photos and every example. Write 3 different big ideas in `ideas.md` next to your page, each with its signature element. They must differ in idea, not in colour. When your brief names the idea, write 3 different ways to show that idea.
+2. Build the first screen of each as `first-1.html`, `first-2.html` and `first-3.html` next to your page. Render each on laptop and phone: `bash KIT/scripts/kit.sh shot first-1.html f1` and `bash KIT/scripts/kit.sh shot first-1.html f1 phone`, then f2 and f3 for the others (each lands in its own `rf1`, `rf1-phone` folder). Start a subagent with `KIT/steps/judge-lean.md` and the 6 renders: it scores PULL and BRAND for each and picks one. Write the winner and why in `idea.md`.
+3. Build the full page from the winner.
+4. Render it: `bash KIT/scripts/kit.sh shot <your page> 1` and again with `phone`. Look at every image. Fix what is weak. Do this at least 3 times. Each round, put your page next to the examples and ask: would the studio behind them be proud of this?
+5. Fresh eyes, until it is a 9. Start a subagent (the Agent tool) as an outside judge. Give it only `KIT/steps/judge-lean.md` and the paths of your 4 render images. It writes critique-N.md (N is the round). Fix the worst points first. Cutting is the strongest fix: delete what repeats or answers no new buyer question. Then render and look again. Repeat with a NEW subagent each round (never one that saw an earlier round) until a judge scores the page 9 or more overall, or after 3 rounds. Keep the best round's page.
+6. Run `bash KIT/scripts/kit.sh checkfacts landing-pages/<site>` and `bash KIT/scripts/kit.sh guard <your page> --lean`. Fix every `-` line. A `note` line is advice: act on it only when it makes the page better.
