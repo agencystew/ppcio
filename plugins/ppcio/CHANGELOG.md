@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.8.23 (28 Nov 2026)
+
+- PPC.io is now a 23-agent senior PPC, Reporting & Landing Page team: added 7 dedicated specialist agents (report-strategist, report-builder, report-critic, ppc-auditor, ops-builder, ops-critic, ppc-strategist) + zero-nag Studio hooks
+
 ## 0.8.22 (28 Nov 2026)
 
 - Reporting Studio & Agency OS Studio upgraded to Agent-to-Agent 4-Version Studios with live website brand harvesting, desktop+phone comparison boards, runtime DOM verifier, visual critic loop, and $0/mo bespoke portal packager

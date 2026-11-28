@@ -17,8 +17,8 @@ After running `brand_harvest.cjs` and `ops_engine.py`, inspect `inputs/brand.md`
 
 Each version is authored from scratch in clean standalone HTML/CSS/JS (no build step; load real webfonts from `inputs/brand.json` with clean fallbacks) powered strictly by embedding or reading `ops_state.json`:
 - Write `versions/<x>/page.html` and `versions/<x>/note.md` (line 1: version name; line 2: one sharp sentence on how this OS upgrades their workflow).
-- **Parallel apps (Claude Code, Antigravity, etc.):** Launch 4 builder subagents in parallel (one per letter A, B, C, D), passing full paths to `inputs/brand.md`, `inputs/brand.json`, `ops_state.json`, `TASTE.md`, and its section of `versions/briefs.md`.
-- **Single-agent apps (Codex, Cursor, etc.):** Author A and B first, run `studio_board.cjs board` to show live previews fast, then author C and D and refresh the board.
+- **Parallel apps (Claude Code, Antigravity, etc.):** Launch 4 `ops-builder` specialist agents (`plugins/ppcio/agents/ops-builder.md`) in parallel (one per task: `"version A"`, `"version B"`, `"version C"`, `"version D"`), giving each the full paths to the work folder (`<work-dir>`) and `SKILL_DIR`.
+- **Single-agent apps (Codex, Cursor, etc.):** Read `ops-builder.md` and author A and B first, run `studio_board.cjs board` to show live previews fast, then author C and D and refresh the board.
 
 Every builder MUST run before finishing its version:
 1. `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" shot <work-dir>/versions/<x>/page.html <work-dir>/versions/<x>/shots`
@@ -36,7 +36,7 @@ Every builder MUST run before finishing its version:
    `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" board <work-dir> --title "<Org>: 4 PPC Operations & Audit OS Prototypes"`
 4. Present the clickable full path to `<work-dir>/versions/board.html` with 1 short line per version and your pick, then immediately promote and polish your pick (their choice always wins if they ask for another letter).
 
-## 4. Closed-Loop Visual & Truth Critic (Up to 3 Rounds on the Pick)
+## 4. Closed-Loop Blind Visual & Truth Critic (Up to 3 Rounds on the Pick)
 
 1. Promote the winning version:
    `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" pick <work-dir> <letter>`
@@ -44,5 +44,6 @@ Every builder MUST run before finishing its version:
    - `studio_board.cjs shot <work-dir>/final/page.html <work-dir>/final/shots`
    - `studio_board.cjs verify-dom <work-dir>/final/page.html --state <work-dir>/ops_state.json`
    - `verify_audit.py --draft <work-dir>/final/page.html --state <work-dir>/ops_state.json --type <lead_gen|ecommerce|saas>`
-3. Open `final/shots/desktop.png`, `final/shots/desktop-full.png`, and `final/shots/phone.png` and grade all 5 dimensions in `TASTE.md`. Fix every flaw below 9/10 and re-verify (max 3 rounds).
-4. Also write `<work-dir>/audit-summary.md` and pass it through `verify_audit.py` so the team has a verified written brief alongside the live interactive OS and `editor-exports/*.csv`.
+3. **Invoke the blind `ops-critic` agent** (`plugins/ppcio/agents/ops-critic.md`) with ONLY the work folder and `SKILL_DIR` (fresh eyes, zero builder bias). It opens `final/shots/desktop.png`, `desktop-full.png`, `phone.png`, `inputs/brand-site-desktop.png`, and `ops_state.json`, and writes `final/scores.json` and `final/critic.md`.
+4. If `pass` is `false` (any dimension below 9), invoke `ops-builder` with `task: "fix"` to fix every item in `final/critic.md`, re-shoot, and re-run `ops-critic` (max 3 rounds).
+5. Also have `ppc-auditor` write `<work-dir>/audit-summary.md` and pass it through `verify_audit.py` so the team has a verified written brief alongside the live interactive OS and `editor-exports/*.csv`.
