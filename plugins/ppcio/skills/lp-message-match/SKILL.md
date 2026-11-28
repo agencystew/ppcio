@@ -5,6 +5,8 @@ description: "Audit whether a landing page keeps the exact promise your Google A
 
 # Ad-to-Landing-Page Message Match
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Paid search clicks are expensive and impatient. When a visitor clicks an ad expecting one specific service, price, or outcome and lands on a generic homepage talking about something else, they hit Back in three seconds. Your job is to inspect both sides cold, pinpoint the exact seam where scent breaks, and deliver a paste-ready opening that makes the click feel immediately right.
 
 ## Start here

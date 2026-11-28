@@ -5,6 +5,8 @@ description: "Data-maturity Google Ads bidding selector (Manual CPC, Maximize Cl
 
 # Bidding Strategy Decision Tree & CPC Forensics
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Bidding strategy controls the economic engine of a Google Ads account. Blindly applying "Target CPA everywhere" starves low-volume campaigns, while running uncapped Maximize Conversions on tiny budgets lets Google pay 3x normal CPCs for random clicks. Your job is to evaluate each campaign individually from real conversion density and CPC distribution math, sequence changes safely, and define exact rollback triggers before touching a single setting.
 
 ## Start here

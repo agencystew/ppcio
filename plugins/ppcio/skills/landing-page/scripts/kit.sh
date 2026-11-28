@@ -3,7 +3,8 @@
 #   setup                      install the browser the checks use (once, about 1 minute)
 #   capture <url> <folder>     capture a live page for the audit
 #   shot <file.html> <round> [phone]   screenshots of a page, saved next to it in r<round>/
-#   guard <page.html>          measured faults in the new page
+#   guard <page.html> [--version a]  measured faults in the new page; --version a lets their own design faults stay
+#   likeness <a.png> <b.png>   how alike two first screens are (-100 to 100)
 #   library <args>             search the style library (library.cjs); library update downloads the full one
 #   checkfacts <folder> [files]  every quote in facts.md must be on their site, word for word
 #   captures [--quick] [<root>] <url | folder=url>...  capture many pages at the same time
@@ -14,6 +15,8 @@
 #   firstlook <site> [link]   print the first-look message (marks first look sent without requiring view)
 #   agents-dir                print the resolved path to the kit's lp-*.md expert files
 #   look <site>               print the look-ready message to send
+#   board <site>              draw versions/board.html (their page and the 4 versions); print the board message when all are ready
+#   pick <site> <a|b|c|d>     make that version the page (page.html, plan.md, directions/choice.md)
 #   review <folder>            draw review.html: blind scores, before and after, the faults fixed
 #   report <folder>            draw audit.html from the audit files
 #   open <file>                open a page in their browser (Mac, Linux, Windows)
@@ -111,10 +114,12 @@ case "$cmd" in
       else echo "NOT CAPTURED $u -> $f: $(grep -m1 -i 'not captured\|failed\|error\|blocked' "$L/$j.log" || tail -1 "$L/$j.log")"; fi; done
     rm -rf "$L" ;;
   shot|guard) # The owner sees the look before the whole page is built (run 9 built page.html first and faked the look).
-    F="$1"; D="$(cd "$(dirname "$F")" 2>/dev/null && pwd)"
-    if [ "$(basename "$F")" = page.html ] && [ ! -f "$D/directions/.look-sent" ] && [ ! -f "$D/../batch.md" ]; then
-      echo "STOP: the owner has not seen the look yet. Open KIT/steps/2-directions.md: build directions/a.html in the style, write directions/choice.md, run kit.sh look $(basename "$D") and send its message. Then build page.html."; exit 5; fi
-    if [ "$cmd" = shot ]; then SITE_DIR="$D" node "$K/shot.cjs" "$(basename "$F")" "${2:-1}" ${3:-}; else SITE_DIR="$D" node "$K/guard.cjs" "$(basename "$F")"; fi ;;
+    F="$1"; shift; D="$(cd "$(dirname "$F")" 2>/dev/null && pwd)"; REL="$(basename "$F")"
+    # 0.9.0: a version lives in <site>/versions/<letter>/; its checks run with the site folder as SITE_DIR.
+    case "$D" in */versions/[a-d]) REL="versions/$(basename "$D")/$REL"; D="$(dirname "$(dirname "$D")")" ;; esac
+    if [ "$REL" = page.html ] && [ ! -f "$D/directions/.look-sent" ] && [ ! -f "$D/versions/.board-sent" ] && [ ! -f "$D/../batch.md" ]; then
+      echo "STOP: the owner has not seen the 4 versions yet. Open KIT/steps/2-versions.md: build versions/a to versions/d, run kit.sh board $(basename "$D") and send its message. Then run kit.sh pick $(basename "$D") <letter>."; exit 5; fi
+    if [ "$cmd" = shot ]; then SITE_DIR="$D" node "$K/shot.cjs" "$REL" "${1:-1}" ${2:-}; else SITE_DIR="$D" node "$K/guard.cjs" "$REL" "$@"; fi ;;
   library) # The audit reads the best page of their niche for free. The board and the search need the licence.
     case "$1" in update) node "$K/licence.cjs" library; exit $? ;; board|find|sections) node "$K/licence.cjs" need library || exit 4
       [ -f "${PPCIO_HOME:-$HOME/.ppcio}/library/index.json" ] || node "$K/licence.cjs" library ;; esac
@@ -138,6 +143,12 @@ case "$cmd" in
     N1="$(resolve_site_name "${1:-}")"; shift 2>/dev/null || true; node "$K/next.cjs" "$N1" "$@" | sed "s#KIT/#$(cd "$K/.." && pwd)/#g" ;;
   cost) node "$K/cost.cjs" "$@" ;;
   await) node "$K/await.cjs" "$@" ;;
+  board) # 0.9.0: the 4 versions side by side, and the board message once all 4 and pick.md exist.
+    node "$K/licence.cjs" need library || exit 4
+    SURL="$(find_studio_url)"; [ -n "$SURL" ] && export PPCIO_STUDIO="$SURL"
+    node "$K/board.cjs" "$(resolve_site_name "${1:-}")" ;;
+  pick) node "$K/board.cjs" pick "$(resolve_site_name "${1:-}")" "${2:-}" ;;
+  likeness) node "$K/likeness.cjs" "$@" ;;
   look) # The look-ready message, ready to send.
     SURL="$(find_studio_url)"; [ -n "$SURL" ] && export PPCIO_STUDIO="$SURL"
     node "$K/lookready.cjs" "$(resolve_site_name "${1:-}")" ;;

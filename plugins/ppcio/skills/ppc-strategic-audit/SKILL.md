@@ -5,6 +5,8 @@ description: "Deep 90-day causal-chain Google Ads audit separating real profitab
 
 # PPC Strategic Audit (Causal-Chain Edition)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Read a Google Ads account as a **causal chain, not a checklist**. Your job is to find the real constraint costing the business money, prove it with exact arithmetic from their exports, protect what is already working, and hand over a prioritized sequence of moves a senior PPC director would actually run on Monday morning. Do not mechanically fill out boxes; chase the anomaly where the money actually leaks.
 
 ## Start here
@@ -14,6 +16,7 @@ Read a Google Ads account as a **causal chain, not a checklist**. Your job is to
 - Ask for exports in one plain line if missing: *"In Google Ads, open Campaigns (last 90 days plus last 7 days), add Budget, Bid strategy type, Cost, Clicks, Conversions, Conv. value, Cost / conv., and Search impr. share, Download .csv and drop it here (Search Terms and Change History CSVs make it twice as sharp). Or tell me if you want help connecting Google Ads, GA4, or Clarity read-only via `connect-data-sources`."*
 - **Run the deterministic forensic audit engine first on any Campaigns CSV:**
   `python3 "${CLAUDE_SKILL_DIR}/scripts/audit_engine.py" --campaigns <campaigns.csv> --brand "<brand regex>" [--target-cpa <CPA>] [--target-roas <ROAS>]`
+  The brand pattern matches the names of brand campaigns only: the campaigns that bid on the business name. Never pass the business name when every campaign name starts with it; leave `--brand` out and split brand searches from the search terms report.
   Every Brand vs. Non-Brand split, `expected_leads < 2` noise check, waste ranking, PMax brand-padding alert, and `PROTECT` list comes from exact script math (zero eyeballing).
 - **Small-budget SMB filter (<$2,000/mo or <30 leads/mo):** Skip enterprise TOFU, awareness, and multi-touch attribution lectures. Restrict the audit to the 8 ordered basics: (1) real conversion tracking only, (2) 80%+ spend on core commercial service intent, (3) exact/phrase match discipline, (4) Presence-only geo targeting, (5) fast mobile-first service landing page, (6) right bidding fit, (7) waste negatives, (8) matching ads.
 
@@ -29,6 +32,31 @@ Run exact math programmatically via `python3` whenever given CSVs; never eyeball
 6. **Alignment chain & post-click reality (`Search Term -> Keyword -> Ad -> LP -> Offer`):** Check whether high CTR + low CVR means the landing page, phone handling, or offer is breaking the click. **At least 1 of your top 3 growth moves must look beyond Google Ads settings** (landing page via `landing-page` / `lp-message-match`, call handling, or offer) when post-click leaks cost more than bid tweaks.
 7. **Narrowing & budget-raising discipline:** Any recommendation that narrows targeting must still spend the client's budget, and an unspent budget is never raised. Never recommend a budget increase as Move #1; fix current spend first.
 8. **Explicitly name what is fine (Restraint):** Tell them which campaigns and ads are healthy and must NOT be touched.
+
+## A worked diagnosis (the level we hold you to)
+
+A crane hire company's leads stopped. The owner's plan was to raise the daily budget. A checklist audit agreed: "you missed 26% of searches because the budget ran out". That was a 90-day figure, and the advice was wrong.
+
+The real diagnosis, in this order:
+1. **The limit this week.** Since 17 Nov the main campaign lost 0% of searches to budget. It spent about £10 of its £15 a day. Last 7 days: 123 impressions, 6 clicks, 0 conversions. It ran out of searches, not money.
+2. **What changed, with dates.** 29-30 Oct: budget cut from £50 to £15 a day. 6 Nov: 282 town names added as negatives. 10-11 Nov: about 50 exact negatives, two of them on searches that converted ("hiab lorry": 2 conversions from 3 clicks). 11 Nov: the ad group with the most volume in 180 days (124 clicks, 11 conversions) was paused, and with it "crane hire [town]". The brand campaign was paused too.
+3. **Proven searches over 180 days, including the ones now blocked.** "[town] crane hire": 21 clicks, £3.14 a click, 3 conversions. Yet all named proven terms together spent only £2 a day, and 29 of 48 conversions came from searches Google does not name. So exact match on proven terms alone would be too narrow.
+4. **What is already fine.** Location is "Presence". The schedule matches opening hours. Search partners are off. Performance Max is not living on brand searches (20 of 239 clicks were searches, 4 of them the name).
+5. **The plan.** Bring back the paused high-volume ad group and the two blocked converting searches. Turn the brand campaign back on. Leave the budget alone until the campaign spends it again.
+
+The answer led with one sentence the owner could act on: "You ran out of searches, not budget, after the pauses and negatives of 10-11 Nov." Write every diagnosis to that level: the limit, the cause with dates and numbers, the fix, and what to leave alone.
+
+## Traps that gave wrong advice in real audits
+
+- An ad group negative only sends the search to another ad group. Only campaign and list negatives block it.
+- A negative in a generic campaign that blocks the brand name is the brand split when a live brand campaign exists. It is not a block.
+- Only a search with 2 or more leads earns "bring it back". A 1-lead search behind an exact negative was often blocked on purpose.
+- A target CPA at or below the real 180-day cost per lead, with budget left over and rank loss, is itself the limit: raise the target.
+- Cost per click flat but conversion rate halved: check lead tracking before anything else.
+- Ads that name a date, a year or a season that has passed ("2026 dates booking fast" in late November) cost clicks. Name each one.
+- Judge a dear ad group by its cost per lead, never by its cost per click alone.
+- "All search terms look relevant" is the claim a top consultant checks hardest. Read every term for the one word that makes it the wrong buyer: a "party house" search with no "hen" in it is a different party. Total the spend of each wrong theme, even when it is small.
+- Before you answer, sweep 4 things and name what you find in each, even when the budget is the big fix: wrong-buyer search terms, ad copy (dates, prices, offers that no longer hold), ad groups with no impressions or every keyword paused, and whether the conversions count real leads.
 
 ## Non-Negotiable House Rules & Math Traps
 

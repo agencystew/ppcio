@@ -62,7 +62,9 @@ const sentCheck = (marker, stage, what) => { if (agency || !has(marker)) return;
 // "Still working on it." 19 times. Now the line names the real step, so each one tells the owner something new.
 const progress = (key) => {
   const n = (String(key).match(/:(\d+)/) || [])[1];
-  const line = /^(write:context|agents)/.test(key) ? 'Your audit team is reading your page and your competitors.'
+  const line = /^(agents:versions|write:briefs)/.test(key) ? 'Your design team is building 4 versions of your page: 2 on your page as it is, 2 new designs.'
+    : /^(write:pick|send:board|pick)$/.test(key) ? 'I am picking the version most likely to win your buyers.'
+    : /^(write:context|agents)/.test(key) ? 'Your audit team is reading your page and your competitors.'
     : /^(write:audit|send:audit)/.test(key) ? 'I am checking every finding against your page before you see it.'
     : /^(write:notes|board|look|send:look|write:brief)/.test(key) ? 'I am drawing your new look from your own photos and colours.'
     : /^(write:plan|write:page|case)/.test(key) ? 'I am writing your new page, section by section.'
@@ -130,19 +132,34 @@ const agents = (names, outs) => `Run ${kit} brief ${site}. Then start ${names.jo
   let licence = ''; try { licence = execFileSync(process.execPath, [path.join(__dirname, 'licence.cjs'), 'status'], { encoding: 'utf8' }); } catch (e) {}
   if (/FREE/.test(licence)) { console.log(`STAGE: done (free)\nNEXT: Nothing. The new page comes with the PPC.io licence, and the audit-done message already said so. When they paste a key, run ${kit} unlock <key>, then ${kit} next ${site}.`); process.exit(0); }
 
-  // Stage 3: the look. Run 9 built page.html first and faked the look, so the owner always sees it first.
+  // Stage 3: 4 versions (0.9.0). Stewart, 28 Nov: an elite team brings a spread to the first meeting, 2 on their
+  // page and 2 new designs, each built for real. Runs that already showed the old one-look step keep that flow.
   const notes = ['buyer.md', 'keep.md', 'case.md', 'brand.md'].filter(f => !has(f));
   const taste = path.join(path.dirname(MEM), 'taste.md');
-  if (notes.length) say('look', 'write:notes', `Write ${notes.join(', ')}.`, `KIT/steps/3-build.md, steps 0 to 2. The audit's diagnosis and plan are the brief.${fs.existsSync(taste) ? ` Read ${taste} first: the changes owners on this computer asked for before.` : ''}`);
-  if (!has('directions/styles.html')) say('look', 'board', `Run ${kit} library board landing-pages/${site}/directions/styles.html <niche> <words for what they sell>, open it, and pick the style that fits their buyer best.`, `KIT/steps/2-directions.md, part 2. Niches: ${kit} library niches.`);
-  if (!has('directions/a.html') || !has('directions/choice.md')) say('look', 'write:look', `Build their first screen in the style you picked as directions/a.html. Render it (${kit} shot landing-pages/${site}/directions/a.html a, and again with phone), open both images, fix what looks wrong, then write directions/choice.md.`, `KIT/steps/2-directions.md, part 3.`, { gate: 'choice' });
-  await check('choice', 'directions/choice.md', 'look', 'KIT/steps/2-directions.md, part 3.');
-  if (!has('directions/.look-sent') && !agency) say('look', 'send:look', `Run ${kit} look ${site}. Send what it prints under MESSAGE TO SEND NOW as your very next chat message, word for word.`);
-  sentCheck('directions/.look-sent', 'look', 'look-ready');
+  const useVersions = has('versions') || (!agency && !has('directions/.look-sent') && !has('page.html'));
+  if (notes.length) say(useVersions ? 'versions' : 'look', 'write:notes', `Write ${notes.join(', ')}.`, `KIT/steps/3-build.md, steps 0 to 2. The audit's diagnosis and plan are the brief.${fs.existsSync(taste) ? ` Read ${taste} first: the changes owners on this computer asked for before.` : ''}`);
+  if (useVersions) {
+    const L = ['a', 'b', 'c', 'd'];
+    if (!has('versions/briefs.md')) say('versions', 'write:briefs', `Run ${kit} library board landing-pages/${site}/versions/styles.html <niche> <words for what they sell> and pick the style for version C. Choose the signature moment for version D. Then write versions/briefs.md.`, `KIT/steps/2-versions.md, part 2. Niches: ${kit} library niches.`);
+    const todo = L.filter(x => !has(`versions/${x}/note.md`));
+    if (todo.length) say('versions', 'agents:versions', `Start ${todo.map(x => `lp-builder (task "version ${x.toUpperCase()}")`).join(', ')} in ONE message (the Agent tool). Tell each: "Work folder: ${W}. KIT: <the kit folder, a full path>. Task: version <letter>." In the same message run ${kit} await landing-pages/${site} ${todo.map(x => `versions/${x}/note.md`).join(' ')} (timeout 600000 ms; when it prints STILL RUNNING, run it again and write nothing). Each time one more note.md exists, run ${kit} board ${site}, so the owner sees it arrive in the studio. In apps without agents, build them yourself: A and C first, then B and D.`, `KIT/steps/2-versions.md, part 3.`, { agents: true });
+    if (!has('versions/pick.md')) say('versions', 'write:pick', `Run ${kit} board ${site}. Open the 4 laptop and 4 phone first screens (versions/<x>/first.jpg and first-phone.jpg) next to inputs/live-page-today.png. Write versions/pick.md: line 1 the letter most likely to win this buyer, by the audit's diagnosis; line 2 one plain sentence on why, to the owner.`, `KIT/steps/2-versions.md, part 4.`);
+    const pk = (read('versions/pick.md').trim().split('\n')[0] || '').toLowerCase().replace(/[^a-d]/g, '').slice(0, 1) || 'a';
+    if (!has('versions/.board-sent') && !agency) say('versions', 'send:board', `Run ${kit} board ${site}. Send what it prints under MESSAGE TO SEND NOW as your very next chat message, word for word. Do not wait for their answer: run ${kit} pick ${site} ${pk} in the same turn.`);
+    sentCheck('versions/.board-sent', 'versions', 'board');
+    if (!has('page.html')) say('versions', 'pick', `Run ${kit} pick ${site} ${pk}. When the owner names another letter, run ${kit} pick ${site} <their letter> instead: their choice wins over yours.`);
+  } else {
+    if (!has('directions/styles.html')) say('look', 'board', `Run ${kit} library board landing-pages/${site}/directions/styles.html <niche> <words for what they sell>, open it, and pick the style that fits their buyer best.`, `KIT/steps/2-directions.md, part 2. Niches: ${kit} library niches.`);
+    if (!has('directions/a.html') || !has('directions/choice.md')) say('look', 'write:look', `Build their first screen in the style you picked as directions/a.html. Render it (${kit} shot landing-pages/${site}/directions/a.html a, and again with phone), open both images, fix what looks wrong, then write directions/choice.md.`, `KIT/steps/2-directions.md, part 3.`, { gate: 'choice' });
+    await check('choice', 'directions/choice.md', 'look', 'KIT/steps/2-directions.md, part 3.');
+    if (!has('directions/.look-sent') && !agency) say('look', 'send:look', `Run ${kit} look ${site}. Send what it prints under MESSAGE TO SEND NOW as your very next chat message, word for word.`);
+    sentCheck('directions/.look-sent', 'look', 'look-ready');
+  }
 
   // Stage 4: the build. Blind-4 skipped 3 of the audit's fixes, so plan.md must carry out the 3 moves.
   if (!has('plan.md')) say('build', 'write:plan', `Write plan.md. Then test it with the case check: start a fresh subagent with the prompt in KIT/steps/4-review.md "The case check prompt", and tell it to write its reply to ${W}/case-check.md in one Write call. In the same message run ${kit} await landing-pages/${site} case-check.md (timeout 600000 ms), so you wait in a tool call, never in chat. Fix plan.md for each point you agree with, and add the line "Case check: READY".`, `KIT/steps/3-build.md, steps 3 and 4.`, { gate: 'plan' });
-  await check('plan', 'plan.md', 'build', 'KIT/steps/3-build.md, steps 3 and 4.');
+  // With versions, kit.sh pick wrote plan.md from the brief and the builder's note; the board was the case check.
+  if (!has('versions')) await check('plan', 'plan.md', 'build', 'KIT/steps/3-build.md, steps 3 and 4.');
   if (!has('page.html')) say('build', 'write:page', `Write page.html in the look of directions/a.html, carrying out the 3 moves of the audit's plan and every section of plan.md.`, `KIT/steps/3-build.md, step 5.`, { gate: 'page' });
 
   // The review loop. Cheap checks first (code), then the expensive judge (a fresh critic). Up to MAX rounds.

@@ -1,7 +1,6 @@
 ---
 name: start
 description: The front door of PPC.io. Use when someone asks "what can PPC.io do?", "what can you do for me?", "how do I start?", "get started", "what's possible?", "show me what this does", "I just bought PPC.io", "activate my licence", or pastes a PPC.io licence key. Shows what PPC.io does for their business and gives them a first real result on their own website in about 2 minutes.
-allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh *)
 ---
 
 # Start here

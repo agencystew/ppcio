@@ -9,6 +9,8 @@ metadata:
 
 # Change Detective
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most "why did performance drop?" answers are pure confirmation bias: someone remembers one bid edit and blames it while missing the auto-applied broad keywords or tracking edit made 48 hours earlier. Your job is to investigate like a forensic analyst: pinpoint the exact shift day via deterministic script, score every competing suspect (including Google's silent auto-applied recommendations and same-day tracking+bid collisions), and separate real evidence from coincidence.
 
 ## Start here

@@ -5,6 +5,8 @@ description: "Pinpoint the exact unanswered buyer doubts stopping good-fit visit
 
 # Buyer Objections & Hesitation Fix
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most landing pages fail not because the headline is slightly dull, but because a good-fit buyer reaches the form or checkout button with one big unanswered doubt in their head and closes the tab. Your job is to step into the shoes of a real skeptical buyer, find the exact decision point where trust breaks, and prescribe the smallest verified proof or copy move that removes that doubt without inventing claims.
 
 ## Start here

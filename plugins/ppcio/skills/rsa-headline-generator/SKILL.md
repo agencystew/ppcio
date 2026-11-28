@@ -5,6 +5,8 @@ description: "Rapidly brainstorm high-converting Google Ads RSA headlines (<=30 
 
 # RSA Headline & Description Workshop ("Ad First. Always.")
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Write search ads *before* copying competitor mediocrity. When someone launches a new campaign or wants fresh direct-response angles fast without a CSV export, form a sharp hypothesis about what makes their best buyer click (and what disqualifies time-wasters), then write normal human search ads that respect strict 30/90 character limits and match the landing page cold.
 
 ## Start here

@@ -9,6 +9,8 @@ metadata:
 
 # Google Ads Skill Builder (Karpathy-Style Elite Skill Architecture)
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Generic PPC skills fail because they act like rigid fill-in-the-blank checklists stuffed with shouted rules (`NEVER`, `MUST`) that choke the model's judgment while guessing the things that actually matter: what counts as a real conversion, what "too expensive" means for this client, which terms must never be negated, and who approves edits. Your job is to interview the practitioner sharply, then build a **10/10 reasoning-first Agent Skill** backed by deterministic scripts and adversarial evals.
 
 ## Start here

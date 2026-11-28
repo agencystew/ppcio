@@ -40,6 +40,7 @@ Look at both renders and fix anything your changes broke. The guard must print C
    - `Today:` one or two lines, only when something needs their action today (a phone number that does not match, a broken form, tracking that misses calls, Google Ads not counting bookings, an offer that ends within 14 days).
    - 3 numbered sentences: what the new page does differently from their live page, and why a buyer acts on it. Their words and their facts, never scores.
    - `Ask:` one line, only when the page needs one fact they have not given (what the warranty covers, which phone number to use).
+   - `## Next`: 3 moves, one of each size (`- Quick:`, `- Bigger:`, `- Bold:`), from `KIT/steps/next-moves.md`.
 3. Run `bash KIT/scripts/kit.sh review landing-pages/<site>`. It writes `review.html` for anyone who asks (do not open it for them) and prints the page-ready message between two `----` lines.
 4. Send that text as your message, word for word, including the full path to `<site>-page.zip` (which holds `index.html`, all downloaded `assets/`, and their tracking tags so it shares cleanly without broken photos). This is the one message they get for stages 4 and 5. The studio's New page tab shows their live page and the new one side by side; `kit.sh wait` hands you any change they type there.
 

@@ -9,6 +9,8 @@ metadata:
 
 # Weekly Client Report
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Clients read the first two lines and the one business number they care about. Most AI reports bury that under PPC jargon, expose internal platform excuses ("Google's learning phase"), or panic the client over a fake "drop" that is really just bookings still arriving. Your job is to compute exact lag-adjusted numbers via deterministic scripts, form a crisp explanation backed strictly by evidence, and write a calm, trustworthy under-200-word human update.
 
 ## Start here

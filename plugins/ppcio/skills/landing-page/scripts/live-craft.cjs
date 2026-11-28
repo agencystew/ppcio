@@ -91,7 +91,7 @@ const LIVE_PARTS_JS = `(() => {
 (async () => {
   const t0 = Date.now();
   const [url, out] = process.argv.slice(2);
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true, userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${String(b.version()).split('.')[0]}.0.0.0 Safari/537.36` }); // the real version (28 Nov)
   // Review widgets (Trustindex, Elfsight) fetch their reviews as a file and
   // do not always draw them in a headless browser. LawWorks drew its "33
   // Google reviews" in one run and not the next. Keep the file itself.

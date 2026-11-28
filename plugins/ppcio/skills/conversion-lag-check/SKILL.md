@@ -9,6 +9,8 @@ metadata:
 
 # Conversion Lag Check
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Google dates a conversion by the **day of the click**, not the day the lead or sale actually happened. So the newest 2 to 5 days always look artificially worse than they will end up. People pause profitable campaigns, slash bids, and send panicked client emails over conversions that simply have not arrived yet. Your job is to form a disciplined hypothesis before anyone touches a setting: measure this account's real arrival lag first, test whether a quiet stretch is normal variance or tracking breakage, and only then pinpoint which campaign and lever actually moved.
 
 ## Start here

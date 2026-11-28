@@ -5,6 +5,8 @@ description: "Turn Google Ads audit findings (JSON, CSV exports, or audit notes)
 
 # Google Ads Audit Sales Presentation
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Turn real Google Ads audit findings into a zero-dependency, single-file HTML sales deck that wins deals on clarity and receipts rather than agency hype. Every deck adapts automatically to **your agency's own brand colours, logo, and typography** (or 4 clean selectable themes), never hardcoded to one style.
 
 ## Start here

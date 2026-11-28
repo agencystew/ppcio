@@ -30,7 +30,7 @@ Before you start, tell them in plain words:
 
 ## 2. Run every client at the same time, in waves
 
-Never run the clients one after another. Each wave below starts the same job for every client in ONE message, so they run side by side. Put every agent of a wave in that one message, however many there are: a second message waits for the first to finish. Several Bash calls in one message run one after another, so a wave of captures is always ONE `kit.sh captures` command. Wait for a wave to finish, then start the next.
+Never run the clients one after another. Each wave below starts the same job for every client in ONE message, so they run side by side. Put every agent of a wave in that one message, up to 18: a second message waits for the first to finish. The app runs at most 20 agents at once, and wave 2 is about 12 agents a client (28 Nov: 3 clients asked for 36, and 13 had to start again). When a wave has more than 18 agents, start them in groups of up to 18, whole clients per group: start a group, await its files, then start the next group. Several Bash calls in one message run one after another, so a wave of captures is always ONE `kit.sh captures` command. Wait for a wave to finish, then start the next.
 
 After each wave starts, run ONE command `bash KIT/scripts/kit.sh await --multi landing-pages/<site1> <files> -- landing-pages/<site2> <files>` in the foreground (timeout 600000 ms; no `&&` chaining so the permission hook approves it automatically), and run it again on STILL RUNNING. Between waves, write nothing in chat: no "both captured", no "now the lead check". The person hears from you at exactly 3 moments: the start line, the audits done, the pages done.
 

@@ -5,6 +5,8 @@ description: "Build a polished, self-contained interactive HTML Google Ads clien
 
 # Interactive Client Report Dashboard & Portal
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Turn raw Google Ads exports (or live API/MCP data) into a crisp, self-contained HTML client dashboard ready to open in any browser, save to PDF, email, or host on a private agency portal. Every dashboard adapts to **your own agency or client branding** across 4 clean themes, never locked into a hardcoded style.
 
 ## Start here

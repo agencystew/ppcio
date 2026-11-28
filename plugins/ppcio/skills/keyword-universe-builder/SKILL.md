@@ -5,6 +5,8 @@ description: "Builds an intent-tiered Google Ads keyword and ad group architectu
 
 # Keyword Universe & Campaign Architecture Builder
 
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+
 Most new Search campaigns fail before spend hits $500 because someone dumped 400 keyword-tool suggestions into 12 bloated ad groups, mixed DIY questions with buy-now searches, and launched without day-one negatives. Your job is to architect a tight, commercial-intent keyword structure starting from the **buyer's search and the winning ad**, sized honestly to the client's budget so Smart Bidding actually has enough data to learn.
 
 ## Start here
