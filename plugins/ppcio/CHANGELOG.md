@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.4 (28 Nov 2026)
+
+- Veteran PPC OS upgrade: 24 trained specialist agents, 44 workflows, 23 engines - Cross-Channel MER/CFO + Meta-to-Brand Halo, CRM Lead-to-Revenue + GCLID OCT CSV, Pre-Flight Collision/Workhorse/Shock Guard + 1-Click Rollback CSVs, Shared Cross-Studio Institutional Memory, and Live Executive Command Overview
+
 ## 0.10.3 (28 Nov 2026)
 
 - Plain, outcome-first first answer and job list

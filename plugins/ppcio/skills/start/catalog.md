@@ -11,10 +11,13 @@
 - **Connect your analytics & ad data**: Walk step by step through connecting Google Ads, GA4, Microsoft Clarity, Meta Ads, or Google Search Console (live read-only connection or 30-second CSV export) so audits, landing pages, and dashboards use real search terms, scroll drop-offs, rage-clicks, and conversion rates.
 - **Many clients at once**: Agency mode audits and builds a list of client landing pages side by side with one summary board.
 
-## Client reports and agency account checks
+## Client reports, agency account checks & CFO profit truth
 
-- **Client reports**: Builds weekly client reports in each client's brand from their real Google Ads numbers. You pick from 3 live designs, and every figure is checked against the data before a client sees it. One private link per client, with no monthly tool fee.
-- **Agency and in-house account checks**: Reads one account or a whole MCC export and says what broke, why, and what to change first. It gives you a morning list of risks for the team and Google Ads Editor files ready to upload.
+- **Live command overview**: Opens your landing pages, client reports, private portals, account triage, cross-channel profit checks, CRM lead quality, and pre-flight rollback files together in one local workspace.
+- **Client reports**: Builds weekly client reports in each client's brand from their real Google Ads numbers. You pick from 4 live designs, and every figure is checked against the data before a client sees it. One private link per client, with no monthly tool fee.
+- **Agency and in-house account checks**: Reads one account or a whole MCC export and says what broke, why, and what to change first. Simulates proposed edits before upload so unsafe negatives or workhorse pauses are blocked automatically, and gives you both safe Google Ads Editor upload files and 1-click rollback files.
+- **Cross-channel profit & attribution truth**: Reconciles Google Ads and Meta against actual Shopify, Stripe, or CRM revenue to expose platform ROAS double-counting, true blended MER and aMER, contribution profit after margins, and Meta-to-Google-Brand halo effects.
+- **CRM lead quality & offline conversion imports**: Joins Google Ads spend to CRM deal stages to spot cheap junk-lead traps, calculate real cost per qualified lead, and build ready-to-upload GCLID offline conversion import files.
 
 ## Quick-CRO Tools (Standalone or On Your Audits)
 

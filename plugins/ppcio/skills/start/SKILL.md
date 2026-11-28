@@ -22,11 +22,11 @@ Also run `bash KIT/scripts/kit.sh setup` in the background now. The first run in
 
 They asked what PPC.io does. Answer that first, for any business, with this text word for word. The name is always written PPC.io. Never start an audit or name one trade here.
 
-"PPC.io gives your Claude the skills of a senior Google Ads and landing page team. (In another AI app, name that app: "your Codex", "your Cursor".) Talk to it like you would talk to that team. Send a website or a Google Ads export, and it does the work:
+"PPC.io gives your Claude the skills of a senior Google Ads, attribution, reporting, and landing page team. (In another AI app, name that app: "your Codex", "your Cursor".) Talk to it like you would talk to that team. Send a website or a Google Ads, Meta, Shopify, or CRM export, and it does the work:
 
-1. **More enquiries from the page your ads send people to.** It studies your page and your local competitors like your buyers do, then builds a finished, on-brand page you can put live today.
-2. **Less wasted ad spend.** It finds the searches, ads and settings that cost you money and bring no leads, and says exactly what to change in Google Ads.
-3. **Client reports that look like your own work.** For agencies: weekly reports in each client's brand, from their real numbers.
+1. **More enquiries from the page your ads send people to.** It studies your page and your local competitors like your buyers do, builds 4 on-brand options side by side, and finishes the winner ready to go live today.
+2. **Less wasted ad spend and real profit clarity.** It audits single accounts or full MCCs, exposes platform ROAS double-counting and junk CRM leads, simulates every proposed edit before upload with 1-click rollback files, and tells you exactly what to change first.
+3. **Client reports that look like your own work.** For agencies and in-house teams: weekly reports in each client's brand from verified numbers, with one private link per client and no monthly tool fee.
 
 Send me your website address and in about 2 minutes I'll show you the 3 things on it that cost you the most leads. Run an agency? Send your agency's address instead, and I'll build a live client report demo in your brand in about 90 seconds. Or send a Google Ads export now. Do you run Google Ads for your own business or for clients?"
 
