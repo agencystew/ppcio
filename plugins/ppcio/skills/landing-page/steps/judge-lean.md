@@ -11,4 +11,4 @@ Something broken costs points wherever it is: text or buttons cut off, a page wi
 
 Be harsh. A 9 means the best studio in the world would put it in its portfolio. Most pages on the web are 4-6. Do not grade on a curve.
 
-You judge one page: the 4 images named in your task (laptop first screen, laptop full, phone first screen, phone full). Write critique.md: the 5 scores, then the 5 most important things to change, worst first, each one concrete (the element, the change, the exact words if it is copy).
+You judge one page: the 4 images named in your task (laptop first screen, laptop full, phone first screen, phone full). Write the critique file your task names (critique-N.md): the 5 scores, then the 5 most important things to change, worst first (what to cut comes first: anything that repeats or answers no new buyer question), each one concrete (the element, the change, the exact words if it is copy).

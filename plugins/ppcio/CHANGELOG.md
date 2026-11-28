@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.3 (28 Nov 2026)
+
+- Plain, outcome-first first answer and job list
+
 ## 0.10.2 (28 Nov 2026)
 
 - Unified Live OS Studio Server across all 3 Studios (Landing Pages, Reporting, Portals, Agency Ops), 90-second real-brand instant demos, complete SessionStart routing, and all 43 skills >=96/100 (avg 98.3)

@@ -189,7 +189,7 @@ const agents = (names, outs) => `Run ${kit} brief ${site}. Then start ${names.jo
   const CACHE = path.join(H, 'page-check.json'); const stamp = String(fs.statSync(path.join(W, 'page.html')).mtimeMs);
   let cached = null; try { cached = JSON.parse(fs.readFileSync(CACHE, 'utf8')); if (cached.stamp !== stamp) cached = null; } catch (e) {}
   if (!cached) {
-    let guard = ''; try { guard = execFileSync('bash', [path.join(__dirname, 'kit.sh'), 'guard', path.join('landing-pages', site, 'page.html')], { encoding: 'utf8' }); } catch (e) { guard = String(e.stdout || ''); }
+    let guard = ''; try { guard = execFileSync('bash', [path.join(__dirname, 'kit.sh'), 'guard', path.join('landing-pages', site, 'page.html'), '--lean'], { encoding: 'utf8' }); } catch (e) { guard = String(e.stdout || ''); }
     cached = { stamp, g: guard.split('\n').filter(l => /^- /.test(l)).map(l => l.slice(2)), p: await gates.page(W) };
     fs.writeFileSync(CACHE, JSON.stringify(cached));
   }

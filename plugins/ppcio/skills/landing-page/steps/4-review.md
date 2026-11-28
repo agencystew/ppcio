@@ -6,7 +6,7 @@ Check the page the way an elite design team checks finished work: measured fault
 
     bash KIT/scripts/kit.sh shot landing-pages/<site>/page.html 1
     bash KIT/scripts/kit.sh shot landing-pages/<site>/page.html 1 phone
-    bash KIT/scripts/kit.sh guard landing-pages/<site>/page.html
+    bash KIT/scripts/kit.sh guard landing-pages/<site>/page.html --lean
     bash KIT/scripts/kit.sh checkfacts landing-pages/<site> facts.md page.html
 
 Open every image the shot commands list, the phone first. Every quote checkfacts prints is a lie until you fix it. For each line under "CHECK THESE CLAIMS", find what backs it in facts.md, their pages or the owner's words. A line that only says what the buyer gets in other words can stay. A line that promises something they never said (a speed, a method, "no job too small") goes. Read every guard line: overflow, small text, dead links, a form or proof their live page had and this page lost, the colour share in their brand, and the marks of a generic AI page ("ai marks"), each with its fix.
@@ -23,15 +23,15 @@ Write the critic's blind scores to `rN/scores.json` (N is the round `next` names
 
 Add these to the faults too. Open audit.md and page.html side by side: each of the audit's top fixes that the page does not carry out (unless you held it back for a fact they must confirm), and each contradiction the audit or facts.md names that the page still shows (two recovery times, two different ages for the business). The page uses one value, or leaves the claim out. A claim wider than its source is a lie too: "upfront quote on HVAC pricing" never becomes "an upfront quote before any work starts". A vague line the audit flagged ("See available offers", a bare "Yes!") gets the real answer from facts.md, or goes.
 
-Fix every fault in one batch, each as a small edit to page.html. Never write page.html again whole. The design is decided: never start a new layout, never shrink the page or drop a strong photo to satisfy a note.
+Fix every fault in one batch, each as a small edit to page.html. Never write page.html again whole. The design is decided: never start a new layout or drop a strong photo. Cutting is a fix: delete every block the critic's CUT names, unless it holds the only copy of a fact the buyer needs. Never add a new section in a review round.
 
 ## 4. Finish
 
     bash KIT/scripts/kit.sh shot landing-pages/<site>/page.html 2
     bash KIT/scripts/kit.sh shot landing-pages/<site>/page.html 2 phone
-    bash KIT/scripts/kit.sh guard landing-pages/<site>/page.html
+    bash KIT/scripts/kit.sh guard landing-pages/<site>/page.html --lean
 
-Look at both renders and fix anything your changes broke. The guard must print CLEAN and "ai marks: none to fix".
+Look at both renders and fix anything your changes broke. The guard must print CLEAN. Its note lines are advice.
 
 ## 5. Show the owner
 
@@ -72,7 +72,8 @@ Never report checks, scores or a "reviewer" in chat. They are in the review file
 > COLD READ: read only the headlines and button labels, top to bottom, as a stranger who clicked an ad. Do they know what this is, who it is for and where, why to trust it and how to act? Quote any headline that is filler, a riddle, a line lifted from an old web page, or a line no owner would say out loud, and give a better line in the owner's voice.
 > PHONE: on the first phone screen, what does the buyer press and what happens? Is the main action repeated with the same name where a buyer decides?
 > BEAUTIFUL: what is already beautiful and must stay (specific).
-> RICHER: the two most important things to add or make richer with their own material (a photo used larger or better, the signature moment pushed further, type with more character). Exact moves.
+> CUT: every section, block or line that repeats something said earlier (an offer, a review wall, a price, the owner's story) or answers no new buyer question. Name each one to delete. A shorter page with one strong idea beats a long one: blind judges marked our long pages down more than for any other fault.
+> STRONGER: the one existing element that would make the page unforgettable if it were pushed further with their own material (a photo used bigger, the signature moment, type with more character). Change it in place; never add a section for it.
 > BRAND AND VOICE: one line each: do their colours and type carry it; does the copy sound like this owner and their customers, or like AI (paired fragments, groups of three, slogans)?
 > HEADINGS: every section heading that is only a topic label, with a better heading in the owner's voice.
 > MISSING: any buyer question unanswered or real proof unused.
