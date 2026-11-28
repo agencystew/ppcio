@@ -49,7 +49,7 @@ function readJsonSafe(p) {
 }
 
 function scanWorkspace(root) {
-  const result = { root, landing_pages: [], reports: [], portals: [], ops: null };
+  const result = { root, landing_pages: [], reports: [], portals: [], ops: null, mer_cfo: null, lead_quality: null, preflight: null, memory: [] };
 
   // 1. Landing Pages
   const lpRoot = path.join(root, 'landing-pages');
@@ -139,6 +139,26 @@ function scanWorkspace(root) {
     }
   }
 
+  // 4. Cross-Channel MER/CFO, CRM Lead Quality, Pre-Flight Rollback & Shared Institutional Memory
+  result.mer_cfo = readJsonSafe(path.join(root, 'reports/mer-cfo/mer_report.json'));
+  result.lead_quality = readJsonSafe(path.join(root, 'ops/lead_quality.json'));
+  const pf = readJsonSafe(path.join(root, 'ops/preflight/preflight_report.json'));
+  if (pf) {
+    result.preflight = {
+      summary: pf.summary,
+      blocked: (pf.blocked || []).slice(0, 6),
+      apply_path: fs.existsSync(path.join(root, 'ops/preflight/google-ads-editor-SAFE-APPLY.csv')) ? '/files/ops/preflight/google-ads-editor-SAFE-APPLY.csv' : '',
+      rollback_path: fs.existsSync(path.join(root, 'ops/preflight/google-ads-editor-ROLLBACK.csv')) ? '/files/ops/preflight/google-ads-editor-ROLLBACK.csv' : '',
+    };
+  }
+  const memRoot = path.join(root, '.ppcio/memory');
+  if (fs.existsSync(memRoot)) {
+    for (const f of fs.readdirSync(memRoot).filter(x => x.endsWith('.json')).sort()) {
+      const m = readJsonSafe(path.join(memRoot, f));
+      if (m) result.memory.push(m);
+    }
+  }
+
   return result;
 }
 
@@ -185,6 +205,17 @@ function appShellHtml(focus) {
     .status{font-size:12px;color:#86efac}
     .exp-links{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px}
     .exp-links a{font-size:12px;color:#c8b6ff;text-decoration:none;background:rgba(128,87,255,.12);padding:4px 8px;border-radius:6px}
+    .ov{width:100%;max-width:1120px;margin:0 auto;padding:18px;display:grid;gap:18px;align-content:start}
+    .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .ov-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .ov-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:6px}
+    .ov-v{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+    .ov-sub{font-size:13px;color:var(--muted);margin-top:6px}
+    .ov-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    @media (max-width:960px){.ov-row{grid-template-columns:1fr}}
+    .ov-list{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:6px}
+    .ov-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;margin-right:8px;padding:7px 12px;border-radius:8px;background:rgba(128,87,255,.16);color:#e4dcff;border:1px solid rgba(128,87,255,.4);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer}
+    .ov-btn-rb{background:rgba(245,158,11,.15);color:#fde68a;border-color:rgba(245,158,11,.4)}
     @media (max-width:860px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.rail{max-height:200px;border-right:0;border-bottom:1px solid var(--line)}.main{height:auto;min-height:0}}
   </style>
 </head>
@@ -253,6 +284,14 @@ async function loadState(preserveSelection=false){
     nav.appendChild(g);
   };
 
+  const ovBtn = document.createElement('button');
+  ovBtn.type = 'button';
+  ovBtn.className = 'nav-btn';
+  ovBtn.dataset.itemId = '__overview__';
+  ovBtn.innerHTML = '<span>Command Overview</span><span class="badge b-good">OS</span>';
+  ovBtn.addEventListener('click', () => renderOverview());
+  nav.appendChild(ovBtn);
+
   addGroup('Landing Page Studio', WS.landing_pages, () => '<span class="badge">LP</span>');
   addGroup('Client Reporting Studio', WS.reports, r => r.safety_hold ? '<span class="badge b-bad">HOLD</span>' : (r.is_demo ? '<span class="badge b-warn">DEMO</span>' : '<span class="badge b-good">' + esc(r.pacing || 'LIVE') + '</span>'));
   addGroup('Client Portals ($0/mo)', WS.portals.map(p => ({
@@ -265,14 +304,70 @@ async function loadState(preserveSelection=false){
     });
   }
 
-  if (!ITEMS.length) {
-    document.getElementById('stage').innerHTML = '<div class="empty"><h2>No Studio builds found yet</h2><p>Ask your AI to audit a website, build 4 client reporting prototypes, or run a PPC Ops OS audit — they appear here automatically.</p></div>';
-    return;
-  }
+  if (preserveSelection && curItem && curItem.id === '__overview__') { renderOverview(); return; }
+  if (!ITEMS.length) { renderOverview(); return; }
   const targetId = (preserveSelection && curItem && ITEMS.find(x => x.id === curItem.id))
     ? curItem.id
-    : (FOCUS && ITEMS.find(x => x.id === FOCUS) ? FOCUS : ITEMS[0].id);
-  selectItem(targetId, preserveSelection ? curView && curView.id : null);
+    : (FOCUS && ITEMS.find(x => x.id === FOCUS) ? FOCUS : '__overview__');
+  if (targetId === '__overview__') renderOverview();
+  else selectItem(targetId, preserveSelection ? curView && curView.id : null);
+}
+
+function renderOverview(){
+  curItem = { id: '__overview__', name: 'Command Overview', views: [] };
+  curView = null;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.itemId === '__overview__'));
+  document.getElementById('vtabs').innerHTML = '<span style="font-weight:700;color:#fff;font-size:13.5px;">PPC.io Operating System &middot; Cross-Studio Command Overview</span>';
+  document.getElementById('open-raw').href = '/api/workspace';
+  const broken = (WS.ops && WS.ops.counts) ? WS.ops.counts.BROKEN : 0;
+  const atRisk = (WS.ops && WS.ops.counts) ? WS.ops.counts.AT_RISK : 0;
+  const mer = WS.mer_cfo;
+  const lq = WS.lead_quality;
+  const pf = WS.preflight;
+
+  let panels = '';
+  if (mer) {
+    const bt = mer.bank_account_truth || {};
+    const vLabel = String(mer.verdict || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    panels += '<div class="ov-card"><div class="ov-k">Cross-Channel MER &amp; Attribution Truth</div>'
+      + '<div class="ov-v" style="color:'+(mer.verdict==='STOP_BLEEDING_CASH'?'#fca5a5':'#86efac')+'">' + esc(bt.blended_mer ? bt.blended_mer+'x MER' : vLabel) + '</div>'
+      + '<div class="ov-sub">Verdict: <strong>' + esc(vLabel) + '</strong>' + (bt.acquisition_mer_amer ? ' &middot; aMER: <strong>' + esc(bt.acquisition_mer_amer) + 'x</strong>' : '') + ' &middot; Break-even: ' + esc(bt.break_even_mer) + 'x &middot; Platform Over-Claim: <strong>' + esc(mer.currency) + Number(bt.overclaim_dollars||0).toLocaleString() + '</strong></div>'
+      + (mer.halo_check && mer.halo_check.halo_detected ? '<div class="ov-sub" style="color:#fde68a;">Meta-to-Brand Halo detected (r=' + esc(mer.halo_check.meta_to_google_brand_r) + '). Protect Meta prospecting!</div>' : '')
+      + '</div>';
+  }
+  if (lq) {
+    const s = lq.summary || {};
+    const w = lq.oct_value_blueprint || {};
+    const sqlVal = w.recommended_sql_value ? Number(w.recommended_sql_value).toLocaleString(undefined, {maximumFractionDigits: 0}) : 'N/A';
+    panels += '<div class="ov-card"><div class="ov-k">CRM Lead-to-Revenue &amp; OCT Blueprint</div>'
+      + '<div class="ov-v">' + esc(lq.currency) + Number(s.blended_cost_per_sql||0).toLocaleString() + ' / SQL</div>'
+      + '<div class="ov-sub">Closed Won: ' + esc(s.total_closed_won) + ' (' + esc(lq.currency) + Number(s.total_closed_revenue||0).toLocaleString() + ', ' + esc(s.blended_revenue_roas) + 'x ROAS) &middot; Recommended SQL OCT Value: <strong>' + esc(lq.currency) + esc(sqlVal) + '</strong></div>'
+      + '</div>';
+  }
+  if (pf) {
+    const ps = pf.summary || {};
+    panels += '<div class="ov-card"><div class="ov-k">Pre-Flight Change Risk Simulator</div>'
+      + '<div class="ov-v">' + esc(ps.approved_count) + ' Safe &middot; ' + esc(ps.blocked_count) + ' Blocked</div>'
+      + '<div class="ov-sub">Adjusted/Shock-Capped: ' + esc(ps.adjusted_count) + '. Blocked unsafe negatives, broken-tracking edits, or workhorse pauses automatically.</div>'
+      + (pf.apply_path ? '<a class="ov-btn" href="'+esc(pf.apply_path)+'" download>Download SAFE-APPLY.csv</a>' : '')
+      + (pf.rollback_path ? '<a class="ov-btn ov-btn-rb" href="'+esc(pf.rollback_path)+'" download>Download 1-Click ROLLBACK.csv</a>' : '')
+      + '</div>';
+  }
+  if (WS.memory && WS.memory.length) {
+    panels += '<div class="ov-card"><div class="ov-k">Shared Cross-Studio Institutional Memory (' + WS.memory.length + ')</div><ul class="ov-list">'
+      + WS.memory.map(m => '<li><strong>' + esc(m.account) + ':</strong> ' + (m.tracking_broken ? '<span style="color:#fca5a5;">TRACKING BROKEN</span> | ' : '') + 'Winners protected: ' + esc((m.protected_winners||[]).join(', ') || 'None yet') + (m.rejected_advice && m.rejected_advice.length ? ' | Rejected rules: ' + m.rejected_advice.length : '') + '</li>').join('')
+      + '</ul></div>';
+  }
+
+  document.getElementById('stage').innerHTML = '<div class="ov">'
+    + '<div class="ov-grid">'
+    + '<div class="ov-card"><div class="ov-k">Landing Pages</div><div class="ov-v">' + WS.landing_pages.length + '</div><div class="ov-sub">Audits &amp; 4-version builds ready</div></div>'
+    + '<div class="ov-card"><div class="ov-k">Client Reports</div><div class="ov-v">' + WS.reports.length + '</div><div class="ov-sub">' + WS.portals.length + ' active $0/mo static portal(s)</div></div>'
+    + '<div class="ov-card"><div class="ov-k">Ops Triage Status</div><div class="ov-v" style="color:'+(broken>0?'#fca5a5':'#86efac')+'">' + broken + ' Broken &middot; ' + atRisk + ' At Risk</div><div class="ov-sub">Tracking-first dependency locks active</div></div>'
+    + '<div class="ov-card"><div class="ov-k">Shared Account Memory</div><div class="ov-v">' + (WS.memory ? WS.memory.length : 0) + '</div><div class="ov-sub">Synced across LP, Reporting &amp; Ops Studios</div></div>'
+    + '</div>'
+    + (panels ? '<div class="ov-row">' + panels + '</div>' : '<div class="ov-card"><div class="ov-k">Ready for Action</div><div class="ov-sub">Click any Studio in the left rail to inspect live previews, switch between Desktop and 390px Phone, download Google Ads Editor CSVs, or send changes straight to your AI. Shortcuts: O = Overview, D = Desktop, P = Phone, R = Refresh.</div></div>')
+    + '</div>';
 }
 
 function selectItem(id, preferViewId=null){
@@ -330,9 +425,18 @@ document.getElementById('req-form').addEventListener('submit', async (e) => {
   });
   if (r.ok) {
     inp.value = '';
-    st.textContent = 'Saved to ' + curItem.id + '/studio-request.json — tell your AI "apply my studio request"!';
+    st.textContent = 'Saved to ' + curItem.id + '/studio-request.json. Tell your AI "apply my studio request"!';
     setTimeout(() => { st.textContent = ''; }, 6000);
   }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'o') renderOverview();
+  else if (k === 'd') document.getElementById('vp-desk').click();
+  else if (k === 'p') document.getElementById('vp-phone').click();
+  else if (k === 'r') loadState(true);
 });
 
 loadState(false);

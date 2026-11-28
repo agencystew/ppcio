@@ -50,7 +50,7 @@ Follow [steps/4-versions.md](steps/4-versions.md) and [TASTE.md](TASTE.md) compl
    - `node "${CLAUDE_SKILL_DIR}/scripts/studio_board.cjs" verify-dom ops/final/page.html --state ops/ops_state.json`
    - `python3 "${CLAUDE_SKILL_DIR}/scripts/verify_audit.py" --draft ops/final/page.html --state ops/ops_state.json --type <lead_gen|ecommerce|saas>`
    Open `ops/final/shots/desktop.png` and `phone.png`, score every `TASTE.md` dimension, and iterate until every score clears 9/10. Also compile `ops/audit-summary.md` through `verify_audit.py`.
-4. **Launch the Live Unified Studio Server:** Run `node "${CLAUDE_SKILL_DIR}/scripts/studio_serve.cjs" . --focus ops` so the team can switch between all 4 Ops OS versions, toggle Desktop/Phone 390px, download Google Ads Editor CSVs, and send change requests straight back to chat.
+4. **Pre-Flight Safety Gate & Shared Memory:** Before exporting live changes, simulate negatives/pauses/budgets with `python3 "${CLAUDE_SKILL_DIR}/scripts/preflight_guard.py" --proposed <changes.json> --search-terms <st.csv> --state ops/ops_state.json --out-dir ops/preflight` (emits both `SAFE-APPLY.csv` and `1-CLICK ROLLBACK.csv`), sync verified facts into `.ppcio/memory` via `account_memory.py`, and launch the Live Unified Studio (`node "${CLAUDE_SKILL_DIR}/scripts/studio_serve.cjs" . --focus ops`).
 
 ### Weak 5/10 vs. 10/10 Agent-to-Agent Ops OS Delivery
 

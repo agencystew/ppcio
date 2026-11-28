@@ -11,13 +11,16 @@ Most lead-gen advertisers celebrate a falling Cost Per Lead while sales complain
 
 ## Start here
 
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
 - Check if a local `landing-pages/*/context.md` exists first for offer, minimum project/deal size, service area, and sales process.
 - **Zero fabrication & restraint:** Never invent close rates, spam percentages, or pipeline values; never add heavy form friction blindly to an account already starved for qualified leads (<15/mo) without testing first.
 - Ask only what is missing: current Primary conversion actions, raw CPL, approximate **qualified rate & close rate**, minimum profitable deal size, and what CRM they use (HubSpot, Salesforce, ServiceTitan, CallRail, spreadsheet). Offer `connect-data-sources` if they want to pull Search Terms + campaign metrics first.
 
 ## First-Principles Lead-Quality Diagnostics (And Why Each Link Fails)
 
-Run exact funnel math in `python3` or explicitly (`True Cost Per Sale = Surface CPL / (Qualified Rate x Close Rate)`). A $45 lead closing at 5% ($900/sale) loses badly to a $110 lead closing at 25% ($440/sale)!
+When both a Google Ads Campaign CSV and a CRM/Call-Tracking Lead export exist, run the deterministic join & Offline Conversion engine FIRST:
+`python3 "${CLAUDE_SKILL_DIR}/scripts/lead_quality_engine.py" --ads <ads_campaigns.csv> --crm <crm_leads.csv> [--oct-out ops/editor-exports/google-ads-oct-import.csv] --out ops/lead_quality.json`
+Why: it automatically exposes **Cheap-Junk-Lead Traps** (e.g., a $45 CPL campaign with 5% SQL rate = $900/SQL losing badly to a $110 CPL campaign with 40% SQL rate = $275/SQL), computes empirical OCT value weights (`Avg Deal Size x Stage Close Rate`), and emits a ready-to-upload GCLID Offline Conversion CSV! Without a CRM CSV, run exact funnel math explicitly (`True Cost Per Sale = Surface CPL / (Qualified Rate x Close Rate)`).
 
 1. **Audit the 5-Link Lead-Quality Spiral (Inspect ALL 5 Before Guessing):**
    - **Link 1 - Ad Copy & Forgotten Remarketing Ads:** Are active Search or old Remarketing/PMax ads still promising "affordable", "cheap", "free quote", or missing minimum project/B2B qualifiers? Fix with pre-qualifying ad copy (`rsa-asset-writer`).
