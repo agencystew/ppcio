@@ -2,9 +2,13 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.19 (29 Nov 2026)
+
+- Account book runs with the kit's own Node.js
+
 ## 0.10.18 (29 Nov 2026)
 
-- 1-click Google Ads browser sign-in, guarded live push + undo snapshots, Meta/Shopify/Stripe/Clarity/CRM/Calendar live connectors, smart-cadence competitor diff, full morning orchestrator ($0 daily math), and Live Connections + Budget Simulator Studio tabs
+- Account book: call notes, promises, prep sheets and a client board. The first answer and catalog name the agency systems.
 
 ## 0.10.17 (29 Nov 2026)
 
