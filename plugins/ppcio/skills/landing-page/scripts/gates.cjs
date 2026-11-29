@@ -65,7 +65,7 @@ G['first-look'] = W => {
   const md = read(W, 'first-look.md'); const f = [];
   const big = (md.match(/^\s*Big picture:\s*(.+)$/mi) || [])[1] || '';
   if (!big) f.push('first-look.md has no "Big picture: " line at the top. Write one or two sentences: who clicks their ads, what that buyer must decide, and what this page does instead.');
-  else if (words(big) > 55) f.push(`The big picture is ${words(big)} words. Keep it to one or two sentences, under 55 words.`);
+  else if (words(big) > 40) f.push(`The big picture is ${words(big)} words. Keep it to one or two short sentences, 40 words at most.`);
   else if (sentences(big).length > 2) f.push('The big picture is more than 2 sentences. Cut it to the one idea that matters most.');
   const its = items(md);
   if (its.length !== 3) f.push(`first-look.md has ${its.length} numbered items. Write exactly 3, worst first.`);
@@ -75,7 +75,8 @@ G['first-look'] = W => {
     else if (words(label) < 2 || words(label) > 8) f.push(`Item ${i + 1}'s label "${label}" is ${words(label)} words. Use 3 to 7.`);
     if (!/^\s*Fix:/mi.test(it)) f.push(`Item ${i + 1} has no line that starts "Fix:".`);
     const body = it.replace(/^\d+\.\s+\*\*.+?\*\*/, '').split(/^\s*Fix:/mi)[0];
-    if (sentences(body).length > 3) f.push(`Item ${i + 1} explains in ${sentences(body).length} sentences. Use at most 2: what is on their page, and what it costs them.`);
+    if (sentences(body).length > 2) f.push(`Item ${i + 1} explains in ${sentences(body).length} sentences. Use at most 2: what is on their page, and what it costs them.`);
+    else if (words(body) > 50) f.push(`Item ${i + 1} explains in ${words(body)} words. Keep it to 50 or fewer, so the owner reads it at a glance.`);
   });
   return [...f, ...banned(md, 'The first look'), ...siteQuotes(W, md, 'The first look'), ...stray(W, md).slice(0, 3).map(n => `The first look says "${n}", a figure that is not on their site. Use their real figure or cut it.`)];
 };
