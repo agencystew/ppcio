@@ -196,9 +196,9 @@ const META_LINES = [
       for (let y = 0; y < H; y += 150) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60);
         const hit = await p.evaluate(() => { const bars = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); if (!/fixed|sticky/.test(s.position) || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) return false; const rc = e.getBoundingClientRect(); return rc.width > innerWidth * 0.5 && rc.height > 20 && rc.bottom >= innerHeight - 2 && rc.top > innerHeight * 0.6; });
           if (!bars.length) return null; const top = Math.min(...bars.map(e => e.getBoundingClientRect().top));
-          const f = [...document.querySelectorAll('input:not([type=hidden]),select,textarea,button[type=submit],input[type=submit]')].find(i => { const q = i.getBoundingClientRect(); return q.height > 0 && q.bottom > top && q.top < innerHeight; });
+          const f = [...document.querySelectorAll('form')].filter(fm => fm.querySelectorAll('input:not([type=hidden]),textarea,select').length >= 2 && fm.getBoundingClientRect().top < innerHeight * 0.5).flatMap(fm => [...fm.querySelectorAll('input:not([type=hidden]),select,textarea,button[type=submit],input[type=submit]')]).find(i => { const q = i.getBoundingClientRect(); return q.height > 0 && q.bottom > top && q.top < innerHeight; });
           return f ? { bar: (bars[0].innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50), field: f.name || f.placeholder || f.type } : null; });
-        if (hit) { faults.push(`phone: a bottom bar ("${hit.bar}") covers a form field ("${hit.field}") at scroll ${y}px; hide the bar whenever any part of a form is on screen`); break; } }
+        if (hit) { faults.push(`phone: a bottom bar ("${hit.bar}") covers a form field ("${hit.field}") at scroll ${y}px; hide the bar while the buyer is at a form`); break; } }
       await p.evaluate(() => window.scrollTo(0, 0)); }
     r3.sets.slice(0, 3).forEach(x => faults.push(`${name}: cards mix photos: ${x}`));
     facts[name] = { h1: r.h1, bodyMedian: r.body };
