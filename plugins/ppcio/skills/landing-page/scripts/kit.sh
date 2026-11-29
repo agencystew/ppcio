@@ -41,7 +41,7 @@ if [ "${1:-setup}" = setup ] && { [ ! -f "$D/node_modules/playwright/package.jso
   mkdir -p "$D"; nohup bash "$K/kit.sh" install > "$D/warm.log" 2>&1 < /dev/null &
 fi
 # Commands that need no browser skip the install when Node.js is there, so the first message is fast.
-HEAVY=1; case "${1:-setup}" in setup) HEAVY=0 ;; licence|unlock|next|progress|cost|agents-dir) command -v node > /dev/null 2>&1 || [ -x "$D/node/bin/node" ] && HEAVY=0 ;; esac
+HEAVY=1; case "${1:-setup}" in setup) HEAVY=0 ;; licence|unlock|next|progress|cost|agents-dir|book) command -v node > /dev/null 2>&1 || [ -x "$D/node/bin/node" ] && HEAVY=0 ;; esac
 # Another kit.sh is installing: wait for it, so two installs never write the same folder.
 n=0; while [ $HEAVY = 1 ] && [ -f "$D/.installing" ] && kill -0 "$(cat "$D/.installing" 2>/dev/null)" 2> /dev/null && [ "$(cat "$D/.installing")" != "$$" ]; do
   [ $n = 0 ] && echo "The first-run install is still running. Waiting for it..."; n=$((n+1)); sleep 2; [ $n -gt 200 ] && break
@@ -213,6 +213,7 @@ case "$cmd" in
     elif command -v cmd.exe > /dev/null 2>&1; then cmd.exe /c start "" "$F"
     else case "$F" in http*) echo "Open this link in your browser: $F" ;; *) echo "Open this file in your browser: $(cd "$(dirname "$F")" && pwd)/$(basename "$F")" ;; esac; fi ;;
   install) echo "Installed." ;;
+  book) node "$K/../../account-book/scripts/book.cjs" "$@" ;;
   *) echo "Unknown command: $cmd"; exit 1 ;;
 esac
 }
