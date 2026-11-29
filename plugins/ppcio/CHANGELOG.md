@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.9 (29 Nov 2026)
+
+- New pages: real outside ratings reach the page, with the strongest proof beside every form
+
 ## 0.10.8 (28 Nov 2026)
 
 - New pages: the phone call bar hides on the first screen and while a form is open; page builders always compare 3 first screens

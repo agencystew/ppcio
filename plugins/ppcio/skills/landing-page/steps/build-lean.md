@@ -36,7 +36,7 @@ Study what makes each one pull you in: confident type, real product and people s
 10. Local proof for a local buyer. A review count or rating for every office of a chain is not proof of this office: use it only when it says so in the same line, and lead with this office's own proof when facts.md has it.
 
 11. On the phone, nothing hides behind a sticky bar, and there is one call button per screen, never two stacked.
-12. The main action also comes in the middle of the page, not only at the end: a short form or booking for the buyer who will not call.
+12. The main action also comes in the middle of the page, not only at the end: a short form or booking for the buyer who will not call. Every form and booking has its strongest proof right beside it or just above it: a rating with its count and source, or one named review.
 13. No template patterns: no grid of equal icon cards, no numbered 3 steps, no pricing tiers with progress bars, no stock photos. Each section uses a real photo or a real detail of this business.
 
 ## Pull is where pages lose
