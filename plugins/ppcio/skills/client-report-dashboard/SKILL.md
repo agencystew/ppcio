@@ -45,7 +45,7 @@ Clients do not renew agencies because of pretty vanity charts; they renew becaus
    `python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" reports --agency "<Agency Name>" --accent "<#hex>" --theme executive-clean`
    Generates per-client archive hubs (`index.html`, `latest.html`) and a private master hub (`reports/admin/index.html`, all `noindex, nofollow`). Keep `admin/` behind an unguessable path before deploying publicly.
 
-## Closed-Loop Verification & Self-Critique (Run Before Delivering)
+## Verification & Self-Critique (Run Before Delivering)
 
 Before handing over the HTML link:
 1. **Zero-hallucination math check:** Never invent a metric, trend, or target. Confirm every KPI, delta, spend total, and pacing percentage in the rendered HTML matches the source CSVs exactly.

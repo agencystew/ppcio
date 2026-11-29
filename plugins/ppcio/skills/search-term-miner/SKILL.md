@@ -47,7 +47,7 @@ A bad negative keyword is worse than wasted spend because it silently blocks pro
    `python3 "${CLAUDE_SKILL_DIR}/scripts/simulate_negatives.py" <csv> negatives.txt --protect protect.txt --exclude-campaign "<brand pattern>" --keywords <keywords.csv>`
    Fix every `STOP` (blocks conversions, protected word, or enabled keyword) and every missed plural/variant, then re-run until `Checks: PASS`. Never hand over an unsimulated list.
 
-## Closed-Loop Self-Check & Critique (Run Before Answering)
+## Self-Check & Critique (Run Before Answering)
 
 Before delivering your final review (draft only; a human uploads, and rechecks Non-Brand volume/CPL after 14 days as a rollback guardrail):
 1. **Simulator & math truth:** Totals match the export minus brand; waste dollar figure comes strictly from the simulator's deduplicated `TOTAL` line; zero invented figures.

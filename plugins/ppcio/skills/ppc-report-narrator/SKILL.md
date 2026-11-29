@@ -33,7 +33,7 @@ Clients and executives do not pay for a spreadsheet pasted into prose or a fake 
 - **Amateur:** *"Account Score: B+. This month CPA increased 15.6% from $45 to $52 and CTR fell 0.4% due to Smart Bidding learning phases. We will continue monitoring and optimizing keywords next month."* (Confected grade, jargon, learning-phase excuse, zero business meaning.)
 - **10/10 Senior (Owner/CFO Lens):** *"In October we invested **$18,400** (98% of budget) to generate **214 new-customer leads** (+28% vs. September) at **$61 per new-customer lead** (under your $65 ceiling). Why cost per lead rose $6 vs. September: we deliberately expanded Non-Brand Emergency & Replacement searches to capture 47 extra jobs while keeping Brand spend capped at $2,100 ($14/lead). Where profit leaked: Water Heater Broad campaigns spent $1,920 for 9 leads ($213 each); we trimmed off-intent terms and capped bids on Oct 22. November plan: shift $1,500/mo from Water Heaters into Emergency Plumbing (losing 29% of searches to budget) and test a sharper mobile quote page (`landing-page`). Check-in milestone: verify Non-Brand CPL stays under $65 by Nov 15 or roll back the shift."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your report narrative:
 1. **Truth & receipt check:** Does every number trace directly to verified `python3` calculations on the user's export with zero fabricated figures, zero confected grades, and an explicit Brand vs. Non-Brand split?

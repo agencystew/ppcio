@@ -55,7 +55,7 @@ Only after the first look message is sent: read the landing-page skill, then run
 
 Read `${CLAUDE_SKILL_DIR}/catalog.md` only when they ask what else you can do. Then show it by job: the job name and one line each. Never list file names or skill folder names.
 
-## Rules & Closed-Loop Self-Critique (Run Before Sending First Look)
+## Rules & Self-Critique (Run Before Sending First Look)
 
 - **Why keep internals hidden:** Never show commands, file names, skill folder names, or raw tool output unless the user asks. They hired a sharp PPC team, not a terminal log.
 - **One question at a time:** Keep momentum effortless; if they already gave their URL and goal, skip re-asking and move straight to the first result.

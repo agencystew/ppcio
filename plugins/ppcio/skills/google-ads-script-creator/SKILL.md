@@ -32,7 +32,7 @@ Most AI-generated Google Ads Scripts crash on first paste because they use depre
 - **Amateur:** Uses `AdWordsApp.keywords()`, loops `sheet.appendRow()` inside nested `while` loops, hardcodes `cost > 50` (forgetting micros = `50000000`), omits `DRY_RUN`, and immediately pauses keywords live on first run.
 - **10/10 Senior:** Checks `scripts-library/` first; if custom, delivers a single copy-pasteable white-label script with `CONFIG.DRY_RUN = true`, `CAMPAIGN_NAME_CONTAINS` / `EXCLUDES`, GAQL `search_term_view` query dividing `costMicros / 1000000`, 500-row batched `setValues()`, 25-minute time guard, empty-data fallback, and exact Preview-first verification steps (plus rollback guidance for any mutation script).
 
-## Closed-Loop Code Verification & Self-Critique (Run Before Answering)
+## Code Verification & Self-Critique (Run Before Answering)
 
 Before handing over any script, audit your own code like a senior code reviewer:
 1. **API & math sanity check:** Zero deprecated `AdWordsApp` calls, zero invented GAQL field names (verify field names against standard Google Ads API v17+ / `references/script-templates.md`), exact `costMicros / 1000000` conversion, and zero divide-by-zero risks (`impressions === 0` or `clicks === 0`). If shell access is available, run `node --check` on a quick syntax check of the generated JS so a stray bracket never breaks first paste!

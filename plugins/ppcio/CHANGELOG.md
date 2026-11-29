@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.14 (29 Nov 2026)
+
+- Plain words in the installer message, the agency skill and the README; first-run install fix.
+
 ## 0.10.13 (29 Nov 2026)
 
 - Setup returns at once; the first-run install runs on its own and other commands wait for it. Fixes the double first reply.
