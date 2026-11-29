@@ -38,7 +38,7 @@ Most agency discovery calls sound identical: *"We saw your website and think we 
 - **Amateur:** *"Hi! I reviewed your website and noticed opportunities to elevate your digital footprint and optimize your PPC funnel for stronger ROI. Can we grab 15 minutes?"* (Generic spam anyone could send without opening the URL.)
 - **10/10 Senior:** *"Quick observation before our call: you are running 6 active Google Ads for 'Denver roof replacement' sending clicks to your general homepage where your 4.9-star / 640-review badge sits 4 scrolls down and your phone number is plain text (no CallRail tracking). Meanwhile, your two auction rivals (Bell and Plumbline) both put a dollar offer + review count on screen one. Even if a dedicated page only nudges conversion rate from 3% to 4.5% (conservative math, verify against your real current CPL), that cuts your cost per booked estimate by a third without raising ad spend."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your sales dossier:
 1. **Evidence & zero-fabrication check:** Is every pixel, ad, review count, and competitor quote grounded strictly in observed pages/inputs (zero invented traffic or spend numbers), with the explicit auto-discovered competitor caveat?

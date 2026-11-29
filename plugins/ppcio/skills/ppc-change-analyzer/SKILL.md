@@ -34,7 +34,7 @@ Account managers constantly tweak bids, budgets, and keywords without closing th
 - **Amateur:** *"After switching to Target CPA on Oct 10, conversions dropped 22% over the next 5 days. Verdict: Negative. Revert immediately to Manual CPC."* (Judges 5 unsettled lagged days, ignores <30% normal learning band, misses confounders.)
 - **10/10 Senior:** *"Change: Switched Non-Brand Plumbing from Max Clicks to tCPA ($65) on Oct 10. **Verdict: WAIT (Low confidence - too early & lagged).** Settled days Oct 10 to 13 show spend down 14% ($1,120 vs. $1,300 prior 4d) and clicks down 11%, which sits squarely inside the normal <30% learning band; Oct 14 to 15 conversions are still arriving (typical 3-day lag via `conversion-lag-check`). No conflicting edits in Change History. Action: leave tCPA untouched until **Oct 24** (full 14 days). Exact rollback trigger: revert to Max Clicks ($11.50 cap) early ONLY if 5-day settled CPA exceeds $82 (+26%) or daily spend falls >50% below $160/day."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your verdict:
 1. **Math & lag check:** Did I compare equal-length windows (same weekdays when <14d), exclude unsettled conversion lag days, verify every delta via `python3`, and check the `<10 conversions` / `expected_leads < 2` noise floor?

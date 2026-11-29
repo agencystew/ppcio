@@ -43,7 +43,7 @@ Run exact calculations via `python3` on CSV exports; never eyeball incremental R
 - **Amateur:** *"Your PMax ROAS is 6.2x, which beats your 4.0x target! Add 5 more videos and raise budget 25% to scale."* (Walked straight into Brand cannibalization and recommended scaling wasted spend.)
 - **10/10 Senior:** *"Verdict: FIX BEFORE SCALING (Brand Cannibalization). PMax reports $48,000 revenue on $7,700 spend (6.2x), but your Brand Search conversions fell by 142 orders ($26,400 revenue) the exact month PMax launched. Subtracting stolen Brand drops true incremental PMax ROAS to 2.8x (below your 3.5x break-even). Move 1: Apply Brand Exclusions to PMax and restore exact-match Brand Search. Move 2: Run the PMax Insight Engine script (`google-ads-script-creator`, script `21-pmax-insight-engine.js`) to inspect Shopping vs. Display/Video spend split. Recheck incremental Non-Brand ROAS after 21 days before deciding Keep vs. Standard Shopping migration."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your **Keep / Fix / Kill** verdict:
 1. **Trap & restraint check:** Did I check Brand drop and total account lift (not just PMax's own row)? If PMax is genuinely hitting incremental Non-Brand targets with clean Brand Exclusions and verified CRM/revenue data, say **KEEP** clearly and protect it!

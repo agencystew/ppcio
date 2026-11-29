@@ -37,7 +37,7 @@ Never recommend spreading budget across new networks if any of these fail:
 
 Deliver a crisp verdict (**EXPAND NOW** or **WAIT - FIX SEARCH FIRST**), the single best next channel with exact monthly test budget, expected conversion count (`budget / ceiling_cpa`), creative and landing-page prerequisites, and explicit kill/scale thresholds. Always include a 30-day check-in milestone so the client knows what "working" vs. "kill" looks like before spending dollar one.
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your expansion recommendation, run a skeptical review:
 1. **Trap & restraint check:** Did I check whether Search itself still has cheap unmet budget headroom (`demand-ceiling-analyzer`) or broken conversion tracking before recommending a new platform? If they are NOT ready to expand, say **WAIT** plainly and show why.

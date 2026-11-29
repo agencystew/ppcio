@@ -39,7 +39,7 @@ Great PPC campaigns and landing pages fail when built on vague guesses about who
 - **Amateur:** *"Acme Plumbing is a premium, trustworthy local business offering comprehensive plumbing solutions. Recommend bidding on 'best plumber near me' and launching PMax."* (Mixes vague fluff with unasked tactical advice, invents "premium", cites zero page evidence, misses gaps.)
 - **10/10 Senior:** *"Brand: Acme Plumbing & Drain (`Local Service`, Denver metro - Footer, High). Core offerings: Emergency leak repair, Drain clearing, Tankless water heaters (Nav + Services, High). **Explicitly NOT offered:** Commercial grease traps, septic tanks (FAQ, High -> day-one negatives). Buyer Persona: **Novice/Informed homeowner, Same-hour emergency speed**; top fear = surprise overtime fees (Counter-message on Hero: 'No overtime charges 6AM-10PM', High; Proof: '4.8 stars / 1,840 Google reviews', Hero, High). **Missing gaps to ask client:** starting service-call fee (`NOT DISCLOSED`), average job ticket, target CPL. **AVS: 4/5** (strong demand, proof, urgency, CTA; loses 1 point for hidden call-out pricing). Ready to save into `context.md`."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your profile:
 1. **Evidence & zero-fabrication check:** Does every extracted claim cite its exact source section/page, mark missing data plainly as `NOT DISCLOSED` / `Ask Client`, and avoid guessing pricing, margins, or ad spend?

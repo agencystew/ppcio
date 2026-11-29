@@ -33,7 +33,7 @@ Run exact arithmetic via `python3` whenever given CSV exports; never eyeball hea
 - **Amateur:** *"Your Search Impression Share is 58%, so you have 42% room to grow. Double your daily budget to capture the rest!"* (Ignores whether the 42% loss is Rank vs. Budget, ignores Brand padding, ignores marginal CPC spike.)
 - **10/10 Senior:** *"Non-Brand Core Search sits at 58% IS, with 34% Lost IS (Rank) and only 8% Lost IS (Budget), at $64 CPA vs. $70 target. Doubling budget will barely spend or will inflate CPCs. True budget headroom right now is only ~$450/mo (+12%). To open another $3,000/mo of profitable Search volume: (1) raise LP mobile CVR from 2.1% to 3.5%+ (`landing-page`), (2) fix 4 spend-carrying keywords with Below Average Ad Relevance (`quality-score-repair`), and (3) step tCPA up 10% for 14 days only after tracking/LP wins land; revert if marginal CPA crosses $75."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your ceiling verdict, challenge your own math and assumptions:
 1. **Trap & math check:** Did I strip Brand campaigns before judging Search IS? Did I verify Budget-lost vs. Rank-lost separately with exact math and zero invented benchmarks? Could recent lag (`conversion-lag-check`) make marginal CPA look artificially worse?
