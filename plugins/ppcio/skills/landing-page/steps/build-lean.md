@@ -35,7 +35,7 @@ Study what makes each one pull you in: confident type, real product and people s
 9. Short beats long. After the first screen, at most 6 sections. Each one answers a new buyer question. Never repeat an offer, a review wall, a price block or the owner's story: say it once, in the right place. A blind judge marked 8 of 10 of our pages down for length and repeats.
 10. Local proof for a local buyer. A review count or rating for every office of a chain is not proof of this office: use it only when it says so in the same line, and lead with this office's own proof when facts.md has it.
 
-11. On the phone, nothing hides behind a sticky bar, and there is one call button per screen, never two stacked.
+11. On the phone, nothing hides behind a sticky bar, and there is one call button per screen, never two stacked. A bottom bar hides whenever any part of a form is on screen, also while the form comes into view from below.
 12. The main action also comes in the middle of the page, not only at the end: a short form or booking for the buyer who will not call. Every form and booking has its strongest proof right beside it or just above it: a rating with its count and source, or one named review.
 13. No template patterns: no grid of equal icon cards, no numbered 3 steps, no pricing tiers with progress bars, no stock photos. Each section uses a real photo or a real detail of this business.
 
