@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.12 (29 Nov 2026)
+
+- New pages: the phone call bar check counts only a form the buyer is filling in
+
 ## 0.10.11 (29 Nov 2026)
 
 - New pages: the phone call bar never covers a form field, at any scroll position
