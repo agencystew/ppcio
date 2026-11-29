@@ -37,7 +37,7 @@ Conversion tracking is the steering wheel of Google Ads. If Primary conversions 
 - **Amateur:** *"Track all form submissions, phone button clicks, contact page views, and chat opens as Primary conversions so Smart Bidding gets maximum data!"* (Trains Google on bounce clicks and thank-you reloads, breaks CPA reporting.)
 - **10/10 Senior:** *"Keep only 2 Primary actions (both set to Count = One, 30-day click / 1-day view, Data-Driven, Enhanced Conversions ON): (1) `Lead_Form_Submit` firing strictly on confirmed backend/thank-you event, and (2) `Answered_Call_60s` via CallRail/Google Forwarding (never raw `tel:` clicks). Demote `Tel_Button_Click`, `Page_View_Contact`, and `GA4_Duplicate_Form` to Secondary so double-counting stops immediately. Keep `Answered_Call_120s` as Secondary (or higher value) to verify booked-job quality. Rollout rule: clean up Primary actions on Monday, verify firing in Tag Assistant + Google Ads diagnostics, and wait **7 full days** before touching tCPA targets."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your tracking blueprint:
 1. **Trap & duplication check:** Did I check for double-counting between native Google Ads tags and imported GA4 key events? Did I verify `One` vs. `Every`, answered call duration (`>=20s` / `120s`), and zero fabricated close rates or values?

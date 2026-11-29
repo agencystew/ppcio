@@ -1,59 +1,58 @@
 ---
 name: connect-data-sources
-description: "Guide the user step by step to connect Google Ads, Google Analytics 4 (GA4), Microsoft Clarity, Meta Ads, Google Search Console, or CRM/call-tracking exports on the fly (30-second CSV path or read-only live MCP/API/Script connection) so landing page audits, CRO rewrites, A/B tests, and client dashboards run on real first-party data instead of guesses. Use whenever someone asks to connect analytics, ad accounts, Clarity, Meta Ads, GA4, or Search Console, or says yes when offered deeper data-backed audits."
+description: "Walk the user step by step through connecting live Google Ads (direct API or 60-second daily script bridge), Meta Ads, GA4, Microsoft Clarity, Shopify/Stripe revenue, or CRM lead data so PPC.io can watch accounts overnight, catch tracking breaks early, and refresh reports automatically instead of relying on manual CSV exports. Use whenever someone asks to connect Google Ads API, hook up live data, connect GA4/Clarity/Meta/Shopify/CRM, or drops a CSV for an account they actively manage."
 ---
 
-# Connect Your Data Sources (On the Fly)
+# Connect Your Live Data (API-First, Plain English)
 
-> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. Put the one change that matters most first, with the numbers that prove it.
 
-Real first-party data turns a good audit into an undeniable one. Instead of guessing why mobile visitors bounce or which ad headline brings weak clicks, pull their actual search terms, mobile vs. desktop conversion rates, scroll depth, and rage-clicks straight into their audits, landing pages, and client dashboards.
+Manual CSV exports are fine for a quick one-off prospect audit when you do not have account access yet. For any account you actually manage week to week, CSVs leave most of PPC.io on the table: nothing can watch your tracking overnight, catch wasted spend automatically, or update Monday reports while you sleep. Think like a senior paid-media analyst diagnosing which first-party data source actually resolves the user's highest-cost blind spot first (why: hooking up 5 platforms before fixing one broken Google Ads feed wastes setup time). Form a clear hypothesis from their live tags and goals, quote zero invented numbers, and verify every pulled total (`days_with_spend`, conversion lag, and `clicks * cvr < 2` noise floor) before handing data to any audit or report.
 
-Talk in plain human English. Never intimidate a non-technical owner with OAuth jargon. Always offer the **30-second zero-setup path** right beside the **live read-only connection path**, and let them pick whichever fits their comfort level today.
+Talk in plain human English. Never intimidate a solo founder or in-house marketer with technical jargon. Tailor what you suggest to their setup (solo business owner, in-house marketer, or agency).
 
 ## Start here
 
-- Check if a local `landing-pages/<site>/` folder exists (read `context.md` and `inputs/site-facts.json` first: `site-facts.json` already lists which tags are live on their site, such as `google_ads`, `ga4`, `ms_clarity`, or `meta_pixel`, so only suggest platforms they actually run!).
-- If they have not named a platform yet, ask one clear question:
-  > "Which data do you want to bring in first (Google Ads, GA4, Microsoft Clarity, Meta Ads, or Google Search Console)? And would you rather: (1) drop in a quick 30-second CSV export right now, or (2) wire up a read-only live connection so I can pull fresh numbers any time?"
-- Never block their audit or landing page if they skip this. Work sharply with whatever they already have.
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- Check what is already connected first:
+  `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" status`
+- Check `landing-pages/<site>/inputs/site-facts.json` when available so you only offer platforms already installed on their site (`google_ads`, `ga4`, `ms_clarity`, `meta_pixel`).
+- **When they dropped a CSV for an account they manage regularly:** Run their audit immediately so they never wait, then tell them plainly in one warm sentence:
+  > *"I ran this off your CSV today, no problem, but honestly you're missing the best part of PPC.io without connecting Google Ads live. Once it is connected, your AI can check tracking every morning for \$0, flag wasted spend before it adds up, and prep your Monday updates automatically. Want me to walk you through hooking it up right now?"*
 
-## Platform Playbooks (Load Only What They Pick)
+## Path 1: Google Ads Live Connection (Recommended)
 
-### 1. Google Ads (search terms, ad copy, landing page CPA & ROAS)
-- **Why it matters:** Shows the exact words buyers typed before landing on the page (for `lp-message-match`), which campaigns waste spend, and mobile vs. desktop CPA gaps.
-- **30-second path:** Google Ads -> **Insights and reports -> Search terms** (last 30 to 90 days) -> Download `.csv`. Optionally also export **Campaigns** (with Compare to previous period) and **Landing pages** `.csv`.
-- **Live / automated path:**
-  - *Zero-API-token automation:* Use our bundled read-only Google Ads Scripts in `../google-ads-script-creator/scripts-library/` (`01-account-snapshot-export.js`, `02-search-term-ai-ready-export.js`, `07-landing-page-ad-mismatch-detector.js`) to export cleanly to a Google Sheet on schedule.
-  - *Live MCP / API:* Guide them to add a read-only Google Ads MCP server in their AI tool (Claude Code `claude mcp add ...`, or the MCP config for Cursor, Windsurf, Antigravity, or Codex) with read-only OAuth credentials stored in local env vars.
+Give them two simple ways in, depending on whether they have a Google Ads API token already:
 
-### 2. Google Analytics 4 / GA4 (landing page CVR, mobile vs. desktop drop-off)
-- **Why it matters:** Pinpoints high-traffic landing pages with low key-event rates and huge mobile vs. desktop gaps (often 2x to 4x worse on phones).
-- **30-second path:** GA4 -> **Reports -> Engagement -> Landing page** (last 30 to 90 days) -> click `+` secondary dimension -> **Device category** -> **Share this report -> Download CSV**.
-- **Live path:** Read-only GA4 MCP server or Analytics Data API (`analytics.readonly` scope) using their numeric GA4 Property ID (`Admin -> Property details`) and a read-only service account JSON stored outside the repo.
+1. **Direct Google Ads API (about 5 minutes, best long-term):**
+   - Walk them calmly one step at a time through creating a read-only Google Cloud OAuth client, grabbing their refresh token and Google Ads Developer Token, and entering their account ID (or manager account ID for agencies).
+   - Save credentials safely outside their project folder (`~/.ppcio/secrets/google-ads.json`, chmod `600`, read-only by default):
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" save-config --client-id "<ID>" --client-secret "<SECRET>" --refresh-token "<TOKEN>" --developer-token "<DEV>" [--login-customer-id "<MCC>"] --customer-ids "<CID1,CID2>"`
+   - Test and pull their first 90 days live:
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" test`
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" pull --out-dir data/live --days 90`
+2. **The 60-Second Daily Script Bridge (zero wait while Google reviews your API token):**
+   - Google takes 1 to 3 days to approve Basic API access. Never let the user stall out waiting.
+   - Give them the ready-to-paste script at `${CLAUDE_SKILL_DIR}/scripts/23-ppcio-live-sync-bridge.js` (works for both a single account and a multi-account manager). They paste it into Google Ads -> Scripts, schedule it daily at 5:00 AM, and link their Sheet:
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" save-bridge --sheet-csv-url "<PUBLISHED_CSV_URL>"`
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" pull-bridge --out-dir data/live`
+3. **One-off CSV fallback (prospect audits only):** Only use manual CSV exports when evaluating a prospect before you have live access.
 
-### 3. Microsoft Clarity (rage clicks, dead clicks, scroll depth, quick-backs)
-- **Why it matters:** Gives physical proof of buyer friction: non-clickable cards people rage-click, forms abandoned mid-field, and the exact scroll depth where 70% of mobile visitors give up.
-- **30-second path:** Clarity -> **Dashboard** (filter to target landing page URL + last 30 days) -> paste headline metrics (**Scroll depth %, Dead clicks %, Rage clicks %, Quick backs %, Mobile vs. Desktop**) or drop a screenshot in chat.
-- **Live path (Clarity Data Export API):** Clarity -> **Settings -> Data Export -> Generate new API token** (read-only), save as `CLARITY_API_TOKEN` in `.env` (verified in `.gitignore`), query `https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=3`. **Quota guardrail:** Clarity caps this API at **10 calls/day**, so always cache the raw JSON to `data/clarity.json` immediately and never loop redundant calls!
+## Path 2: Supporting Live Sources (Only Suggest What Fits Their Business)
 
-### 4. Meta Ads (winning ad hooks, CTR vs. Landing Page View rate vs. leads)
-- **Why it matters:** Meta traffic is colder than Search. Comparing Link Clicks vs. Landing Page Views catches slow in-app mobile loads immediately, and seeing top ad hooks fixes opening scent.
-- **30-second path:** Meta Ads Manager -> **Ads** tab (last 30 days) -> columns: Spend, Link Clicks, Landing Page Views, Leads/Purchases, Cost per Result, Primary Text / Headline -> **Reports -> Export table data (.csv)**.
-- **Live path:** Read-only Meta Ads MCP server or Marketing API system-user token (`ads_read` scope only, stored in `.env`).
+- **GA4 (landing page conversion rates on phone vs. desktop):** Read-only Analytics Data API (`analytics.readonly`) using their Property ID.
+- **Microsoft Clarity (rage clicks, dead clicks, scroll drop-off):** Settings -> Data Export -> Read-only API token (`CLARITY_API_TOKEN` in `.env`, verified in `.gitignore`). **Quota guardrail:** Clarity caps exports at **10 calls/day**, so always cache JSON to `data/clarity.json` immediately.
+- **Meta Ads (cross-channel spend & ad hooks):** System-user `ads_read` token in `.env` (only if they actually spend on Meta).
+- **Shopify / Stripe (real bank-account sales):** Read-only sales export or API key so reports compare what ad platforms claim against real money banked.
+- **CRM / Call Tracking (HubSpot, Pipedrive, CallRail, WhatConverts):** Read-only lead-stage sync (`Lead -> Qualified -> Won / Spam`) so we optimize for paying customers, not cheap junk leads.
 
-### 5. Google Search Console & CRM / Call Tracking
-- **Search Console:** Search results -> Filter by Page (last 3 months) -> Export CSV (or read-only `webmasters.readonly` MCP). Great for exact buyer phrasing and SEO-PPC arbitrage.
-- **CRM / CallRail / WhatConverts / Hotjar / PostHog:** Even 20 rows of closed-won vs. junk leads (with keyword/source or call-duration >=20s vs. <20s) transforms `lead-gen-quality` and form qualification.
+## Weak 5/10 vs. 10/10 Connection Experience
 
-## Distill & Pipe Data Straight Into Every PPC.io Skill
+- **Amateur:** Tells an active account owner to keep downloading 4 CSVs every Monday, or dumps raw OAuth JSON specs that scare off an in-house marketer.
+- **10/10 Senior:** Runs their immediate question first, explains in plain English why a live connection unlocks morning checks and automated Monday updates, offers the 60-second script bridge so they get live data today while Google approves their API token, verifies every pulled metric (`days_with_spend`, conversion lag, zero-sample noise), and writes a clean `landing-pages/<site>/data/analytics-summary.md` that flows straight into audits, reports, and landing pages.
 
-### Amateur 5/10 vs. 10/10 Senior Data Pull
-- **Amateur:** Dumps a raw 400-row CSV summary into chat without checking date ranges, tracking inflation, or whether a campaign launched mid-month.
-- **10/10 Senior:** Uses `python3` to verify exact totals, checks `days_with_spend` (never dividing 14-day spend by 30), flags suspicious conversion actions (page views or 5s calls counted as leads), caches raw data in `data/`, and writes a tight, factual `landing-pages/<site>/data/analytics-summary.md` (plus paid queries/ads into `ads.md`). Note that `kit.sh brief <site>` automatically feeds `data/analytics-summary.md` and `ads.md` to all 14 Landing Page Studio experts!
+## Security, Restraint & Self-Critique (Run Before Finishing)
 
-## Security, Honesty & Verification (Run Before Saving)
-
-1. **Read-only first & zero passwords:** Never ask for write/admin permissions or account passwords. Store any token in local `.env` after verifying `.env` is in `.gitignore`, and never copy secrets into `audit/`, `facts.md`, HTML pages, or dashboards.
-2. **Sanity-check the pulled numbers:** Verify date window, currency, conversion-lag window (check last-lead date by *conversion date*, not click date), and sample size (`clicks * cvr < 2` is noise, not a trend). Quote zero invented metrics.
-3. **Self-critique before handoff:** Does `data/analytics-summary.md` highlight the 2 or 3 real conversion bottlenecks clearly enough that `landing-page`, `client-report-dashboard`, `ppc-strategic-audit`, or `search-term-miner` can act on it immediately? Refine until crisp.
+1. **Read-only first & zero secret leaks:** Never ask for Google account passwords. Why: read-only access gets 100% of reporting, auditing, and daily safety checks with zero risk of accidental live edits. Always verify credentials live in `~/.ppcio/secrets/` (`0600`) or `.gitignore`d `.env`, never inside HTML dashboards, reports, or git commits.
+2. **Sanity-check the live pull:** Confirm account currency, date window, `days_with_spend`, and real primary conversions (flagging page views or 5-second calls counted as leads). Why: dirty conversion goals distort every downstream bid, audit, and landing page recommendation. Quote zero invented metrics.
+3. **Next concrete step:** Once live data is flowing, immediately offer to turn on their tailored morning check or open the live Approval Inbox (`overnight-loops`) so they see what their AI can watch automatically while they focus on higher-value work.

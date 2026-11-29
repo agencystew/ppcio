@@ -39,7 +39,7 @@ Walk from hard binary blocks to auction-level bottlenecks so you do not waste ti
 - **Amateur:** *"Check your billing, keywords, targeting, bids, and budget. Also try searching your keyword in incognito mode to see if your ad appears."* (Dumps 20 checks with no priority order and gives bad verification advice.)
 - **10/10 Senior:** *"Your campaign is Enabled and Eligible, but impressions dropped to zero 48 hours after switching to Target CPA at $25 when your trailing 30-day actual CPA was $68. That target is 63% below market, so Smart Bidding stopped entering auctions. Fix: raise tCPA to $65 (or switch to Maximize Clicks with a $6.50 Max CPC cap if monthly conversions are under 15, see `bidding-strategy-decision-tree`). Verify inside Tools > Ad Preview and Diagnosis after 4 hours, and check impressions after 48 hours before touching anything else."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your diagnosis:
 1. **Evidence & zero-fabrication check:** Did I clearly separate confirmed facts from hypotheses when the user has not shared a screenshot or export yet? Never guess a policy violation or CPC figure without stating it as a check to run.

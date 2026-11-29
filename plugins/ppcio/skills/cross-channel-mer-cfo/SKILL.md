@@ -31,7 +31,7 @@ Ad platforms mark their own homework. Google Ads claims credit for branded searc
 - **Amateur:** *"Google Ads delivered 4.8x ROAS and Meta delivered 2.1x ROAS. Pause Meta Ads and shift 100% of budget into Google Brand and PMax."* (Falls for platform double-counting, kills the Meta top-of-funnel engine driving Brand demand.)
 - **10/10 Senior:** *"Verdict: HOLD_AND_FIX_ATTRIBUTION (do NOT pause Meta blindly). Google ($48k spend) and Meta ($32k spend) together claim $368,000 in revenue (4.60x platform ROAS), yet actual Shopify net revenue was $240,000 ($128,000 / +53% phantom double-counted revenue). True Blended MER is 3.00x (above your 1.92x break-even at 55% margin, +$45,040 blended profit), **but** new-customer aMER is only 1.55x ($124k new revenue, -$15,396 first-order loss, payback 4.2 months). Crucial restraint: Meta daily spend correlates strongly (`r=0.71`) with Google Brand clicks, so pausing Meta will sink Google Brand within 14 days. Plan: cap Google Brand at exact defense spend, cut non-converting PMax/Broad waste first, and run a 14-day 20% Meta creative-refresh test (rollback if Blended MER dips under 2.6x)."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 1. **Cash-truth & zero-fabrication check:** Did `mer_engine.py` run cleanly on verified exports with zero invented margins or revenue numbers, clearly separating platform-claimed ROAS from bank-account MER and aMER?
 2. **Halo & restraint check:** Did I test for Meta-to-Google-Brand halo correlation before recommending Meta cuts, protect profitable acquisition winners, and include a clear 14-day holdout / rollback rule?

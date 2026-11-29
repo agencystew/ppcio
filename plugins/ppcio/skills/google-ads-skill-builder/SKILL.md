@@ -44,7 +44,7 @@ Read [references/skill-principles.md](references/skill-principles.md) and enforc
 - **Amateur:** 500-line `SKILL.md` with 30 `___` form blanks, 25 shouted `NEVER/ALWAYS` lines with no explanation, eyeballed char/math checks, and 0 restraint tests.
 - **10/10 Senior:** Tight 90-line hypothesis-driven `SKILL.md`, exact math/linting inside `scripts/`, domain tables in `references/`, Weak-vs-10/10 example contrast, explicit `why` behind every rule, and 4 adversarial evals proving restraint on healthy accounts.
 
-## Step 4. Verify, Ablate & Package (Run Before Handover)
+## Step 4. Closed-Loop Verify, Ablate & Package (Run Before Handover)
 
 1. Run `python3 "${CLAUDE_SKILL_DIR}/scripts/validate_skill.py" <path-to-new-skill>` and fix every `FAIL`.
 2. Grade against [references/quality-checklist.md](references/quality-checklist.md) AND run a quick **Ablation Audit**: delete any fluffy instruction line that does not change real model behavior, and verify zero em dashes or fabricated facts.

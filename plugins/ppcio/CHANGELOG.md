@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.16 (29 Nov 2026)
+
+- Live Google Ads API connector + 60-second script bridge, cost-controlled background loops (zsh daily math), 14-day self-grading memory, 30-day budget simulator, and role-aware Morning Inbox & Loops UI (Solo / In-House / Agency)
+
 ## 0.10.15 (29 Nov 2026)
 
 - A shorter, playful first answer: a menu of 6 things to try. A 2-line key reply. A tighter first look.

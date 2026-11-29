@@ -37,7 +37,7 @@ Adapt depth cleanly to what the user needs (a sharp 1-screen ticket for a solo d
 - **Ship vs. A/B Test Decision & Math:** Honest runtime estimate (if traffic supports a split test) OR direct-ship recommendation with a clear rollback trigger (e.g., revert if qualified conversion rate drops >20% across 200+ clicks with stable traffic mix).
 - **Pre-Launch QA & Success Metric:** Exact primary metric (qualified enquiries/sales), guardrail metric, and 4-point QA check (desktop, 390px phone, test submission/call, tag firing check).
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before handing over the brief, challenge it like a picky lead engineer and CRO director:
 1. **Ambiguity test:** Could a developer build this cleanly tomorrow morning without Slack-messaging five follow-up questions?

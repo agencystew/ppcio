@@ -13,7 +13,9 @@
 
 ## Client reports, agency account checks & CFO profit truth
 
-- **One place to see the work**: Opens your landing pages, client reports and account checks together in one local page.
+- **One place to see the work**: Opens your landing pages, client reports, morning approval inbox, background loops, and account checks together in one local page.
+- **Background loops & morning approval inbox**: Runs local daily checks across your accounts automatically while you sleep (at zero AI cost on quiet days), grades approved changes 14 days later, simulates budget increases before you spend, spots high-spend searches landing on generic pages, and puts only real decisions in a simple morning inbox tailored to solo owners, in-house marketers, or agencies.
+- **Connect Google Ads live (API or 60-second script bridge)**: Walks you through connecting the live Google Ads API (or pasting a 60-second daily bridge script while Google reviews your API access) plus GA4, Clarity, Meta, Shopify/Stripe, or CRM so you stop exporting CSVs by hand.
 - **Client reports**: Builds the report you send each client, in your brand or theirs, from their real Google Ads numbers. Every figure is checked against the data, and it says in plain words what limits results and what the client must decide.
 - **Agency and in-house account checks**: Reads one account or a whole MCC export and says what broke, why, and what to change first. It checks each change before upload so it never blocks searches that bring leads or pauses a campaign that works, and it gives you Google Ads Editor files to apply the changes and to undo them.
 - **Real profit from your ads**: Compares what Google Ads and Meta say they earned with the revenue in your Shopify, Stripe or CRM, so you see what the ads really made after costs. It asks for your margin instead of guessing it.

@@ -44,7 +44,7 @@ Clients read the first two lines and the one business number they care about. Mo
 - **Amateur:** *"Conversions dropped 13% WoW while Impression Share lost to rank spiked due to Smart Bidding re-entering the learning phase after Jo adjusted tCPA. Let us know if your conversion tag is working."* (Jargon, reports fake lag drop, exposes learning phase, blames teammate, asks client about our tracking.)
 - **10/10 Senior:** *"Subject: Harbour Dental week of 4 Nov: bookings steady overall, new patients dipped. Total bookings held around 130 once late ones are counted (103 logged so far), led by people searching for Harbour by name. Bookings from new patients fell from about 67 to 54 ($78 each vs. $70 goal). What happened: Invisalign ads showed less often after a mid-week bid tightening; spend is $3,420 of $14,000 (on track for $13,800). What we're doing: proposing a small bid lift on Invisalign to recover new-patient volume and rechecking Monday. What we need from you: a quick yes to lift Invisalign bids."*
 
-## Guardrails & Self-Check (Self-Critique Before Answering)
+## Guardrails & Self-Check (Closed-Loop Self-Critique Before Answering)
 
 Before sending the final email (keep client version cleanly under 200 words, zero em dashes), challenge your own draft like a skeptical client:
 1. **Deterministic proof check:** Did `report_check.py` pass with zero failures? Does every single figure trace verbatim to `numbers.txt` with zero invented numbers, and are Brand vs. Non-Brand + paused campaigns handled honestly?

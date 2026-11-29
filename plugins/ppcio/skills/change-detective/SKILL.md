@@ -43,7 +43,7 @@ Ask for what is missing (live API option in [references/mcp-queries.md](referenc
 - **Amateur:** *"Performance dropped last week because of recent account changes. Recommend reverting your edits and adjusting bids."* (No date, no metric signature, no suspect name, risks adding a second shock.)
 - **10/10 Senior:** *"1. **Invisalign:** Search lost IS (rank) jumped from 28% to 52% starting **Nov 5** (clicks -39%, settled CPA $68 -> $91). **Prime suspect (High confidence):** Target CPA cut from $70 to $45 by Jo on **Nov 4, 16:51** (cutting tCPA 36% below actual directly throttles bids and spikes Rank Lost IS). Competing edit (RSA headline tweak 2 minutes later) cannot explain a 24-point rank loss. **Draft fix for Jo to approve:** raise tCPA back to $65 (within 10% of baseline), leave RSAs untouched, and verify Rank Lost IS + clicks over 7 days (revert only if settled CPA crosses $85)."*
 
-## Guardrails & Self-Check (Run Before Answering)
+## Guardrails & Closed-Loop Self-Check (Run Before Answering)
 
 - **Read-only restraint:** Never undo or apply changes directly; present every fix as a draft for the named approver (undoing the wrong change adds a second shock!). Call every match a **suspect**, never absolute proof, and never judge conversions on unsettled lagged days.
 - **Self-critique before sending:**

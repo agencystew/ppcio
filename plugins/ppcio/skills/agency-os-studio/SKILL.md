@@ -1,13 +1,13 @@
 ---
 name: agency-os-studio
-description: "Agency and in-house Google Ads operations: the Monday triage across many accounts (what broke, what to fix first, what to leave alone), true-or-false alert checks, tracking breaks that block other changes, Google Ads Editor CSVs with a rollback file, and a deep internal audit. Builds the team a working ops board in the agency's own brand, checked on laptop and phone. Use for multi-account or MCC triage, an internal audit, or an agency ops system. Not for reports a client sees (use reporting-studio)."
+description: "Agent-to-Agent Agency & In-House PPC Operations and Deep Audit OS Studio: harvests your organization's real website brand (logo, exact colors, webfonts, polarity), runs deterministic multi-account triage and Playbook Dependency Gating via ops_engine.py (quiet-gap tracking break detection + Google Ads Editor CSV exports), unleashes your AI to design 4 genuinely bespoke branded interactive Ops & Audit web apps in parallel, renders a desktop+phone visual comparison board, and enforces all 6 deterministic audit gates (verify_audit.py + verify-dom). Use when building an internal PPC audit system, agency management OS, or multi-account workflow. Not for client-facing weekly/monthly reporting portals (use reporting-studio)."
 ---
 
 # Agency & In-House PPC Operations / Audit OS Studio
 
 > **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
 
-Agencies running 5 to 100+ accounts, and in-house teams with spend in many regions, get too many false alerts and keep data in scattered spreadsheets. Juniors pause keywords while tracking is broken. Think like a Head of Paid Search Operations. Find the one problem that hurts the most this week: broken tracking, noisy alerts or audits that differ by person. The scripts do the maths, find tracking breaks, block changes that depend on a fix, write the Editor CSVs and run the 6 audit checks. You design the ops board in the agency's brand, so the team can use it every Monday.
+Agencies running 5 to 100+ accounts and in-house teams running multi-region spend drown in noisy false alerts, scattered spreadsheets, and juniors pausing keywords while tracking is broken. Your job is NOT to spit out a generic Python HTML table. Reason from first principles like an ambitious Head of Paid Search Operations: form a sharp hypothesis about the single operational constraint hurting retention (broken tracking, noisy alerts, or inconsistent audits), run an **Agent-to-Agent Studio** where deterministic engines own **Math, Quiet-Gap Tracking Breaks, Dependency Locking, Ads Editor CSVs, Visual Boards, and 6 Hard Audit Gates**, and let your own design craft author and customize 4 genuinely bespoke, brand-true operational web apps until the team gets flagship internal software.
 
 ## Start here
 
@@ -55,9 +55,9 @@ Follow [steps/4-versions.md](steps/4-versions.md) and [TASTE.md](TASTE.md) compl
 ### Weak 5/10 vs. 10/10 Agent-to-Agent Ops OS Delivery
 
 - **Amateur:** Runs a static Python template with invented colors, never opens a screenshot, prints 40 noisy green cards, cuts keywords on a broken-tracking account, and drops a menu-path checklist.
-- **10/10 Senior:** Harvests the agency's real brand, catches a quiet-gap tracking break and physically locks PPC traffic tweaks in `Waiting on tracking`, exports valid Google Ads Editor CSVs, authors 4 bespoke brand-true Ops web apps in parallel, verifies 0 JS errors + all 6 audit gates + 9+/10 visual polish in Chromium, and gives the team an ops board they use every Monday.
+- **10/10 Senior:** Harvests the agency's real brand, catches a quiet-gap tracking break and physically locks PPC traffic tweaks in `Waiting on tracking`, exports valid Google Ads Editor CSVs, authors 4 bespoke brand-true Ops web apps in parallel, verifies 0 JS errors + all 6 audit gates + 9+/10 visual polish in Chromium, and gives the team flagship internal software.
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 1. **Dependency & compiler gate check:** Did `ops_engine.py`, `verify_audit.py` (all 6 gates), AND `studio_board.cjs verify-dom` pass with `0` failures, `0` JS errors, and working live multi-account switching? Are traffic edits strictly locked whenever tracking is broken?
 2. **Brand fidelity, noise & restraint check:** Did you open `ops/final/shots/desktop.png` and `phone.png` to confirm genuine brand alignment, collapsed `FINE` noise, explicit **Protect First** winners, and clear 7-day (tracking) / 14-day (bid/keyword) verification & rollback guardrails?

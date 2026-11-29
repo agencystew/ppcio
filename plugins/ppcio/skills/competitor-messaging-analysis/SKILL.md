@@ -31,7 +31,7 @@ Most marketers look at competitor ads and blindly copy the exact same boring hea
 - **Amateur:** *"Competitor A has a nice modern design and strong SEO. You should highlight your quality service and great customer support to stand out."* (Vague, unquoted, zero actionable angle.)
 - **10/10 Senior:** *"Both Denver bidders lead screen one with dollar hooks (Bell: '$100 off' in the top bar; Plumbline: '$93 drain clear or FREE' + '100% Money-Back Guarantee'), while neither shows strong review volume (Bell has 4,471 at 4.7 stars; Plumbline only writes 'Thousands of 5 Star Reviews'). Your unclaimed white space: you have 17,000+ Google reviews at 4.8 stars (nearly 4x Bell), 6AM to 10PM 7-day hours with no overtime charges, and '$75 off any service' buried 3 screens down. Lead both ads (`rsa-asset-writer`) and screen one (`lp-message-match`) with 17,000+ reviews + no overtime charges + $75 off."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your competitive teardown, challenge your own draft and recommend a clear 14-day split test with rollback criteria before replacing proven control ads or pages:
 1. **Evidence & trap check:** Is every competitor quote grounded in actual captured pages/ads or user input with zero fabricated claims? Did I avoid recommending any angle the client cannot honestly prove from their own real facts?

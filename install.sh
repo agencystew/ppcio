@@ -60,10 +60,10 @@ if command -v claude > /dev/null 2>&1 || [ -d "$HOME/.claude" ]; then
   echo "  /plugin install ppcio@ppcio"
   echo ""
 fi
-echo "PPC.io is installed: the skills of a senior Google Ads, reporting and landing page team, inside your AI app."
-echo "Open your AI app in any folder, start a new chat and try one of these:"
+echo "PPC.io is installed (24 Trained Specialist Agents + 3 Closed-Loop 4-Version Studios + Unified Live OS Command Overview + 44 workflows, 23 engines, 21 Ads scripts, 24 playbooks)."
+echo "Open your AI tool in any folder and try one of these right away:"
 echo "  1. What can PPC.io do for me?"
 echo "  2. Audit https://mywebsite.com for Google Ads and show me the top 3 things costing me leads."
-echo "  3. Drop in a Google Ads export and ask: Build the report I send this client for the month."
+echo "  3. Drop your website URL + any Google Ads CSV and ask: Build 4 bespoke branded client reporting prototypes + $0/mo portal (or build our 4-version PPC Ops & Audit OS)."
 echo ""
 echo "Paste your PPC.io Pro licence key in the chat any time. Update any time by re-running this install line."
