@@ -190,9 +190,15 @@ const META_LINES = [
         return el ? (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null; });
       await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
       let bar = await barNow(); if (bar !== null) faults.push(`phone: a bottom bar ("${bar}") shows on the first screen and covers what is under it; show it only after the hero's main button has scrolled away`);
-      const forms = await p.evaluate(() => [...document.querySelectorAll('form')].filter(f => f.querySelectorAll('input,textarea,select').length >= 2 && f.getBoundingClientRect().height > 100).map(f => f.getBoundingClientRect().top + scrollY));
-      for (const y of forms.slice(0, 3)) { await p.evaluate(y => window.scrollTo(0, Math.max(0, y - innerHeight * 0.15)), y); await p.waitForTimeout(400); bar = await barNow();
-        if (bar !== null) { faults.push(`phone: a bottom bar ("${bar}") covers the form's fields while the buyer fills it in; hide the bar while a form is on screen`); break; } }
+      // 29 Nov: one check with the form near the top missed a bar that covers the fields while the form
+      // comes into view from below (Baker, kit 0.10.9). Sweep the page and test every scroll position.
+      const H = await p.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y < H; y += 150) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60);
+        const hit = await p.evaluate(() => { const bars = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); if (!/fixed|sticky/.test(s.position) || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) return false; const rc = e.getBoundingClientRect(); return rc.width > innerWidth * 0.5 && rc.height > 20 && rc.bottom >= innerHeight - 2 && rc.top > innerHeight * 0.6; });
+          if (!bars.length) return null; const top = Math.min(...bars.map(e => e.getBoundingClientRect().top));
+          const f = [...document.querySelectorAll('input:not([type=hidden]),select,textarea,button[type=submit],input[type=submit]')].find(i => { const q = i.getBoundingClientRect(); return q.height > 0 && q.bottom > top && q.top < innerHeight; });
+          return f ? { bar: (bars[0].innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50), field: f.name || f.placeholder || f.type } : null; });
+        if (hit) { faults.push(`phone: a bottom bar ("${hit.bar}") covers a form field ("${hit.field}") at scroll ${y}px; hide the bar whenever any part of a form is on screen`); break; } }
       await p.evaluate(() => window.scrollTo(0, 0)); }
     r3.sets.slice(0, 3).forEach(x => faults.push(`${name}: cards mix photos: ${x}`));
     facts[name] = { h1: r.h1, bodyMedian: r.body };
