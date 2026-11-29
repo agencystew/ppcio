@@ -40,7 +40,7 @@ Answering "are we going to hit monthly budget?" with `MTD spend / calendar days`
 - **Amateur:** *"You spent $8,400 by day 14 (60% of $14,000), so you are underpacing. Raise daily budgets by 25% across all campaigns and monitor closely."* (Raises budgets on unspent campaigns, ignores 7-day trend, ignores which campaigns are actually profitable.)
 - **10/10 Senior:** *"Using actual active spend velocity (last 7 days averaging $480/day vs. $600/day MTD average), you project **$16,080** against a **$20,000** monthly target (-$3,920 / -19.6% under). Do NOT raise budget on Campaign B (Non-Brand Plumbing) - its $250/day cap is only spending $142/day because tCPA was cut from $65 to $45 on the 6th (Rank Lost IS jumped to 58%). Exact fixes: (1) Relax Campaign B tCPA from $45 back to $58 (+15% step) to recover ~$95/day; (2) Shift +$110/day directly to Campaign A (Emergency Drain, $44 CPL vs. $65 target, 34% Budget Lost IS); (3) Leave Campaign C (Water Heaters, $112 CPL) untouched. Recheck 3-day spend velocity on day 18; rollback tCPA if 7-day settled CPA crosses $72."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your pacing plan:
 1. **Math & trap check:** Did I verify `days_with_spend`, 7-day run rate vs. MTD average, and exact remaining-days daily target (`(Budget - MTD) / Remaining Days`) via `python3` with zero fabricated numbers? Did I avoid telling anyone to raise an unspent daily budget?

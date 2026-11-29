@@ -41,7 +41,7 @@ AI-written search ads fail in four predictable ways: lines over 30/90 characters
 3. Read [references/field-notes.md](references/field-notes.md) and [references/rsa-rules.md](references/rsa-rules.md). Draft 15 distinct headlines across 5+ angles (max 3 per angle: keyword+geo, offer/price, proof, process/speed, objection handler, CTA) and 4 distinct descriptions (front-loaded in the first 45 chars). If asked for sitelinks (25/35/35 chars, 0 or 2 desc lines) or callouts (25 chars, strongest 4 to 6 first), include them in the same CSV.
 4. Write `ad.csv` (`type,text,pin`) and run `rsa_lint.py`. Fix EVERY `FAIL` and fix or justify every `WARN`. Loop until **`0 FAIL`** (count characters strictly by script, never by eye). Move qualified claims to descriptions if a 30-char headline cannot hold the required legal wording.
 
-## Closed-Loop Self-Check & Critique (Run Before Answering)
+## Self-Check & Critique (Run Before Answering)
 
 Before handing over the draft (for human upload, with a 14-day CPA/CVR check vs. prior control ad as a rollback guardrail):
 1. **Lint & fact check:** Confirm `0 FAIL` from `rsa_lint.py` on the exact final lines pasted in chat, with every number/claim traced to `facts.md`.

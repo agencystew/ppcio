@@ -32,7 +32,7 @@ When a user pastes 10 to 50 search queries straight into chat, they want fast, s
 - **Amateur:** Puts `free`, `cheap`, `cost`, and `repair` into one account-level broad list from a 25-row paste without checking plurals or whether any row converted.
 - **10/10 Senior:** Splits the 25 queries cleanly into (1) **Safe to Exclude Now** (with exact match syntax + plural pairs + campaign vs. account level + exact spend saved), (2) **Keep / Converting** (explicitly protecting high-intent price/service queries), and (3) **Watch List** (low-click commercial queries below noise floor), plus one line noting any cross-campaign routing conflicts.
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before sending your negative list (draft only for human approval, with a 14-day impression/CPL check as a rollback guardrail):
 1. **Safety trap check:** Scan every proposed negative against EVERY converting query and core service synonym in the pasted table. Would any broad or phrase negative accidentally block a good search?

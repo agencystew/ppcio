@@ -52,7 +52,7 @@ Talk in plain human English. Never intimidate a non-technical owner with OAuth j
 - **Amateur:** Dumps a raw 400-row CSV summary into chat without checking date ranges, tracking inflation, or whether a campaign launched mid-month.
 - **10/10 Senior:** Uses `python3` to verify exact totals, checks `days_with_spend` (never dividing 14-day spend by 30), flags suspicious conversion actions (page views or 5s calls counted as leads), caches raw data in `data/`, and writes a tight, factual `landing-pages/<site>/data/analytics-summary.md` (plus paid queries/ads into `ads.md`). Note that `kit.sh brief <site>` automatically feeds `data/analytics-summary.md` and `ads.md` to all 14 Landing Page Studio experts!
 
-## Security, Honesty & Closed-Loop Verification (Run Before Saving)
+## Security, Honesty & Verification (Run Before Saving)
 
 1. **Read-only first & zero passwords:** Never ask for write/admin permissions or account passwords. Store any token in local `.env` after verifying `.env` is in `.gitignore`, and never copy secrets into `audit/`, `facts.md`, HTML pages, or dashboards.
 2. **Sanity-check the pulled numbers:** Verify date window, currency, conversion-lag window (check last-lead date by *conversion date*, not click date), and sample size (`clicks * cvr < 2` is noise, not a trend). Quote zero invented metrics.

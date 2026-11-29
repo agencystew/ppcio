@@ -39,7 +39,7 @@ Bidding strategy controls the economic engine of a Google Ads account. Blindly a
 - **Amateur:** *"Switch all campaigns to Target CPA at your $40 goal and give Smart Bidding 30 days to learn."* (Starves a 9-lead/mo campaign, sets an impossible target 45% below actual $72 CPA, mixes Brand and Non-Brand, zero rollback plan.)
 - **10/10 Senior:** *"Keep Brand Search on Manual CPC / Target Impression Share (85% abs. top, $1.80 cap) so it never pads Non-Brand. For Non-Brand Roofing (42 leads/30d, $74 actual CPA), move from uncapped Max Conversions to Target CPA at **$70** (not $40 - cut in 10% steps every 14 days once stable). For Commercial Roof Repair (7 leads/30d, 2.1 clicks/day, Avg CPC jumped from $11 to $29 under Max Conversions), switch to **Maximize Clicks with a $12.50 Max CPC cap** (your Q1 best-month CPC) for 14 days. Rollback rule: revert if 5-day settled CPA rises >20% or volume falls >50% after day 4. Change one campaign first, wait 7 days before touching the next."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your bidding plan, challenge every single recommendation:
 1. **Trap & restraint check:** Did I check conversion tracking cleanliness and Brand vs. Non-Brand separation first? Did I avoid touching healthy campaigns already hitting target CPA/ROAS? Did I verify zero fabricated benchmarks and exact `python3` math on any shared CSV?

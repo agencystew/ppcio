@@ -42,7 +42,7 @@ Scale your output to what the user gave you because a single urgent search campa
 3. **Deliver the paste-ready first-screen fix:** **Headline**, **Supporting line**, **Verified proof line** (or name the exact proof missing), **Button label**, and **Next-step microcopy**, keeping every claim, price, and hedge 100% faithful to verified facts.
 4. **Add a guardrail:** Before editing live ads or pages, verify conversion tracking stays intact and plan to judge results on **cost per qualified lead/sale** after at least 14 days and enough clicks (`expected_leads >= 2`), never on 1-day CTR noise.
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Pressure-test your draft before sending:
 1. **Truth & quote audit:** Are both sides quoted word for word from real inputs? Did you invent any discount, speed claim, or review count to force a match? If so, cut it and state the exact fact needed.

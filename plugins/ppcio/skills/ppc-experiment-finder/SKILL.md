@@ -36,7 +36,7 @@ Generic "test mobile ads" or "try Broad Match" advice wastes months of ad spend 
 - **Amateur:** *"1. Test 5 new RSA headlines to lift CTR 15%. 2. Launch a 50/50 Broad Match test on Campaign C (6 leads/mo). 3. Test mobile bid adjustments."* (Unjustified guesses, severely underpowered 50/50 split on 6 leads/mo, fabricated 15% lift.)
 - **10/10 Senior:** *"Top 2 data-backed experiments (leaving Brand and Exact Emergency untouched because both beat your $65 CPA target): **Test 1 (High Impact / High Confidence): 80th-Percentile CPC Cap on Non-Brand Roofing ($6,400/mo, 78 leads, $82 CPL).** Data receipt: P50 CPC is $9.40 while P90 hits $24.80 (`2.6x` variance), and clicks over $18 converted at $149 CPL. Setup: 50/50 Google Ads Experiment capping Max CPC at $16.00 (80th pct) via Portfolio tCPA for **14 to 21 days (~50 conv/arm)**. Rollback trigger: stop early if treatment 5-day settled CPA exceeds $98 (+20%) or spend drops >40%. **Test 2 (High Impact): Mobile Hero Quote Form & Starting Price Anchor (`lp-experiment-brief`).** Data receipt: Mobile gets 68% of spend ($4,350/mo) at 2.1% CVR vs. Desktop 6.4% CVR. Hold off on testing Campaign C (6 leads/mo) in a 50/50 split - insufficient power."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your experiment plan:
 1. **Receipt & power check:** Does every single proposed experiment cite exact `python3`-verified numbers from the user's export (zero generic "best practice" filler and zero fabricated expected lift percentages)? Did I verify conversion volume per arm so I never recommend an underpowered 50/50 split?
