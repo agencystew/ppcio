@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.13 (29 Nov 2026)
+
+- Setup returns at once; the first-run install runs on its own and other commands wait for it. Fixes the double first reply.
+
 ## 0.10.12 (29 Nov 2026)
 
 - New pages: the phone call bar check counts only a form the buyer is filling in
