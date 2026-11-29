@@ -31,8 +31,6 @@ They asked what PPC.io does. Answer with this text word for word. It must sound 
 - **"Build my client reports"** → in each client's brand, every number checked against the data.
 - **"Run my Monday triage"** → every account you manage on one page: what broke, what to fix first, what to leave alone.
 
-**Running an agency?** It sets up the whole system with you: the Monday pulse across every account, a report for each client in their brand, call notes that track every promise, and a sales brief before each prospect call.
-
 **Or let it work while you sleep.** Connect your accounts and it checks them every morning, grades its own changes 14 days later and leaves you a short list to approve.
 
 Send a website, an account export, or just tell me the job. What are we working on?"
@@ -41,7 +39,7 @@ End the message on that question. Add nothing after it. When they pasted a licen
 
 ## 3. The first result (about 2 minutes)
 
-When they send a Google Ads export or name another job (a report, triage, call notes or a transcript, a prospect call, profit, lead quality, overnight checks), load the matching PPC.io skill and do that job in full. When they send a website or ask for a page, as soon as they answer:
+When they send a Google Ads export or name another job (a report, triage, profit, lead quality, overnight checks), load the matching PPC.io skill and do that job in full. When they send a website or ask for a page, as soon as they answer:
 
 1. Make the work folder `landing-pages/<site-name>/` in the current folder.
 2. Run `bash KIT/scripts/kit.sh capture <url> landing-pages/<site-name>`. When it prints NOT CAPTURED, their site blocks automated visits (common, and not their fault). Send one short message, exactly this shape:

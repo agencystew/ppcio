@@ -34,6 +34,8 @@ const MIME = {
 };
 
 const NIGHT_SHIFT_PY = path.resolve(__dirname, '..', '..', 'overnight-loops', 'scripts', 'night_shift.py');
+const SHADOW_SIM_PY = path.resolve(__dirname, '..', '..', 'overnight-loops', 'scripts', 'shadow_sim.py');
+const BRIDGE_JS_PATH = path.resolve(__dirname, '..', '..', 'connect-data-sources', 'scripts', '23-ppcio-live-sync-bridge.js');
 
 const ROLE_META = {
   solo: {
@@ -208,11 +210,22 @@ function getLiveConnectionStatus() {
   const base = process.env.PPCIO_HOME || path.join(os.homedir(), '.ppcio');
   const apiCfg = readJsonSafe(path.join(base, 'secrets', 'google-ads.json'));
   const brCfg = readJsonSafe(path.join(base, 'secrets', 'google-ads-bridge.json'));
+  const extra = readJsonSafe(path.join(base, 'secrets', 'connectors.json')) || {};
+  const connectors = {
+    meta: Boolean(extra.meta && extra.meta.access_token && extra.meta.ad_account_id),
+    shopify: Boolean(extra.shopify && extra.shopify.shop_domain && extra.shopify.access_token),
+    stripe: Boolean(extra.stripe && extra.stripe.api_key),
+    clarity: Boolean(extra.clarity && extra.clarity.api_token),
+    hubspot: Boolean(extra.hubspot && extra.hubspot.access_token),
+    calendar_ics: Boolean(extra.calendar && extra.calendar.ics_url),
+    notify_webhook: Boolean(extra.notify && extra.notify.webhook_url),
+  };
   if (apiCfg && apiCfg.client_id && apiCfg.refresh_token && apiCfg.developer_token) {
     return {
       mode: 'CONNECTED_API',
       label: `Google Ads API live (${(apiCfg.customer_ids || []).length} account(s))`,
       write_enabled: Boolean(apiCfg.write_enabled),
+      connectors,
     };
   }
   if (brCfg && (brCfg.sheet_csv_url || brCfg.sync_folder)) {
@@ -220,12 +233,14 @@ function getLiveConnectionStatus() {
       mode: 'CONNECTED_SCRIPT_BRIDGE',
       label: '60-second Google Ads Script bridge live',
       write_enabled: false,
+      connectors,
     };
   }
   return {
     mode: 'NOT_CONNECTED',
     label: 'Google Ads not connected live yet (CSV mode)',
     write_enabled: false,
+    connectors,
   };
 }
 
@@ -507,6 +522,9 @@ async function loadState(preserveSelection=false){
 
   addTopBtn('__inbox__', 'Morning Inbox', pendingCount > 0 ? '<span class="badge b-bad">' + pendingCount + ' ready</span>' : '<span class="badge b-good">Calm</span>', () => renderInbox());
   addTopBtn('__loops__', 'Loops & Autopilot', '<span class="badge b-acc">' + esc(roleKey === 'in_house' ? 'In-House' : (roleKey === 'agency' ? 'Agency' : 'Solo')) + '</span>', () => renderLoops());
+  const connLive = WS.live_connection && WS.live_connection.mode !== 'NOT_CONNECTED';
+  addTopBtn('__connections__', 'Live Connections', connLive ? '<span class="badge b-good">Live</span>' : '<span class="badge b-warn">Setup</span>', () => renderConnections());
+  addTopBtn('__sim__', 'Budget Simulator', '<span class="badge">$0 math</span>', () => renderSimulator());
   addTopBtn('__overview__', 'Command Overview', '<span class="badge b-good">OS</span>', () => renderOverview());
 
   const addGroup = (title, list, renderBadge) => {
@@ -549,6 +567,8 @@ async function loadState(preserveSelection=false){
   const targetId = prevId || (FOCUS || '__overview__');
   if (targetId === '__inbox__') renderInbox();
   else if (targetId === '__loops__') renderLoops();
+  else if (targetId === '__connections__') renderConnections();
+  else if (targetId === '__sim__') renderSimulator();
   else if (targetId === '__overview__' || !ITEMS.length) renderOverview();
   else if (ITEMS.find(x => x.id === targetId)) selectItem(targetId, preserveSelection && curView ? curView.id : null);
   else renderOverview();
@@ -573,7 +593,7 @@ function renderInbox(){
     connBanner = '<div class="banner-warn">'
       + '<div><strong style="color:#fde68a;">Live Google Ads not connected yet</strong>'
       + '<div class="ov-sub" style="margin-top:3px;color:#e7e5e4;">Exporting CSVs works for a quick check, but connecting the Google Ads API (or the 60-second script bridge) lets PPC.io watch your accounts every morning for $0 in AI tokens.</div></div>'
-      + '<button type="button" class="ov-btn ov-btn-rb" style="margin:0;" onclick="promptApiSetup()">Connect Google Ads Live</button>'
+      + '<button type="button" class="ov-btn ov-btn-rb" style="margin:0;" data-act="go-conn">Connect Google Ads Live</button>'
       + '</div>';
   } else {
     connBanner = '<div class="banner">'
@@ -625,8 +645,14 @@ function renderInbox(){
         + (!decided ? '<div class="pill-row" style="margin-top:4px;">'
           + '<button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="approve" data-val="' + esc(c.id) + '">Approve</button>'
           + '<button type="button" class="ov-btn ov-btn-ghost" style="margin:0;" data-act="reject" data-val="' + esc(c.id) + '">Reject &amp; Teach Memory</button>'
+          + (c.apply_path ? '<a class="ov-btn" style="margin:0;" href="' + esc(c.apply_path) + '" download>Download SAFE-APPLY.csv</a>' : '')
           + (c.rollback_path ? '<a class="ov-btn ov-btn-rb" style="margin:0;" href="' + esc(c.rollback_path) + '" download>Download 1-Click Undo CSV</a>' : '')
-          + '</div>' : '')
+          + '</div>' : (
+            (c.apply_path || c.rollback_path) ? '<div class="pill-row" style="margin-top:4px;">'
+              + (c.apply_path ? '<a class="ov-btn" style="margin:0;" href="' + esc(c.apply_path) + '" download>Download SAFE-APPLY.csv</a>' : '')
+              + (c.rollback_path ? '<a class="ov-btn ov-btn-rb" style="margin:0;" href="' + esc(c.rollback_path) + '" download>Download 1-Click Undo CSV</a>' : '')
+              + '</div>' : ''
+          ))
         + '</div>';
     }).join('');
   }
@@ -679,11 +705,13 @@ function renderLoops(){
     + '</div>'
     + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px;">'
     + '<div class="ov-sub" style="margin:0;"><strong>Control Dial:</strong> ' + esc(autoLabels[autoLvl] || autoLabels[1]) + '</div>'
+    + '<div class="pill-row">'
+    + '<button type="button" class="ov-btn ' + (cfg.schedule_installed ? 'ov-btn-good' : 'ov-btn-ghost') + '" style="margin:0;" data-act="toggle-sched" data-val="' + (cfg.schedule_installed ? 'off' : 'on') + '">' + (cfg.schedule_installed ? 'Daily 6 AM Schedule: Active' : 'Turn On Daily 6 AM Schedule') + '</button>'
     + '<div class="seg">'
     + '<button type="button" class="' + (autoLvl===0?'active':'') + '" data-act="auto" data-val="0">Watch Only</button>'
     + '<button type="button" class="' + (autoLvl===1?'active':'') + '" data-act="auto" data-val="1">You Approve</button>'
     + '<button type="button" class="' + (autoLvl===2?'active':'') + '" data-act="auto" data-val="2">Safe Auto</button>'
-    + '</div></div></div>';
+    + '</div></div></div></div>';
 
   const cardsHtml = '<div class="ov-row">' + visibleLoops.map(lp => {
     const isOn = enabled.includes(lp.id);
@@ -713,7 +741,138 @@ document.getElementById('stage').addEventListener('click', (e) => {
   else if (act === 'approve') decideCard(val, 'approved');
   else if (act === 'reject') rejectCard(val);
   else if (act === 'go-loops') renderLoops();
+  else if (act === 'go-conn') renderConnections();
+  else if (act === 'toggle-sched') toggleSchedule(val === 'on');
+  else if (act === 'show-bridge') loadBridgeScript();
+  else if (act === 'copy-bridge') copyBridgeScript();
+  else if (act === 'ask-connect') askConnect(val);
+  else if (act === 'run-sim') runBudgetSim();
 });
+
+async function toggleSchedule(turnOn){
+  await fetch('/api/loops/schedule', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ enable: turnOn }) });
+  await loadState(true);
+}
+
+function askConnect(platform){
+  const inp = document.getElementById('req-input');
+  inp.value = 'Walk me through connecting ' + platform + ' live step by step in plain English';
+  inp.focus();
+  document.getElementById('req-status').textContent = 'Click Send Change to AI or paste this into your chat!';
+}
+
+async function loadBridgeScript(){
+  const box = document.getElementById('bridge-box');
+  if (!box) return;
+  const r = await fetch('/api/bridge-script');
+  const txt = await r.text();
+  box.style.display = 'block';
+  document.getElementById('bridge-code').value = txt;
+}
+
+function copyBridgeScript(){
+  const ta = document.getElementById('bridge-code');
+  if (!ta) return;
+  ta.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(() => {});
+  const st = document.getElementById('bridge-status');
+  if (st) st.textContent = 'Copied! Paste into Google Ads -> Scripts and schedule Daily at 5:00 AM.';
+}
+
+function renderConnections(){
+  setActiveNav('__connections__', 'Live Data Connections · Stop Exporting CSVs by Hand');
+  const conn = WS.live_connection || {};
+  const ex = conn.connectors || {};
+  const role = (WS.loops_config && WS.loops_config.role) || 'solo';
+  const gLive = conn.mode !== 'NOT_CONNECTED';
+
+  const intro = '<div class="banner">'
+    + '<div><strong style="color:#fff;font-size:15px;">Why connect live instead of exporting CSVs?</strong>'
+    + '<div class="ov-sub" style="margin-top:3px;color:#d6d6e6;">With a live connection, your computer checks your accounts every morning at 6 AM for $0 in AI tokens, catches broken tracking before it wastes a weekend budget, and keeps reports fresh automatically. All keys stay strictly private on your own computer.</div></div>'
+    + '<span class="badge ' + (gLive ? 'b-good' : 'b-warn') + '">' + esc(conn.label || 'Not connected') + '</span>'
+    + '</div>';
+
+  const gCard = '<div class="ov-card" style="display:grid;gap:12px;">'
+    + '<div class="card-top"><span class="badge ' + (gLive ? 'b-good' : 'b-warn') + '">' + (gLive ? 'Connected' : 'Start Here (#1 Priority)') + '</span><span class="badge">Read-only by default</span></div>'
+    + '<h3 class="card-title">Google Ads (1 Account or Full Agency MCC)</h3>'
+    + '<div class="ov-sub" style="margin:0;color:#d6d6e6;">Two easy ways to connect: (1) <strong>Direct API with 1-click browser sign-in</strong> (5 mins, best long-term), or (2) <strong>60-Second Daily Script Bridge</strong> (paste one script into Google Ads to get live daily data today while Google approves your API token).</div>'
+    + '<div class="pill-row">'
+    + '<button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="ask-connect" data-val="Google Ads API (1-click browser sign-in)">Walk Me Through API Sign-In</button>'
+    + '<button type="button" class="ov-btn" style="margin:0;" data-act="show-bridge">View &amp; Copy 60-Second Script</button>'
+    + '</div>'
+    + '<div id="bridge-box" style="display:none;margin-top:6px;">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="ov-sub" style="margin:0;">Paste into Google Ads -&gt; Tools -&gt; Scripts, add a blank Google Sheet URL, schedule Daily 5 AM:</span><button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="copy-bridge">Copy Script</button></div>'
+    + '<textarea id="bridge-code" readonly style="width:100%;height:160px;background:#0c0c0e;color:#bbf7d0;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace;"></textarea>'
+    + '<div id="bridge-status" class="status" style="margin-top:6px;"></div>'
+    + '</div></div>';
+
+  const extras = [
+    { key: 'shopify', live: ex.shopify || ex.stripe, title: 'Shopify or Stripe (Real Bank Revenue)', desc: 'Compares what Google and Meta claim they sold against the actual money you banked so you always know true profit.', roles: ['solo', 'in_house', 'agency'] },
+    { key: 'meta', live: ex.meta, title: 'Meta Ads (Read-Only)', desc: 'Pulls daily Meta spend and sales to catch attribution double-counting and see if Meta prospecting is lifting Google Brand search.', roles: ['solo', 'in_house', 'agency'] },
+    { key: 'clarity', live: ex.clarity, title: 'Microsoft Clarity (Free Click & Scroll Proof)', desc: 'Spots phone rage-clicks and where visitors give up on your landing page. Cached locally so it never hits Clarity daily limits.', roles: ['solo', 'in_house', 'agency'] },
+    { key: 'hubspot', live: ex.hubspot, title: 'CRM / Call Tracking (Real Paying Customers)', desc: 'Matches real qualified leads and closed deals back to your ads so Google stops chasing cheap spam form fills.', roles: ['in_house', 'agency'] },
+    { key: 'calendar', live: ex.calendar_ics, title: 'Calendar Link (.ics) for Auto Call Prep & Pitches', desc: 'Paste your private read-only calendar link. PPC.io quietly preps a 1-page cheat sheet before client calls and pitch packs the night before sales calls.', roles: ['in_house', 'agency'] },
+    { key: 'notify', live: ex.notify_webhook, title: 'Quiet Morning Ping (Slack or Discord)', desc: 'Sends one short morning message ONLY when an account actually needs your OK. Completely silent on calm days.', roles: ['solo', 'in_house', 'agency'] },
+  ].filter(x => x.roles.includes(role));
+
+  const grid = '<div class="ov-row">' + extras.map(x => (
+    '<div class="ov-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">'
+    + '<div><div class="card-top"><span class="badge ' + (x.live ? 'b-good' : '') + '">' + (x.live ? 'Connected' : 'Optional') + '</span></div>'
+    + '<h3 class="card-title" style="margin-top:8px;">' + esc(x.title) + '</h3>'
+    + '<div class="ov-sub" style="color:#d6d6e6;">' + esc(x.desc) + '</div></div>'
+    + '<div><button type="button" class="ov-btn ov-btn-ghost" style="margin:0;" data-act="ask-connect" data-val="' + esc(x.title) + '">' + (x.live ? 'Reconnect / Test' : 'Guide Me Through Setup') + '</button></div>'
+    + '</div>'
+  )).join('') + '</div>';
+
+  document.getElementById('stage').innerHTML = '<div class="ov">' + intro + gCard + grid + '</div>';
+}
+
+function renderSimulator(){
+  setActiveNav('__sim__', '30-Day Budget & Bid Simulator · Test Before You Spend');
+  const html = '<div class="ov">'
+    + '<div class="ov-card" style="display:grid;gap:14px;">'
+    + '<div><div class="ov-k">Test Budget Changes Before Spending a Dollar ($0 Local Math)</div>'
+    + '<div style="font-size:18px;font-weight:800;color:#fff;">What happens if I add budget to this campaign?</div>'
+    + '<div class="ov-sub">Enter your campaign numbers from the last 30 days. PPC.io models conservative, expected, and optimistic outcomes using your Lost Impression Share (Budget) so you never pay higher click prices for the same leads.</div></div>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">'
+    + '<div><div class="ov-k">Campaign Name</div><input id="sim-name" value="Search - Core Service" style="width:100%;padding:9px 11px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);"></div>'
+    + '<div><div class="ov-k">Monthly Spend ($)</div><input id="sim-spend" type="number" value="5000" style="width:100%;padding:9px 11px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);"></div>'
+    + '<div><div class="ov-k">Monthly Leads</div><input id="sim-conv" type="number" value="65" style="width:100%;padding:9px 11px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);"></div>'
+    + '<div><div class="ov-k">Lost IS (Budget) %</div><input id="sim-lost" type="number" value="9" style="width:100%;padding:9px 11px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);"></div>'
+    + '<div><div class="ov-k">Extra Budget ($)</div><input id="sim-add" type="number" value="3000" style="width:100%;padding:9px 11px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);"></div>'
+    + '</div>'
+    + '<div class="pill-row"><button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="run-sim">Simulate Next 30 Days ($0 Math)</button></div>'
+    + '</div>'
+    + '<div id="sim-result"></div>'
+    + '</div>';
+  document.getElementById('stage').innerHTML = html;
+  runBudgetSim();
+}
+
+async function runBudgetSim(){
+  const payload = {
+    campaign: document.getElementById('sim-name').value || 'Campaign',
+    spend: Number(document.getElementById('sim-spend').value || 5000),
+    conversions: Number(document.getElementById('sim-conv').value || 50),
+    lost_is_budget: Number(document.getElementById('sim-lost').value || 15),
+    add_budget: Number(document.getElementById('sim-add').value || 2000),
+  };
+  const r = await fetch('/api/simulate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  if (!r.ok) return;
+  const d = await r.json();
+  const warn = d.verdict === 'WARNING_CPC_INFLATION_WALL';
+  const sc = d.scenarios || {};
+  const box = document.getElementById('sim-result');
+  if (!box) return;
+  box.innerHTML = '<div class="ov-card" style="border-left:4px solid ' + (warn ? 'var(--bad)' : 'var(--good)') + ';display:grid;gap:14px;">'
+    + '<div class="card-top"><span class="badge ' + (warn ? 'b-bad' : 'b-good') + '">' + (warn ? 'Warning: Click-Price Inflation Wall' : 'Safe Headroom to Scale') + '</span><span class="badge">Recommended Safe First Step: +$' + Number(d.safe_first_step_budget || 0).toLocaleString() + '/mo</span></div>'
+    + '<div style="font-size:15.5px;font-weight:700;color:#fff;">' + esc(d.plain_advice) + '</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">'
+    + '<div class="ov-card" style="background:#121218;"><div class="ov-k">Conservative Case</div><div class="ov-v" style="font-size:22px;">$' + esc(sc.conservative.marginal_cpa) + ' / extra lead</div><div class="ov-sub">+' + esc(sc.conservative.incremental_conversions) + ' extra leads (blended $' + esc(sc.conservative.blended_cpa) + ')</div></div>'
+    + '<div class="ov-card" style="background:#121218;border-color:rgba(128,87,255,.45);"><div class="ov-k">Expected Case</div><div class="ov-v" style="font-size:22px;">$' + esc(sc.expected.marginal_cpa) + ' / extra lead</div><div class="ov-sub">+' + esc(sc.expected.incremental_conversions) + ' extra leads (blended $' + esc(sc.expected.blended_cpa) + ')</div></div>'
+    + '<div class="ov-card" style="background:#121218;"><div class="ov-k">Optimistic Case</div><div class="ov-v" style="font-size:22px;">$' + esc(sc.optimistic.marginal_cpa) + ' / extra lead</div><div class="ov-sub">+' + esc(sc.optimistic.incremental_conversions) + ' extra leads (blended $' + esc(sc.optimistic.blended_cpa) + ')</div></div>'
+    + '</div></div>';
+}
 
 function updateAccountsPreview(val){
   const el = document.getElementById('acct-val');
@@ -813,7 +972,7 @@ function renderOverview(){
   }
 
   document.getElementById('stage').innerHTML = '<div class="ov">'
-    + '<div class="ov-grid">'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">'
     + '<div class="ov-card"><div class="ov-k">Landing Pages</div><div class="ov-v">' + WS.landing_pages.length + '</div><div class="ov-sub">Audits &amp; 4-version builds ready</div></div>'
     + '<div class="ov-card"><div class="ov-k">Client Reports</div><div class="ov-v">' + WS.reports.length + '</div><div class="ov-sub">' + WS.portals.length + ' active $0/mo static portal(s)</div></div>'
     + '<div class="ov-card"><div class="ov-k">Ops Triage Status</div><div class="ov-v" style="color:'+(broken>0?'#fca5a5':'#86efac')+'">' + broken + ' Broken &middot; ' + atRisk + ' At Risk</div><div class="ov-sub">Tracking-first dependency locks active</div></div>'
@@ -889,6 +1048,8 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'i') renderInbox();
   else if (k === 'l') renderLoops();
+  else if (k === 'c') renderConnections();
+  else if (k === 'b') renderSimulator();
   else if (k === 'o') renderOverview();
   else if (k === 'd') document.getElementById('vp-desk').click();
   else if (k === 'p') document.getElementById('vp-phone').click();
@@ -925,6 +1086,49 @@ function startServer(opts) {
     if (req.method === 'GET' && parsed.pathname === '/api/workspace') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(scanWorkspace(root), null, 2));
+      return;
+    }
+
+    if (req.method === 'GET' && parsed.pathname === '/api/bridge-script') {
+      if (!fs.existsSync(BRIDGE_JS_PATH)) { res.writeHead(404); res.end('Script not found'); return; }
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(fs.readFileSync(BRIDGE_JS_PATH, 'utf8'));
+      return;
+    }
+
+    if (req.method === 'POST' && parsed.pathname === '/api/simulate') {
+      readBody(req, (body) => {
+        try {
+          const p = JSON.parse(body || '{}');
+          const out = execFileSync('python3', [
+            SHADOW_SIM_PY,
+            '--campaign', String(p.campaign || 'Campaign').slice(0, 120),
+            '--spend', String(Number(p.spend || 5000)),
+            '--conversions', String(Number(p.conversions || 50)),
+            '--lost-is-budget', String(Number(p.lost_is_budget || 15)),
+            '--add-budget', String(Number(p.add_budget || 2000)),
+          ], { timeout: 8000, encoding: 'utf8' });
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(out);
+        } catch (err) {
+          res.writeHead(400); res.end(String(err.message || err));
+        }
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && parsed.pathname === '/api/loops/schedule') {
+      readBody(req, (body) => {
+        try {
+          const p = JSON.parse(body || '{}');
+          const sub = p.enable ? 'install-schedule' : 'uninstall-schedule';
+          const out = execFileSync('python3', [NIGHT_SHIFT_PY, sub, '--root', root], { timeout: 8000, encoding: 'utf8' });
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(out);
+        } catch (err) {
+          res.writeHead(500); res.end(String(err.message || err));
+        }
+      });
       return;
     }
 

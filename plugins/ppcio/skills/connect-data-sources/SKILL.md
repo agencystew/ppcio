@@ -24,27 +24,28 @@ Talk in plain human English. Never intimidate a solo founder or in-house markete
 
 Give them two simple ways in, depending on whether they have a Google Ads API token already:
 
-1. **Direct Google Ads API (about 5 minutes, best long-term):**
-   - Walk them calmly one step at a time through creating a read-only Google Cloud OAuth client, grabbing their refresh token and Google Ads Developer Token, and entering their account ID (or manager account ID for agencies).
-   - Save credentials safely outside their project folder (`~/.ppcio/secrets/google-ads.json`, chmod `600`, read-only by default):
-     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" save-config --client-id "<ID>" --client-secret "<SECRET>" --refresh-token "<TOKEN>" --developer-token "<DEV>" [--login-customer-id "<MCC>"] --customer-ids "<CID1,CID2>"`
+1. **Direct Google Ads API with 1-click browser sign-in (about 5 minutes, best long-term):**
+   - Never ask a marketer to generate an OAuth refresh token by hand. Run the built-in browser sign-in flow: it opens Google login locally, catches the callback automatically, discovers their Google Ads accounts, and saves credentials safely in `~/.ppcio/secrets/google-ads.json` (`0600`, read-only by default):
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" auth --client-id "<ID>" --client-secret "<SECRET>" --developer-token "<DEV>" [--login-customer-id "<MCC>"]`
    - Test and pull their first 90 days live:
      `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" test`
      `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" pull --out-dir data/live --days 90`
+   - Optional guarded push (only when they explicitly opt in with `--write-enabled`; always runs Pre-Flight safety checks and writes a Live Undo Snapshot first):
+     `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_push.py" apply --proposed <changes.json> --mode <editor-csv|live-api> --out-dir ops/preflight`
 2. **The 60-Second Daily Script Bridge (zero wait while Google reviews your API token):**
    - Google takes 1 to 3 days to approve Basic API access. Never let the user stall out waiting.
-   - Give them the ready-to-paste script at `${CLAUDE_SKILL_DIR}/scripts/23-ppcio-live-sync-bridge.js` (works for both a single account and a multi-account manager). They paste it into Google Ads -> Scripts, schedule it daily at 5:00 AM, and link their Sheet:
+   - Give them the ready-to-paste script at `${CLAUDE_SKILL_DIR}/scripts/23-ppcio-live-sync-bridge.js` (also viewable & copyable inside the Live Connections tab of the local Studio). They paste it into Google Ads -> Scripts, schedule it daily at 5:00 AM, and link their Sheet:
      `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" save-bridge --sheet-csv-url "<PUBLISHED_CSV_URL>"`
      `python3 "${CLAUDE_SKILL_DIR}/scripts/google_ads_sync.py" pull-bridge --out-dir data/live`
 3. **One-off CSV fallback (prospect audits only):** Only use manual CSV exports when evaluating a prospect before you have live access.
 
-## Path 2: Supporting Live Sources (Only Suggest What Fits Their Business)
+## Path 2: Supporting Live Sources (Built-In Zero-Dep Sync via `live_connectors.py`)
 
-- **GA4 (landing page conversion rates on phone vs. desktop):** Read-only Analytics Data API (`analytics.readonly`) using their Property ID.
-- **Microsoft Clarity (rage clicks, dead clicks, scroll drop-off):** Settings -> Data Export -> Read-only API token (`CLARITY_API_TOKEN` in `.env`, verified in `.gitignore`). **Quota guardrail:** Clarity caps exports at **10 calls/day**, so always cache JSON to `data/clarity.json` immediately.
-- **Meta Ads (cross-channel spend & ad hooks):** System-user `ads_read` token in `.env` (only if they actually spend on Meta).
-- **Shopify / Stripe (real bank-account sales):** Read-only sales export or API key so reports compare what ad platforms claim against real money banked.
-- **CRM / Call Tracking (HubSpot, Pipedrive, CallRail, WhatConverts):** Read-only lead-stage sync (`Lead -> Qualified -> Won / Spam`) so we optimize for paying customers, not cheap junk leads.
+Only suggest platforms that actually fit their business:
+- **Shopify / Stripe (real bank-account sales):** `python3 "${CLAUDE_SKILL_DIR}/scripts/live_connectors.py" save-shopify --shop-domain "<shop>" --access-token "<tok>"` (or `save-stripe --api-key "<key>"`) then `pull-shopify` / `pull-stripe` into `data/live/<acct>/`.
+- **Meta Ads (cross-channel spend & Meta-to-Brand lift):** `live_connectors.py save-meta` + `pull-meta`.
+- **Microsoft Clarity (phone rage clicks & scroll drop-off):** `live_connectors.py save-clarity` + `pull-clarity` (**quota guardrail:** automatically cached once per day so it stays far under Clarity's 10 calls/day cap).
+- **CRM / Call Tracking & Calendar `.ics` (HubSpot, CallRail, booked calls):** `live_connectors.py save-hubspot`, `save-calendar --ics-url "<private .ics>"`, and `save-webhook --webhook-url "<Slack/Discord>"` for quiet morning pings ONLY when an account needs attention.
 
 ## Weak 5/10 vs. 10/10 Connection Experience
 

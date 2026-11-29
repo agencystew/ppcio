@@ -26,11 +26,12 @@ Most people use AI one chat message at a time: ask a question, watch a spinner, 
    `node "${CLAUDE_SKILL_DIR}/../agency-os-studio/scripts/studio_serve.cjs" . --focus __inbox__`
 2. **Run Real \$0 Morning Check Across Live Connected Accounts:**
    `python3 "${CLAUDE_SKILL_DIR}/scripts/night_shift.py" run --root .`
-3. **Show Honest Weekly Cost Estimate & Schedule Setup (macOS wakes automatically when laptop opens, or Linux cron):**
+3. **Show Honest Weekly Cost Estimate & Turn On Daily 6 AM Schedule (catches up on laptop wake):**
    `python3 "${CLAUDE_SKILL_DIR}/scripts/night_shift.py" estimate --role <solo|in_house|agency> --accounts <N>`
-   `python3 "${CLAUDE_SKILL_DIR}/scripts/night_shift.py" schedule --root .`
-4. **30-Day Shadow Account Budget Simulator (before moving spend):**
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/night_shift.py" install-schedule --root .`
+4. **30-Day Shadow Account Budget Simulator & Event-Triggered Competitor Offer Diff (never wastes nightly runs):**
    `python3 "${CLAUDE_SKILL_DIR}/scripts/shadow_sim.py" --campaign "<Name>" --spend <M_SPEND> --conversions <M_CONV> --lost-is-budget <PCT> --add-budget <ADD> [--alts-json <alts.json>]`
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/competitor_diff.py" --root . --name "<Rival>" --url "<https://...>" [--min-days 28]`
 5. **14-Day Self-Grading Memory Loop & Private Portfolio Patterns:**
    `python3 "${CLAUDE_SKILL_DIR}/scripts/grade_outcomes.py" log-action --root . --account "<Name>" --title "<Change>" --baseline-cpa <CPA> [--rollback-path <csv>]`
    `python3 "${CLAUDE_SKILL_DIR}/scripts/grade_outcomes.py" grade --root . --action-id <ID> --post-cpa <CPA> --post-conversions <N>`

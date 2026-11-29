@@ -1,17 +1,5 @@
 # Everything PPC.io can do, by job
 
-## Run your agency on it
-
-Each of these is a system you set up once and run every week. Most agencies change a few rules to fit how they work: every skill is plain text you can fork and edit.
-
-- **Agency pulse**: Every Monday, every account on one page: what broke, what to fix first, what to leave alone. False alerts are filtered out and tracking breaks are fixed before anything else.
-- **Client reporting system**: A report for each client in their brand or yours, built from their real numbers, with a weekly email version and a portal for many clients.
-- **Call notes and account book**: Paste a call transcript and it files every promise, action and decision, writes the follow-up email, and preps you for the next call with the one ask, what changed and what is due. One board shows every client, overdue promises first.
-- **Checks while you sleep**: Background checks across your accounts every morning, a grade for each change 14 days later, and a short list of decisions to approve.
-- **Agency sales**: A sales brief from one prospect URL before the call, and an audit turned into a pitch deck in your agency's colours.
-- **New client onboarding**: The first 90 days for each new account, step by step, so nothing gets missed.
-- **Your own process as a skill**: Describe how your team does a task and it builds a custom skill that does it your way.
-
 ## Landing Page Studio (Audit, Redesign, Improve, New Page & Variants)
 
 - **Audit my landing page**: Checks your live page from 14 buyer and conversion angles, benchmarks your competitors, and produces an interactive studio audit with exact fixes.

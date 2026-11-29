@@ -4,7 +4,7 @@ Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then 
 
 ## 0.10.18 (29 Nov 2026)
 
-- Account book: call notes, promises, prep sheets and a client board. The first answer and catalog name the agency systems.
+- 1-click Google Ads browser sign-in, guarded live push + undo snapshots, Meta/Shopify/Stripe/Clarity/CRM/Calendar live connectors, smart-cadence competitor diff, full morning orchestrator ($0 daily math), and Live Connections + Budget Simulator Studio tabs
 
 ## 0.10.17 (29 Nov 2026)
 
@@ -12,7 +12,7 @@ Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then 
 
 ## 0.10.16 (29 Nov 2026)
 
-- Live Google Ads API connector + 60-second script bridge, cost-controlled background loops (zsh daily math), 14-day self-grading memory, 30-day budget simulator, and role-aware Morning Inbox & Loops UI (Solo / In-House / Agency)
+- Live Google Ads API connector + 60-second script bridge, cost-controlled background loops ($0 daily math), 14-day self-grading memory, 30-day budget simulator, and role-aware Morning Inbox & Loops UI (Solo / In-House / Agency)
 
 ## 0.10.15 (29 Nov 2026)
 
