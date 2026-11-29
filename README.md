@@ -60,6 +60,18 @@ You never have to look up a workflow name. Just type any of these in plain Engli
 
 *(Also works for **Agency Batch Mode**: "Run audits and new pages for these 5 client URLs", **Thank-you/quiz funnels**, and **Conversion Lag / Change Detection** when leads dip.)*
 
+## Run your agency on it
+
+Set these up once and run them every week. Most agencies change a few rules to fit how they work: every skill is plain text you can fork and edit.
+
+- **Agency pulse:** every account on one page each Monday, false alerts filtered out.
+- **Client reporting system:** a report for each client in their brand, from their real numbers, plus a weekly email and a portal.
+- **Call notes and account book:** paste a call transcript and it files every promise, writes the follow-up email and preps your next call.
+- **Checks while you sleep:** morning checks, a grade for each change 14 days later, a short list to approve.
+- **Agency sales:** a sales brief from one prospect URL, and an audit turned into a pitch deck in your colours.
+- **Your own process as a skill:** describe how your team does a task and it builds a skill that does it your way.
+
+
 ## Every postclick prompt, open
 
 `plugins/ppcio/skills/landing-page/postclick/` holds the 53 prompts that ran [postclick](https://postclick.ppc.io), word for word: 24 audit experts, the 27-prompt build team (brief, art direction, copy, images, sections, critic, fact check, thank-you pages and funnels) and the A/B test forge. Its README says what each one does and where the kit uses it.

@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.18 (29 Nov 2026)
+
+- Account book: call notes, promises, prep sheets and a client board. The first answer and catalog name the agency systems.
+
 ## 0.10.17 (29 Nov 2026)
 
 - First answer: an elite PPC team across pages, Google Ads, Meta, tracking, reports and overnight checks. The first read leads with the diagnosis and the biggest levers.
