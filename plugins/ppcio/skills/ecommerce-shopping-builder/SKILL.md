@@ -36,7 +36,7 @@ Most ecommerce advertisers dump their entire catalog into one Performance Max ca
 - **Amateur:** *"Put all 1,200 SKUs into one Performance Max campaign with a 400% ROAS target and let Google's AI optimize everything automatically."* (Blends 22% and 62% margins, lets PMax feast on Brand clicks, lets 700 dead SKUs bleed budget.)
 - **10/10 Senior:** *"Your 30-day product export shows 19% of SKUs (84 products) drove 81% of revenue while 312 SKUs spent $4,180 for 2 orders. Margin ranges from 28% (3.57x break-even ROAS) on accessories to 58% (1.72x break-even) on flagship luggage. Structure into 3 tiers via Custom Labels: (1) **Standard Shopping - Flagship Heroes** (top 40 high-margin SKUs, 3.0x target, strict brand & generic negatives); (2) **Feed-Only PMax - Mid-Margin Core** (brand exclusion ON, 4.2x target); (3) **Catch-All Low-Bid Standard Shopping** ($0.25 max CPC for 0-click/zombie SKUs to harvest cheap sales without draining hero budget). Fix top 20 hero titles first to front-load 'Carry-On Hardshell Suitcase' before brand color names. Review after 21 days; rollback any tier whose non-brand contribution profit drops >20%."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your Shopping architecture:
 1. **Margin & Brand-padding check:** Did I calculate exact break-even ROAS from real gross margin (zero invented margins or fake benchmarks) and explicitly isolate Brand traffic so Shopping/PMax ROAS is genuinely incremental?

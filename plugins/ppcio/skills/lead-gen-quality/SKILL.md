@@ -40,7 +40,7 @@ Why: it automatically exposes **Cheap-Junk-Lead Traps** (e.g., a $45 CPL campaig
 - **Amateur:** *"Add a CAPTCHA to your form, raise your negative keywords, and ask Google support to refund spam clicks."* (Treats symptoms, misses the 5-link spiral, ignores Smart Bidding's corrupted signal.)
 - **10/10 Senior:** *"Your $38 surface CPL looks great until sales math shows a 12% qualified rate ($317 true CPQL). Four concrete leaks found: (1) Search Partners + Display Expansion are ON (41% of leads, 0 SQLs - turn OFF today); (2) Location is set to 'Presence or interest' (19% out-of-state leads - switch to Presence only); (3) Your landing page hides your $8,000 project minimum and leaves Budget optional on the form - add a plain starting-price anchor on screen one (`lp-buyer-objections`) + required project-size dropdown; (4) Demote `Tel_Button_Click` from Primary to Secondary, wait 7 days, then start uploading HubSpot SQLs via GCLID (`$1,200` stage value = `$6,000 deal x 20% close rate`). Track CPQL weekly for 21 days; rollback form friction only if qualified lead volume (not raw form fills!) drops >25%."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your lead-quality overhaul:
 1. **Math & zero-fabrication check:** Did I calculate true CPQL / Cost Per Sale using only user-supplied numbers (never inventing close rates or spam percentages) and inspect all 5 links rather than blaming just the form?

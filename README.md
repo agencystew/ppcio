@@ -8,6 +8,7 @@ Talk to it like you would talk to that team. Send a website or a Google Ads expo
 - **Less wasted ad spend.** It finds the searches, ads and settings that cost money and bring no leads, checks which leads were real, and says exactly what to change in Google Ads.
 - **Client reports that look like your own work.** Reports in your brand or your client's, from their real numbers, with a plain diagnosis and the one decision the client must make.
 - **Real profit from your ads.** It compares what Google Ads and Meta claim with the revenue in your shop or CRM.
+- **Checks that work while you sleep.** Connect Google Ads live (direct API or a 60-second daily script bridge) and local checks watch your accounts every morning at zero AI cost, waking your AI only when something needs a decision in your Morning Inbox. Tailored automatically for solo business owners, in-house marketers, or agencies.
 - **Ready-to-paste Google Ads scripts and deep PPC playbooks**, for when you want to do it yourself.
 ---
 
@@ -47,7 +48,7 @@ Re-run the same command any time to pull updates.
 
 ---
 
-## Your first 5 minutes: 5 prompts to try
+## Your First 5 Minutes (5 Prompts That Prove the Value Right Away)
 
 You never have to look up a workflow name. Just type any of these in plain English:
 
@@ -55,7 +56,7 @@ You never have to look up a workflow name. Just type any of these in plain Engli
 2. **Exact Google Ads Waste & Brand Check:** Drop any 90-day Campaigns or Search Terms CSV and say *"Audit this account, separate Brand from Non-Brand, and show me where money is leaking."*
 3. **30-Second Quick CRO Rewrite:** *"Compare my Google Ads against my landing page opening and rewrite the headline without inventing claims."*
 4. **Your client report:** Drop a Google Ads export and say *"Build the report I send this client for the month."* You get one finished report in your brand or the client's, with every figure checked against the data.
-5. **Your Monday triage (agencies and in-house teams):** Drop an export with all your accounts and say *"Which of my accounts need me this week, and what do I fix first?"* You get one table for the week, the faults checked against the data, and each false alarm marked as false.
+5. **Agency & In-House Audit / Ops OS (4 Bespoke Branded Web Apps):** Drop your website URL + a single-account or MCC CSV and say *"Run a forensic audit and build 4 branded PPC Ops & Audit OS prototypes with dependency-locked batches."*
 
 *(Also works for **Agency Batch Mode**: "Run audits and new pages for these 5 client URLs", **Thank-you/quiz funnels**, and **Conversion Lag / Change Detection** when leads dip.)*
 

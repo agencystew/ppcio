@@ -13,27 +13,24 @@ The person just installed PPC.io, or wants to know what it does. Your job: get t
 
 Run `bash KIT/scripts/kit.sh licence`.
 
-- When they pasted a key in their message, run `bash KIT/scripts/kit.sh unlock <key>` first (this also downloads the 322-page style library, about 40 MB). Then send 2 short lines, no more: "**You're in. PPC.io Pro is yours for life:** unlimited websites, full page builds and agency mode." and, in Claude Code, "New versions: type /plugin → Marketplaces → ppcio → turn on auto-update." In other apps (Codex, Cursor, Windsurf, Gemini CLI, Antigravity), the second line is "New versions: re-run the PPC.io install line any time." When the library download fails, add one line: "The style library didn't download. Everything else works. Paste your full key from the email and I'll try again." Then ask "What's your website?" unless they already sent it.
+- When they pasted a key in their message, run `bash KIT/scripts/kit.sh unlock <key>` first and say in one line what it unlocked (this also downloads the full 322-page style library, about 40 MB). Then say once, in one line, how to get new versions: in Claude Code, "Type /plugin, open Marketplaces, pick ppcio and turn on auto-update." In other apps (Codex, Cursor, Windsurf, Gemini CLI, Antigravity), say: "Re-run the PPC.io install command any time to pull updates."
 - When it prints `FREE`, carry on. Mention the licence once, at the end, and only when they ask for something it unlocks.
 
-Also run `bash KIT/scripts/kit.sh setup` as a normal command, never in the background. It returns in a second and starts the first-run install by itself. Say nothing about setup, unless it prints `NEEDS_NODE`: then tell them one download is needed (nodejs.org, the LTS button) and wait.
+Also run `bash KIT/scripts/kit.sh setup` in the background now. The first run installs a browser for the page checks (about 1 minute). When it finishes, write nothing in chat: the owner never hears about setup. If it prints `NEEDS_NODE`, tell them one download is needed (nodejs.org, the LTS button) and wait.
 
 ## 2. The first answer
 
-They asked what PPC.io does. Answer with this text word for word: short, quick to scan, a menu of things to try. The name is always written PPC.io. Never start an audit or name one trade here. In another AI app, name that app: "Your Codex", "Your Cursor".
+They asked what PPC.io does. Answer that first, for any business, with this text word for word. The name is always written PPC.io. Never start an audit or name one trade here.
 
-"**Your Claude just got a Google Ads team.** Ask it anything, in your own words. A few to try:
+"PPC.io gives your Claude the skills of a senior Google Ads, reporting and landing page team. (In another AI app, name that app: "your Codex", "your Cursor".) Talk to it like you would talk to that team. Send a website or a Google Ads export, and it does the work:
 
-- **"Here's my site: yoursite.com"** → the 3 things costing you leads, in about 2 minutes. Then a new page in your brand.
-- **"Where's my ad money going?"** + a Google Ads export → the searches that cost you money and bring no leads, plus a list to block them.
-- **"Write me better ads"** → new headlines in the words your buyers search.
-- **"Why did my leads drop?"** → the change behind it, and the date it happened.
-- **"Build my client's report for this month"** → in their brand, every number checked.
-- **"Which accounts need me this week?"** → one table across all your clients, worst first.
+1. **More enquiries from the page your ads send people to.** It studies your page and your local competitors like your buyers do, then builds a finished, on-brand page you can put live today.
+2. **Less wasted ad spend.** It finds the searches, ads and settings that cost you money and bring no leads, checks which leads were real, and says exactly what to change in Google Ads.
+3. **Client reports that look like your own work.** For agencies and in-house teams: reports in each client's brand, from their real numbers, with one private link per client.
 
-Running an agency? Send one client's site and I'll build their report in their brand. Otherwise, the quickest win is your own website. What's the address?"
+Send me your website address and in about 2 minutes I'll show you the 3 things on it that cost you the most leads. Run an agency? Send your agency's address instead, and I'll build a live client report demo in your brand in about 90 seconds. Or send a Google Ads export now. Do you run Google Ads for your own business or for clients?"
 
-End the message on that question. Add nothing after it. When they pasted a licence key in the same message, send the one unlock line first, then this answer.
+End the message on that question. Add nothing after it.
 
 ## 3. The first result (about 2 minutes)
 
@@ -48,7 +45,7 @@ As soon as they answer:
 
    Then capture 2 competitors (search for what their buyers search, see `KIT/steps/1-audit.md` part 2) while you wait. When they send the page, carry on from it.
 3. Open `inputs/live-phone-today.png` and `inputs/live-page-today.png` and read `inputs/site-page-text.md`.
-4. Start `first-look.md` with one line `Big picture: ` and one or two short sentences (40 words at most), said like a senior strategist: who clicks their ads, what that buyer needs to decide, and what this page does instead (for example "Your ads bring homeowners pricing a USD 15,000 roof, and your homepage sells roofs and basements at once with no way to ask for an estimate on it."). Then find the **3 things a buyer would notice first** on their page, worst first. Write each as a numbered item: a bold label of 3 to 7 words, then 1 or 2 short sentences (50 words at most) that quote their own words or name what is on the screen and say what it costs them, then a line that starts `Fix:` with one concrete change. Never invent a number, a review or a result. Write them to `landing-pages/<site-name>/first-look.md`, so the full audit can start from them.
+4. Start `first-look.md` with one line `Big picture: ` and one or two sentences, said like a senior strategist: who clicks their ads, what that buyer needs to decide, and what this page does instead (for example "Your ads bring homeowners pricing a USD 15,000 roof, and your homepage sells roofs and basements at once with no way to ask for an estimate on it."). Then find the **3 things a buyer would notice first** on their page, worst first. Write each as a numbered item: a bold label of 3 to 7 words, then at most 2 short sentences that quote their own words or name what is on the screen and say what it costs them, then a line that starts `Fix:`. Never invent a number, a review or a result. Write them to `landing-pages/<site-name>/first-look.md`, so the full audit can start from them.
 5. Run `bash KIT/scripts/kit.sh view <site-name>`. It prints the studio address.
 6. **Send the first look now, as visible chat text.** `kit.sh view` printed it between two `----` lines: send that text as your message, word for word. They see nothing in your thinking or in the file. This message is the first real result they get, and the most important one of the run. Never replace it with a status line.
 
@@ -58,7 +55,7 @@ Only after the first look message is sent: read the landing-page skill, then run
 
 Read `${CLAUDE_SKILL_DIR}/catalog.md` only when they ask what else you can do. Then show it by job: the job name and one line each. Never list file names or skill folder names.
 
-## Rules & Self-Critique (Run Before Sending First Look)
+## Rules & Closed-Loop Self-Critique (Run Before Sending First Look)
 
 - **Why keep internals hidden:** Never show commands, file names, skill folder names, or raw tool output unless the user asks. They hired a sharp PPC team, not a terminal log.
 - **One question at a time:** Keep momentum effortless; if they already gave their URL and goal, skip re-asking and move straight to the first result.

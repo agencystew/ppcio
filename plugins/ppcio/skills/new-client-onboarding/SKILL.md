@@ -42,7 +42,7 @@ Never skip a gate just because the calendar advanced; data maturity governs risk
 - **Amateur:** *"Week 1: Pause all old campaigns, rebuild 12 SKAGs, switch everything to Target CPA, and turn on Performance Max to scale quickly!"* (Destroys baseline, violates Conversion Sequencing Law, starves Smart Bidding.)
 - **10/10 Senior:** *"Account status: **Week 1 - Stabilization (Home Services modifier, $6,000/mo budget, $65 target CPL)**. Your inherited export shows 41% CVR because `Tel_Button_Click` and `Page_View_Contact` are marked Primary alongside real forms. Week 1 to 2 moves ONLY: (1) Demote micro-actions to Secondary, add CallRail `>=20s` answered calls (`conversion-tracking-planner`), wait **7 full days** before changing any bid strategy; (2) Disable Search Partners + Auto-Apply + block 2-click DIY/job waste via `search-term-miner`; (3) Keep legacy Exact Emergency Plumbing running untouched while building a clean Brand campaign paused for review; (4) Set 3pm budget alert + `weekly-client-report` baseline. Exit gate to Phase 2: 30 clean leads (or Week 4 check-in; trigger `DATA_INSUFFICIENT` if <5 leads)."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your onboarding plan:
 1. **Gate & math check:** Did I place the account accurately in its phase based on real verified numbers (zero invented metrics), apply the right vertical modifier, and enforce the `<5 conv / Week 4` and `<10 conv / Week 8` escalation triggers?

@@ -38,7 +38,7 @@ Run quick `python3` math on CSV exports whenever possible so every sum, share of
 - **Amateur:** *"Overall Grade: C+. Critical Alert: Financial bleeding in Campaign B (CPA +45%) and Growth Constraint in Campaign A. Recommend optimizing keywords and monitoring closely."* (Robotic labels, no dollar sizing, ignores Brand padding, vague advice.)
 - **10/10 Senior:** *"Your 30-day blended CPL looks fine at $52 only because Brand ($910 spend, 48 leads, $19 CPL) masks Non-Brand ($5,400 spend, 59 leads, $92 CPL vs. your $65 target). Top 3 moves: (1) Audit Search Terms in Broad-Match Heating ($1,680 spent, 4 leads) via `search-term-miner` first; (2) Confirm your 'Website Clicks' action is Secondary, not Primary, wait 7 days before changing bids; (3) Leave Exact Emergency Plumbing ($1,950 spend, 41 leads, $48 CPL) untouched and shift rescued spend there once waste is cut. Recheck after 14 days."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before sending your triage, run a quick skeptical review:
 1. **Math & trap check:** Did every dollar figure and CPA/ROAS trace directly to the user's export with zero fabricated numbers? Could the biggest drop be conversion lag, a recent tracking edit, or small-sample noise?

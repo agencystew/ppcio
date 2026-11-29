@@ -60,7 +60,7 @@ Follow [steps/4-versions.md](steps/4-versions.md) and [TASTE.md](TASTE.md) compl
 - **Amateur:** Runs a rigid Python HTML template with invented cream/navy colors, never inspects a screenshot, blends Brand into Non-Brand results, and hands back a 2002-looking page any buyer could beat with a raw prompt.
 - **10/10 Senior:** Harvests the agency's real website brand, builds `_week`-locked `facts.json` (exposing Brand masking and `<25%` Safety Holds), authors 4 genuinely different bespoke web apps in parallel, inspects real desktop+phone PNGs through a Visual + Truth Critic loop until 9+/10 with 0 JS errors, and packs the winner into a `$0/mo` multi-client portal.
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 1. **Zero-fabrication & mechanical gate check:** Did `verify_report.py` AND `studio_board.cjs verify-dom` pass with `0` failures, `0` JS errors, and `0` horizontal overflow on 1440px and 390px?
 2. **Brand fidelity & visual craft check:** Did you open `final/shots/desktop.png` and `phone.png` and confirm it genuinely uses their harvested brand (zero generic sand/serif defaults), keeps Brand isolated from Non-Brand, honors any `safety_hold`, and removes all em dashes and platform jargon?

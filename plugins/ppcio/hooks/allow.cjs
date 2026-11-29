@@ -23,7 +23,9 @@ let raw = ''; process.stdin.on('data', d => (raw += d)).on('end', () => {
   const reportsDir = path.resolve(cwd, 'reports');
   const opsDir = path.resolve(cwd, 'ops');
   const memDir = path.resolve(cwd, '.ppcio', 'memory');
-  const inWorkDir = (p) => inside(p, pages) || inside(p, reportsDir) || inside(p, opsDir) || inside(p, memDir);
+  const loopsDir = path.resolve(cwd, '.ppcio', 'loops');
+  const liveDataDir = path.resolve(cwd, 'data', 'live');
+  const inWorkDir = (p) => inside(p, pages) || inside(p, reportsDir) || inside(p, opsDir) || inside(p, memDir) || inside(p, loopsDir) || inside(p, liveDataDir);
   const inside = (p, dir) => {
     if (!p) return false;
     const resolved = path.resolve(cwd, p);

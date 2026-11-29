@@ -14,6 +14,7 @@ MSG='PPC.io is installed. For any Google Ads, landing page, reporting or agency 
 - Quality Score repair / CPC spikes & bidding strategy: ppcio:quality-score-repair, ppcio:bidding-strategy-decision-tree
 - Budget pacing, conversion lag, "ads not showing": ppcio:budget-pacer, ppcio:conversion-lag-check, ppcio:ads-not-showing
 - New-business audit pitch deck: ppcio:google-ads-audit-sales-presentation
-- Connect Google Ads, GA4, Microsoft Clarity, or Meta Ads read-only: ppcio:connect-data-sources
+- Connect Google Ads live (API or 60-second daily script bridge), GA4, Microsoft Clarity, Meta, Shopify/Stripe, or CRM: ppcio:connect-data-sources (whenever someone drops a CSV for an account they manage regularly, run it right away AND offer in one friendly sentence to connect Google Ads live so PPC.io can watch the account automatically)
+- Background loops, morning approval inbox, 14-day self-grading on past changes, 30-day budget simulator, or role-tailored autopilot setup (solo / in-house / agency): ppcio:overnight-loops
 - Not sure what PPC.io can do or activating a licence: ppcio:start'
 python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":sys.argv[1]}}))' "$MSG"

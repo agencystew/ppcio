@@ -38,7 +38,7 @@ A great Monday PPC review takes 5 minutes: form a sharp hypothesis about **what 
 - **Amateur:** *"CRITICAL ALERT: Financial bleeding detected in Campaign A (CPA +28% WoW). Data integrity risk in Campaign B. Visibility crisis in Campaign C. Action: optimize keywords and monitor closely."* (Robotic labels, ignores 4-week baseline, ignores lag, zero concrete actions.)
 - **10/10 Senior:** *"Non-Brand spend held steady at $3,140 (-2% WoW) with 38 leads ($82.63 CPL vs. $65 target and $69 4-week avg). Ignore the apparent 2-day dip on Sat/Sun (normal conversion lag; settled Mon-Fri was $79 CPL). Real driver: **Campaign B (Broad HVAC)** CPC jumped +31% ($9.10 -> $11.92) while CVR fell from 6.1% to 3.4% after 4 auto-applied broad keywords launched Tuesday. This week's 3 actions: (1) Run `search-term-miner` on Campaign B and block the 11 off-intent commercial queries ($490 wasted); (2) Pause the 4 auto-applied keywords and disable Auto-Apply 'Add new keywords' (`change-detective`); (3) **DO NOT TOUCH** Campaign A (Exact AC Repair: $51 CPL, 22 leads) or Brand ($14 CPL). Recheck settled 7-day CPL next Monday; revert nothing on Campaign A."*
 
-## Self-Critique (Run Before Answering)
+## Closed-Loop Self-Critique (Run Before Answering)
 
 Before delivering your weekly pulse:
 1. **Trap & math check:** Did I check conversion lag, Brand distortion, 4-week baseline context, and small-sample noise (`expected_leads < 2`) before calling any move a real problem? Every dollar and % verified via `python3` with zero fabricated numbers?

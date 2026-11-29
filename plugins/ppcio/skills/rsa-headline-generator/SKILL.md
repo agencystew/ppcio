@@ -29,7 +29,7 @@ Write search ads *before* copying competitor mediocrity. When someone launches a
 - **Amateur:** `Best Roofers In Town` (20) / `Quality Roofing Solutions` (25) / `Call Our Expert Team Today` (26) / `We deliver unmatched roofing excellence with turnkey tailored solutions for every homeowner.` (92 - OVER 90 CHARS, generic filler!)
 - **10/10 Senior:** `Denver Roof Replacement` (23) / `Installed in 1 to 2 Days` (24) / `4.8 Stars - 1,400+ Reviews` (26) / `Free Written Roof Quote in 30 Min. Licensed local crew, lifetime workmanship warranty.` (86 chars, verified, human, front-loaded.)
 
-## Verification & Self-Critique (Run Before Answering)
+## Closed-Loop Verification & Self-Critique (Run Before Answering)
 
 Before sending your draft, run this 3-pass check and recommend testing against the existing control ad for 14+ days / 1,000+ impr before pausing winners (restraint + rollback guardrail):
 1. **Exact character count check via `python3` (never eyeball!):** Verify every headline is `<=30` characters and every description is `<=90` characters programmatically when shell access is available (or verify character-by-character).
