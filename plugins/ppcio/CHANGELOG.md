@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.10 (29 Nov 2026)
+
+- Google Ads skills catch campaign leaks and brand leaks; ads quote their proof; reports check each ad's page
+
 ## 0.10.9 (29 Nov 2026)
 
 - New pages: real outside ratings reach the page, with the strongest proof beside every form

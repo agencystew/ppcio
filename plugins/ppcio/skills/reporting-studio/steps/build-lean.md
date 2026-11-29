@@ -17,7 +17,7 @@ Use this path when the buyer wants the report itself now: "build the report I se
 - Read every live ad against their website. A price, offer, date or place in an ad that the site does not match costs trust and money: quote both ("Ad: from £150pp. Site: from £299pp").
 - Before you design, sweep 6 things and write what you find in `reports/<slug>/findings.md`. Each one goes in the report when it costs money or trust:
   1. Wrong-buyer search terms, with their cost.
-  2. Every live ad against the site: prices, offers, dates ("2026 Dates Booking Fast"), places it names that the account does not serve, and claims the site does not make.
+  2. Every live ad against the site: prices, offers, dates ("2026 Dates Booking Fast"), places it names that the account does not serve, and claims the site does not make. Also check each ad's final URL against its ad group: an Edinburgh ad group whose ad sends people to the Highlands page is a fault to name.
   3. Tracking: do conversions count real enquiries? A conversion value that is a round placeholder (for example £200 on 33 conversions) means the account cannot see revenue. Say so and say the fix.
   4. Dead ad groups and keywords with no impressions, and why.
   5. Ads against each other in the same ad group: name the winner with both conversion rates ("new Bath ad 25%, old ad 7%").

@@ -29,3 +29,7 @@ Before firing, also verify:
 ## 3. Regression-Locking Discipline
 
 Every single false alert spotted by a human goes straight into a permanent regression test and the deterministic engine, NEVER patched manually in an HTML file. Keep every new alert rule in shadow mode until it runs cleanly across 5 consecutive accounts.
+
+## Brand campaigns: check them every week
+
+A brand campaign that looks fine in total can hide a leak. For each brand campaign, compare the last 2 weeks with the 4 weeks before: cost per click, clicks and conversions. When the cost per click rises by half or more while brand clicks or conversions fall, a competitor or a reseller is probably bidding on the brand. Name the account, both figures, and the check to make: Auction insights for the brand campaign, and the brand search in a private window. Never mark such an account "leave alone".
