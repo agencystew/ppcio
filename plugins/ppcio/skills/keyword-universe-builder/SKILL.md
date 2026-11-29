@@ -34,7 +34,7 @@ Most new Search campaigns fail before spend hits $500 because someone dumped 400
 - **Amateur:** *"Here are 150 Broad Match keywords across 1 ad group including 'plumbing', 'how to fix leaky pipe', 'plumber salary', and 'best plumber near me' with estimated 5% CTR and $2.50 CPC."* (Invented metrics, mixed intents, zero negatives, Broad Match on day one.)
 - **10/10 Senior:** *"On a $3,000/mo budget (~150 to 250 clicks/mo), do NOT split into 8 campaigns. Launch 2 campaigns: (1) **Brand Exact** ($250/mo cap, 6 exact terms); (2) **Non-Brand Core Services** ($2,750/mo) with 3 tight ad groups matching 3 dedicated landing pages: `Emergency Plumbing` (14 Exact/Phrase terms), `Water Heater Replacement` (12 Exact/Phrase terms, including noun-form `'water heater replacement cost denver'`), and `Drain Cleaning` (11 Exact/Phrase terms). Zero Broad Match until 30+ real leads/mo are tracked. Attach a 45-term day-one negative list blocking `jobs, diy, parts, home depot, training, wholesale, commercial`. Validate search terms after the first 7 days (`search-term-miner`) and pause any ad group spending 1.5x target CPA with 0 leads."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your keyword universe:
 1. **Truth & budget-fit check:** Did I avoid fabricating search volume, CPC, or CTR estimates (labeling any estimate only if grounded in user Keyword Planner data)? Is the total campaign/ad-group count realistic for the user's monthly budget rather than fragmenting spend?

@@ -26,8 +26,8 @@ const fmt = s => { const [what, fix] = s.split(/\n\s*Fix:\s*/); return `${what.r
 let host = site; try { const sf = JSON.parse(fs.readFileSync(path.join(dir, 'inputs', 'site-facts.json'), 'utf8')); host = new URL(sf.final_url || sf.url).host.replace(/^www\./, ''); } catch {}
 const big = ((fs.readFileSync(f, 'utf8').match(/^Big picture:\s*(.+)$/mi) || [])[1] || '').trim();
 const nextLine = link
-  ? `Next I'm running the full audit of this page: your buyers, your competitors, your proof and your words. About 10 minutes. Watch it here: ${link}`
-  : `Next I'm running the full audit of this page: your buyers, your competitors, your proof and your words. About 10 minutes.`;
-const lines = [...(big ? [`**The big picture:** ${big}`, ''] : []), `**The first 3 things a buyer notices on ${host}:**`, '', ...items.map((s, i) => `${i + 1}. ${fmt(s)}`), '', nextLine];
+  ? `**Next:** the full audit. Your buyers, your competitors, your proof and your words, about 10 minutes. Watch it live: ${link}`
+  : `**Next:** the full audit. Your buyers, your competitors, your proof and your words, about 10 minutes.`;
+const lines = [...(big ? [`**My first read:** ${big}`, ''] : []), `**What I'd change first on ${host}:**`, '', ...items.map((s, i) => `${i + 1}. ${fmt(s)}`), '', nextLine];
 fs.writeFileSync(path.join(dir, '.first-look-sent'), lines.join('\n')); // the message itself: next checks the chat holds it
 console.log(`\nMESSAGE TO SEND NOW. Send the text between the lines as your very next chat message, word for word and in full (a short-replies style does not apply to it), as visible text and never in your thinking. Do not end your turn after it: that stops the work until the owner writes back. Send it before any other tool call. Then, in this same turn, run kit.sh next <site> and do the step it prints, and write nothing else in chat until a tool prints the next MESSAGE TO SEND NOW.\n----\n${lines.join('\n')}\n----`);

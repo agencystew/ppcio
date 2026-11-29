@@ -72,7 +72,7 @@ The answer led with one sentence the owner could act on: "You ran out of searche
 - **Amateur:** *"Your account has a 4.2x ROAS which is healthy! Try raising budgets 20%, improving Ad Strength to Excellent, and monitoring CPA closely."* (Missed that Brand + PMax pad ROAS, ignored conversion lag, suggested spending more into waste.)
 - **10/10 Senior:** *"Blended ROAS looks like 4.2x only because Brand Search ($1,800 spend, 14.1x ROAS) hides Non-Brand Search ($9,400 spend, 1.9x ROAS vs. 3.0x break-even). Fix 1 (Week 1): Strip 2 secondary view-through actions out of Primary conversions, wait 7 days. Fix 2: Move $2,140/mo out of 14 zero-conversion DIY queries (`search-term-miner`) into Exact Core Services ($41 CPA across 88 leads). Fix 3 (Post-Click): Mobile CVR is 1.2% vs. 4.4% desktop; fix the phone first screen (`landing-page`) before raising budget. Leave Brand Search and Exact Core Services untouched."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your audit, play a skeptical Gate-4 reviewer against your own draft:
 1. **Trap & contradiction check:** Could the recent drop be conversion lag (`conversion-lag-check`), a tracking break, or Brand mix shift? Did I verify every total and ratio with exact arithmetic and zero invented figures?

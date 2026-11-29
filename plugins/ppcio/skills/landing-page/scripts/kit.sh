@@ -34,6 +34,22 @@ main() {
 K="$(cd "$(dirname "$0")" && pwd)"; D="${LPK_HOME:-$HOME/.landing-page-kit}"
 PW=1.57.0
 NODE_V=v24.14.0
+if [ -x "$D/node/bin/node" ]; then export PATH="$D/node/bin:$PATH"; fi
+# setup returns at once (start skill, first message): the slow first-run install goes to the background.
+# A background job made Claude write a second reply when it finished (29 Nov).
+if [ "${1:-setup}" = setup ] && { [ ! -f "$D/node_modules/playwright/package.json" ] || ! { [ -x "$D/node/bin/node" ] || command -v node > /dev/null 2>&1; }; }; then
+  mkdir -p "$D"; nohup bash "$K/kit.sh" install > "$D/warm.log" 2>&1 < /dev/null &
+fi
+# Commands that need no browser skip the install when Node.js is there, so the first message is fast.
+HEAVY=1; case "${1:-setup}" in setup) HEAVY=0 ;; licence|unlock|next|progress|cost|agents-dir) command -v node > /dev/null 2>&1 || [ -x "$D/node/bin/node" ] && HEAVY=0 ;; esac
+# Another kit.sh is installing: wait for it, so two installs never write the same folder.
+n=0; while [ $HEAVY = 1 ] && [ -f "$D/.installing" ] && kill -0 "$(cat "$D/.installing" 2>/dev/null)" 2> /dev/null && [ "$(cat "$D/.installing")" != "$$" ]; do
+  [ $n = 0 ] && echo "The first-run install is still running. Waiting for it..."; n=$((n+1)); sleep 2; [ $n -gt 200 ] && break
+done
+if [ $HEAVY = 1 ]; then
+if [ ! -f "$D/node_modules/playwright/package.json" ] || ! { [ -x "$D/node/bin/node" ] || command -v node > /dev/null 2>&1; }; then
+  mkdir -p "$D"; echo $$ > "$D/.installing"; trap 'rm -f "$D/.installing"' EXIT
+fi
 # No Node.js: download the official build from nodejs.org into the kit folder, check its checksum, use it.
 if [ -x "$D/node/bin/node" ]; then export PATH="$D/node/bin:$PATH"; fi
 if ! command -v node > /dev/null 2>&1; then
@@ -60,6 +76,7 @@ if [ ! -f "$D/node_modules/playwright/package.json" ]; then
     && npx --yes "playwright@$PW" install --only-shell chromium >> "$D/install.log" 2>&1 \
     || { echo "The install failed. The log is $D/install.log"; exit 3; }
   cd - > /dev/null
+fi
 fi
 export NODE_PATH="$D/node_modules"
 # Normalize <site>, landing-pages/<site>, or /abs/path/to/landing-pages/<site> consistently.
@@ -195,6 +212,7 @@ case "$cmd" in
     elif command -v xdg-open > /dev/null 2>&1; then xdg-open "$F" > /dev/null 2>&1 &
     elif command -v cmd.exe > /dev/null 2>&1; then cmd.exe /c start "" "$F"
     else case "$F" in http*) echo "Open this link in your browser: $F" ;; *) echo "Open this file in your browser: $(cd "$(dirname "$F")" && pwd)/$(basename "$F")" ;; esac; fi ;;
+  install) echo "Installed." ;;
   *) echo "Unknown command: $cmd"; exit 1 ;;
 esac
 }

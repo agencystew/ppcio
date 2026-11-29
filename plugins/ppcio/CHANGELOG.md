@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.17 (29 Nov 2026)
+
+- First answer: an elite PPC team across pages, Google Ads, Meta, tracking, reports and overnight checks. The first read leads with the diagnosis and the biggest levers.
+
 ## 0.10.16 (29 Nov 2026)
 
 - Live Google Ads API connector + 60-second script bridge, cost-controlled background loops (zsh daily math), 14-day self-grading memory, 30-day budget simulator, and role-aware Morning Inbox & Loops UI (Solo / In-House / Agency)

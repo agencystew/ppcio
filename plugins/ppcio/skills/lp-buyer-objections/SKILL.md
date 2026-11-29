@@ -42,7 +42,7 @@ Check the **six core buyer doubts** and focus only on the 1 to 3 that actually c
 4. **Stay strictly honest on missing proof:** If the page truly lacks a guarantee, real price range, or case study, never invent one. Name the single highest-value proof asset the business owner should confirm or supply and show the conditional wording to use once confirmed.
 5. **Define how to verify the fix:** Pair the change with a plain success check (qualified form submissions / booked calls, not raw clicks) and watch for any drop in lead quality over 14+ days.
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before replying, run a fast skeptical check:
 1. **Trap check:** Am I listing 6 generic textbook objections instead of the 1 or 2 doubts that actually stop THIS specific buyer from paying THIS ticket size?

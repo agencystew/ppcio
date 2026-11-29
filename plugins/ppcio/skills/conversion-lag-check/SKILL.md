@@ -46,7 +46,7 @@ Missing-data guardrails (zero fabrication):
 - **Amateur:** *"Conversions are down 32% this week across the account. Consider pausing Implants and cutting bids on Non-Brand immediately."* (Judges unsettled lagged days, blends Brand, panics without checking traffic vs. CVR.)
 - **10/10 Senior:** *"Verdict: Mostly lag. As-reported Non-Brand conversions are down 32% (21 vs. 31), but lag-adjusted final volume is 26.4 (90% range 23 to 30, -15%, WITHIN NORMAL NOISE), and the settled week (Oct 21 to 27) was flat at -3%. One real mover to watch: Invisalign clicks fell 39% from Nov 5 while Search lost IS (rank) rose from 32% to 52%. Next checks (do NOT touch bids yet): (1) run `change-detective` for Nov 4 to 5 bid/ad edits; (2) check Auction Insights for a new competitor; (3) re-run lag check in 4 days once Nov 5 to 8 settles."*
 
-## Guardrails & Closed-Loop Self-Check (Run Before Answering)
+## Guardrails & Self-Check (Run Before Answering)
 
 - **Read-only restraint (protect what works first):** Never pause or edit bids/budgets while conversions are still settling; never call a drop real on the newest 1 to 3 days alone; keep paused/removed campaigns in every historical total (dropping them understates past spend/conversions); always name the exact conversion column (`Conversions` vs. `All conv.`), and never invent or fabricate missing lag numbers.
 - **Self-critique before sending:**

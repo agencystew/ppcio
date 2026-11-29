@@ -46,7 +46,7 @@ Prospects sit through five agency pitches full of made-up "42/100 Health Scores"
 6. **Conservative 90-Day Roadmap:** Phase 1 (Fix tracking & stop waste, Days 1 to 14) -> Phase 2 (Reallocate to proven winners & sharpen ads/LP, Days 15 to 45) -> Phase 3 (Controlled expansion only after targets hold, Days 46 to 90), with clear verification & rollback guardrails.
 7. **Transparent Scope & Next Step:** Separate agency fee cleanly from ad spend paid direct to Google, plus one clear next step.
 
-## Closed-Loop Verification & Self-Critique (Run Before Delivering)
+## Verification & Self-Critique (Run Before Delivering)
 
 1. **Math & receipt audit:** Verify every dollar total, percentage, and CPA/ROAS figure programmatically via `python3` against the source CSV or audit file. Zero invented numbers.
 2. **Skeptical prospect check:** Read every slide headline alone from Slide 1 to the end. Does the story make sense without spoken narration? Would a skeptical CFO challenge any projection as hype? Tighten any vague slide.

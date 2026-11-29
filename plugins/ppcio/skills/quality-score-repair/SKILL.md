@@ -39,7 +39,7 @@ Deliver: (1) Spend-weighted QS & total monthly spend sitting at `QS <= 5`, (2) t
 - **Amateur:** *"You have 42 keywords with QS under 6. Rewrite all your ads with Dynamic Keyword Insertion to boost CTR and aim for QS 8+ across the account!"* (Wastes time on $5 keywords, breaks pre-qualification, ignores LP Experience and spend weighting.)
 - **10/10 Senior:** *"Spend-weighted QS across your account is 5.4, with **$4,120/mo (64% of Search spend)** sitting on just 9 keywords at QS 4 to 5 (ignore the 27 low-QS keywords spending under $20/mo). Dominant failure by spend: **Landing Page Experience is Below Average on 7 of those 9 keywords** ($3,450/mo), while Ad Relevance is Below Average on 4 keywords stuck inside one 48-keyword 'General HVAC' ad group. Fix order: (1) This week, split `'ac replacement cost'` and `'emergency ac repair'` into 2 focused ad groups with matching H1s (`rsa-asset-writer`) - expect Ad Relevance lift in 48h; (2) Weeks 1 to 2, rebuild the slow 4.8s mobile landing page with matching screen-one headlines (`landing-page`, `lp-message-match`); (3) Do NOT remove 'Starting at $5,900' from your Replacement ads even though Exp. CTR is Average, because those ads convert at 11.4% vs. 4.2% account avg. Re-export QS after 21 days; pause any test ad whose CPA rises >20% after 1,000 impressions."*
 
-## Closed-Loop Self-Critique (Run Before Answering)
+## Self-Critique (Run Before Answering)
 
 Before delivering your repair plan:
 1. **Spend-weight & math check:** Did I calculate spend-weighted QS and rank fixes by actual monthly dollars at risk (not raw keyword count), with zero fabricated CPC-savings promises (stating any estimated savings clearly as an assumption)?
