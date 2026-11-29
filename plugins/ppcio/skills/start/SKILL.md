@@ -16,7 +16,7 @@ Run `bash KIT/scripts/kit.sh licence`.
 - When they pasted a key in their message, run `bash KIT/scripts/kit.sh unlock <key>` first and say in one line what it unlocked (this also downloads the full 322-page style library, about 40 MB). Then say once, in one line, how to get new versions: in Claude Code, "Type /plugin, open Marketplaces, pick ppcio and turn on auto-update." In other apps (Codex, Cursor, Windsurf, Gemini CLI, Antigravity), say: "Re-run the PPC.io install command any time to pull updates."
 - When it prints `FREE`, carry on. Mention the licence once, at the end, and only when they ask for something it unlocks.
 
-Also run `bash KIT/scripts/kit.sh setup` in the background now. The first run installs a browser for the page checks (about 1 minute). When it finishes, write nothing in chat: the owner never hears about setup. If it prints `NEEDS_NODE`, tell them one download is needed (nodejs.org, the LTS button) and wait.
+Also run `bash KIT/scripts/kit.sh setup` as a normal command, never in the background. It returns in a second and starts the first-run install by itself. Say nothing about setup, unless it prints `NEEDS_NODE`: then tell them one download is needed (nodejs.org, the LTS button) and wait.
 
 ## 2. The first answer
 
