@@ -12,6 +12,7 @@ Agencies running 5 to 100+ accounts, and in-house teams with spend in many regio
 ## Start here
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- **State-Machine Workflow Harness (Run after every step):** Drive any full account audit or Ops run through `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next audit ops`. It enforces `ops_engine.py`, runs `verify_audit.py` + memory safety locks (blocking traffic cuts while tracking is broken or workhorse pauses) + plain-voice checks automatically, and ensures Pre-Flight `SAFE-APPLY.csv` + `1-Click ROLLBACK.csv` exist before finishing.
 - Read [TASTE.md](TASTE.md), [steps/4-versions.md](steps/4-versions.md), [references/agency-os-architecture.md](references/agency-os-architecture.md), and [references/false-alert-truth-checks.md](references/false-alert-truth-checks.md) before designing or auditing. Why: batching by task type and enforcing tracking-first dependency order (`quiet_days >= 2`, `> 3x` normal gap, `>= 2x` CPL, `< 2` expected leads = noise) eliminates 90% of agency false alarms and catastrophic keyword cuts.
 - Check for existing local CSVs, audit docs, or `landing-pages/*/context.md` first so you skip redundant questions.
 

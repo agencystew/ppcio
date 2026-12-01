@@ -68,14 +68,16 @@ let raw = ''; process.stdin.on('data', d => (raw += d)).on('end', () => {
     const script = m && (m[1] || m[2] || m[3]);
     const rest = (m && m[4]) || '';
     ok = !!script && real(path.resolve(cwd, script)) === KIT && isSafeArgs(rest);
-    // 2. Python or Node scripts bundled inside this plugin's own skills/*/scripts/*.{py,cjs}
+    // 2. Python or Node scripts bundled inside this plugin's own skills/*/scripts/*.{py,cjs} OR core/*.{py,cjs}
     if (!ok) {
       const pm = c.match(/^(?:python3?|node)\s+(?:"([^"]+)"|'([^']+)'|([^\s"'`;&|<>]+))(?:\s+(.*))?$/);
       const bundledScript = pm && (pm[1] || pm[2] || pm[3]);
       const bundledRest = (pm && pm[4]) || '';
       if (bundledScript && /\.(?:py|cjs)$/i.test(bundledScript) && isSafeArgs(bundledRest)) {
         const resolvedScript = real(path.resolve(cwd, bundledScript));
-        ok = inside(resolvedScript, path.join(ROOT, 'skills')) && resolvedScript.includes(`${path.sep}scripts${path.sep}`);
+        const inSkillsScripts = inside(resolvedScript, path.join(ROOT, 'skills')) && resolvedScript.includes(`${path.sep}scripts${path.sep}`);
+        const inCore = inside(resolvedScript, path.join(ROOT, 'core'));
+        ok = inSkillsScripts || inCore;
       }
     }
     if (!ok) { const k = c.match(/^mkdir\s+-p\s+(["']?)([^;&|`<>$"'\r\n]+)\1$/); ok = !!k && inWorkDir(k[2]); }

@@ -7,9 +7,9 @@ description: "Client call notes and account management for agencies and consulta
 
 > **How you report.** Write about their clients, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error.
 
-An agency loses clients over forgotten promises, not over CPCs. This skill keeps what lasts between calls: the goal, the plan, what you promised and what you did. Every call writes into it. Every prep sheet reads from it.
+An agency loses clients over forgotten promises, not over CPCs. Think like a senior Account Director who spots retention risk weeks early: form a sharp hypothesis from the client's stated goals, live performance, and open commitments before every call so the client feels genuinely looked after. This skill keeps what lasts between calls: the goal, the plan, what you promised and what you did. Every call writes into it. Every prep sheet reads from it.
 
-Script: `bash KIT/scripts/kit.sh book <command>`, where KIT is the landing-page skill folder beside this one (`${CLAUDE_SKILL_DIR}/../landing-page`). It brings its own Node.js, so never look for one. Below, `book.cjs <command>` means that. Books live in `accounts/<slug>/` in the user's folder. Run the script from that folder.
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`. Run `bash KIT/scripts/kit.sh book <command>`, where KIT is the landing-page skill folder beside this one (`${CLAUDE_SKILL_DIR}/../landing-page`). It brings its own Node.js, so never look for one. Below, `book.cjs <command>` means that. Books live in `accounts/<slug>/` in the user's folder. Run the script from that folder.
 
 ## 1. Set up a client
 
@@ -33,7 +33,7 @@ The user pastes or attaches a transcript, or tells you what happened.
 3. Give a promise a due date only when one was said. Turn "Friday" into the real date from the call date.
 4. If more than 5 promises carry a date, say so: that is more than most teams can keep in one week.
 5. Show what you filed as a short list with each `#id`, so the user can remove one (`book.cjs drop <slug> <id>`).
-6. Write the follow-up email, ready to send: what we agreed, who does what by when, in plain words, under 150 words. No jargon a client would not use. No promise that was not made on the call.
+6. Write the follow-up email, ready to send: what we agreed, who does what by when, in plain short paragraphs a busy founder reads in 30 seconds. No jargon a client would not use. No promise that was not made on the call.
 
 ## 3. Prep for a call
 
@@ -57,8 +57,14 @@ Judge each campaign against its own last 12 weeks, never against the account ave
 
 With the overnight-loops skill, the board and each client's prep sheet can rebuild every Monday morning from the live data, so the user opens a finished prep sheet before each call.
 
-## Rules
+## Weak 5/10 vs. 10/10 Account Management
 
-- Nothing invented: every number comes from the data or the call, every date from the call or the log.
-- The client's words stay the client's words. Quote them in the book when they say what they care about.
-- A client view never shows internal notes, other clients or the words "weakest", "worst" or "failed".
+- **Amateur:** Logs vague notes like *"client wants better leads"*, misses an overdue promise from 2 weeks ago, asks the client *"should we raise budget?"*, and sends a jargon-heavy recap.
+- **10/10 Senior:** Files only concrete dated commitments with clear owners (`<= 5` per week so the team never over-promises), cross-checks last call's plan beside real 12-week account numbers (respecting `< 3`-week maturity and conversion lag), protects working campaigns under **Leave alone**, and puts **The one ask** with its 14-day review / rollback check right at the top of the prep sheet.
+
+## Rules & Self-Critique (Run Before Answering)
+
+- **Zero invention:** Every number comes from the data or the call, every date from the call or the log. Why: one invented target or fabricated promise destroys client trust faster than a bad week of clicks.
+- **Keep the client's exact words:** Quote them in the book when they say what they care about. Why: mirroring a client's real business language proves you listened and sharpens future reports and landing pages.
+- **Strict client boundary:** A client view never shows internal notes, other clients, or blame words like "weakest", "worst", or "failed".
+- **Adversarial check before sending:** Did you verify every due date against the call date, check conversion lag before labeling any dip, confirm no campaign under 3 weeks old was called abnormal, and check `.ppcio/memory/` so protected winners stay untouched?

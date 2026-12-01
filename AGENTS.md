@@ -28,3 +28,7 @@ When the user asks what PPC.io can do, or asks for help with a landing page or G
 - **Updates:** Re-run `install.sh` or `git pull` in `~/.ppcio/kit`.
 
 Talk to the user in plain, direct words. Never invent numbers, reviews, prices, or promises. Every finished deliverable comes with its clickable link or full file path.
+
+## Guarded standalone safety rule
+
+Quick standalone requests (like rewriting one headline or checking 20 search terms) should be answered fast without forcing a full multi-step build. Before giving any Google Ads recommendation, always check `.ppcio/memory/` and `data/live/` if they exist in the workspace: never suggest keyword, bid, or budget cuts when tracking is marked broken, never pause a protected winning campaign, and never judge performance on fewer than 2 expected leads. When a quick check exposes a deeper problem (broken tracking, ad-to-site mismatch, or weak landing page), fix the immediate question first and offer the matching full end-to-end workflow in one plain sentence.
