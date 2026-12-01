@@ -14,6 +14,10 @@ Most ecommerce advertisers dump their entire catalog into one Performance Max ca
 - Check if a local `landing-pages/*/context.md` exists first for product catalog, AOV, gross margins, repeat-purchase LTV, and current ROAS.
 - Ask only what is missing: SKU count, gross margin range by category (or break-even ROAS), monthly Shopping/PMax spend, 30-day purchase volume, and whether Merchant Center is live. Offer `connect-data-sources` if they want to pull real SKU-level Google Ads + GA4 ecommerce exports first.
 - **Strict Ecommerce Vocabulary:** Always speak in **orders, revenue, AOV, gross margin, and ROAS/POAS** (never "leads" or "CPL"). Verify every break-even ROAS (`1 / gross_margin`) and SKU Pareto split in `python3` when product CSV data is provided.
+- **Run Merchant Center Feed Surgeon (`$0` code) when a feed or SKU export is provided:**
+  `python3 "${CLAUDE_SKILL_DIR}/scripts/feed_surgeon.py" --feed <feed.csv> [--perf <sku_perf.csv>] --out-csv ecommerce/current/merchant-center-supplemental-feed.csv > ecommerce/current/feed_report.json`
+  Classifies `HERO / PROFITABLE / ZOMBIE / BLEEDER` SKUs, strips promo spam and ALL CAPS, builds clean `<= 150`-char titles from real attributes, and writes `merchant-center-supplemental-feed.csv`.
+- **Harnessed end-to-end run:** Drive the full gated workflow with `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next ecommerce <work-dir>`.
 
 ## First-Principles Shopping & Feed Architecture (And Why It Wins)
 

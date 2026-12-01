@@ -34,6 +34,8 @@ MER_PY = SKILLS_ROOT / "cross-channel-mer-cfo" / "scripts" / "mer_engine.py"
 LQ_PY = SKILLS_ROOT / "lead-gen-quality" / "scripts" / "lead_quality_engine.py"
 GRADE_PY = SCRIPT_DIR / "grade_outcomes.py"
 PATTERNS_PY = SCRIPT_DIR / "portfolio_patterns.py"
+DRIFT_PY = SCRIPT_DIR / "drift_guard.py"
+LP_CHECK_JS = SCRIPT_DIR / "lp_health_check.cjs"
 CONN_PY = SKILLS_ROOT / "connect-data-sources" / "scripts" / "live_connectors.py"
 
 
@@ -399,6 +401,67 @@ def scan_live_data(root, cfg):
                     })
             except Exception:
                 pass
+
+        # 6. Automatic Silent Setting-Drift Check (when settings.csv is synced!)
+        set_csv = acct_dir / "settings.csv"
+        if set_csv.exists() and DRIFT_PY.exists():
+            try:
+                dres = json.loads(subprocess.check_output(
+                    [sys.executable, str(DRIFT_PY), "--root", str(root), "--account", acct_name, "--settings-csv", str(set_csv)],
+                    text=True, stderr=subprocess.DEVNULL,
+                ))
+                drifts = dres.get("drifts") or []
+                if drifts:
+                    acct_flagged = True
+                    rel_undo = dres.get("undo_csv") or ""
+                    cards.append({
+                        "id": f"drift-{acct_dir.name}",
+                        "account": acct_name,
+                        "priority": "urgent",
+                        "category": "Silent Setting Drift",
+                        "title": f"{acct_name}: {len(drifts)} silent Google Ads setting change(s) caught",
+                        "summary": "; ".join(d.get("detail", "") for d in drifts[:3]),
+                        "impact_label": "Revert silent drift",
+                        "recommended_action": "Import the pre-built Undo CSV into Google Ads Editor and check Auto-Apply settings.",
+                        "safety_note": "Caught automatically against your local saved baseline.",
+                        "rollback_path": rel_undo,
+                        "status": "pending",
+                        "loop_id": "daily_guard",
+                        "created_at": now_iso,
+                    })
+            except Exception:
+                pass
+
+        # 7. Automatic Non-Destructive Mobile LP & Tag Health Check (when lp_urls.txt is present!)
+        lp_urls_f = acct_dir / "lp_urls.txt"
+        if lp_urls_f.exists() and LP_CHECK_JS.exists():
+            urls = [ln.strip() for ln in lp_urls_f.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.strip().startswith("#")]
+            for u in urls[:2]:
+                try:
+                    flag = "--html-file" if pathlib.Path(u).exists() else "--url"
+                    lpres = json.loads(subprocess.check_output(
+                        ["node", str(LP_CHECK_JS), flag, u, "--account", acct_name],
+                        text=True, stderr=subprocess.DEVNULL, timeout=35,
+                    ))
+                    issues = lpres.get("issues") or []
+                    if not lpres.get("healthy", True) and issues:
+                        acct_flagged = True
+                        cards.append({
+                            "id": f"lpcheck-{acct_dir.name}-{re.sub(r'[^a-z0-9]+', '-', u.lower())[:20]}",
+                            "account": acct_name,
+                            "priority": "urgent",
+                            "category": "Landing Page & Tag Health",
+                            "title": f"{acct_name}: {len(issues)} issue(s) on {u}",
+                            "summary": "; ".join(str(i) for i in issues[:3]),
+                            "impact_label": "Fix broken page / tags",
+                            "recommended_action": "Fix the broken page or duplicate conversion tag before sending more paid clicks.",
+                            "safety_note": "Checked non-destructively at 390px mobile (zero fake leads submitted).",
+                            "status": "pending",
+                            "loop_id": "daily_guard",
+                            "created_at": now_iso,
+                        })
+                except Exception:
+                    pass
 
         if not acct_flagged:
             calm_accounts.append(acct_name)

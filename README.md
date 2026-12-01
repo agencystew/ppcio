@@ -7,8 +7,9 @@ Talk to it like you would talk to that team. Send a website or a Google Ads expo
 - **More enquiries from the page your ads send people to.** It studies your page and your local competitors like your buyers do, then builds a finished, on-brand page you can put live today.
 - **Less wasted ad spend.** It finds the searches, ads and settings that cost money and bring no leads, checks which leads were real, and says exactly what to change in Google Ads.
 - **Client reports that look like your own work.** Reports in your brand or your client's, from their real numbers, with a plain diagnosis and the one decision the client must make.
-- **Real profit from your ads.** It compares what Google Ads and Meta claim with the revenue in your shop or CRM.
-- **Checks that work while you sleep.** Connect Google Ads live (direct API or a 60-second daily script bridge) and local checks watch your accounts every morning at zero AI cost, waking your AI only when something needs a decision in your Morning Inbox. Tailored automatically for solo business owners, in-house marketers, or agencies.
+- **Real profit from your ads.** It compares what Google Ads and Meta claim with the revenue in your shop or CRM, optimizes Merchant Center product feeds, and checks whether a geo holdout test has enough volume before you spend.
+- **Stronger offers, fresh creative, and clean launches.** Check your unit margins before building a new offer, spot fatiguing ads early to write new hooks and short video scripts, or export a budget-sized Google Ads Editor launch file.
+- **Checks that work while you sleep.** Connect Google Ads live (direct API or a 60-second daily script bridge) and local checks watch your accounts every morning at zero AI cost, catching silent setting drift, broken mobile landing pages, and wasted spend in your Morning Inbox. Tailored automatically for solo business owners, in-house marketers, or agencies.
 - **Ready-to-paste Google Ads scripts and deep PPC playbooks**, for when you want to do it yourself.
 ---
 

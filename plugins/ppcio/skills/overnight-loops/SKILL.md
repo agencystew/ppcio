@@ -36,6 +36,9 @@ Most people use AI one chat message at a time: ask a question, watch a spinner, 
    `python3 "${CLAUDE_SKILL_DIR}/scripts/grade_outcomes.py" log-action --root . --account "<Name>" --title "<Change>" --baseline-cpa <CPA> [--rollback-path <csv>]`
    `python3 "${CLAUDE_SKILL_DIR}/scripts/grade_outcomes.py" grade --root . --action-id <ID> --post-cpa <CPA> --post-conversions <N>`
    `python3 "${CLAUDE_SKILL_DIR}/scripts/portfolio_patterns.py" --root .`
+6. **Silent Setting-Drift Watchdog & Non-Destructive Mobile Landing Page / Tag X-Ray (auto-run inside `night_shift.py run` when `settings.csv` or `lp_urls.txt` exists):**
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/drift_guard.py" --root . --account "<Name>" --settings-csv <settings.csv> --queue-inbox`
+   `node "${CLAUDE_SKILL_DIR}/scripts/lp_health_check.cjs" --url "<https://...>" --account "<Name>" --root . --queue-inbox`
 
 ## Weak 5/10 vs. 10/10 Loop Experience
 

@@ -18,6 +18,13 @@ Read a Google Ads account as a **causal chain, not a checklist**. Your job is to
   `python3 "${CLAUDE_SKILL_DIR}/scripts/audit_engine.py" --campaigns <campaigns.csv> --brand "<brand regex>" [--target-cpa <CPA>] [--target-roas <ROAS>]`
   The brand pattern matches the names of brand campaigns only: the campaigns that bid on the business name. Never pass the business name when every campaign name starts with it; leave `--brand` out and split brand searches from the search terms report.
   Every Brand vs. Non-Brand split, `expected_leads < 2` noise check, waste ranking, PMax brand-padding alert, and `PROTECT` list comes from exact script math (zero eyeballing).
+- **Optional `$0` Deep Forensic Sub-Engines (run automatically when matching CSVs exist):**
+  - Hour/day money map: `python3 "${CLAUDE_SKILL_DIR}/scripts/ad_schedule_heatmap.py" --csv <schedule.csv> --out-dir ops/schedule`
+  - City/postcode waste sniper: `python3 "${CLAUDE_SKILL_DIR}/scripts/geo_sniper.py" --csv <geo.csv> --allowed "<city1,city2>" --out-csv ops/geo-exclusions.csv`
+  - Duplicate-campaign clash finder: `python3 "${CLAUDE_SKILL_DIR}/scripts/cannibalization_finder.py" --csv <search_terms.csv> --out-csv ops/cannibalization-negatives.csv`
+  - PMax/Display junk-app shield: `python3 "${CLAUDE_SKILL_DIR}/scripts/placement_shield.py" --csv <placements.csv> --out-csv ops/placement-exclusions.csv`
+  - Paid-vs-Organic overlap arbitrage: `python3 "${CLAUDE_SKILL_DIR}/scripts/seo_ppc_overlap.py" --ads <search_terms.csv> --gsc <gsc_queries.csv>`
+- **Harnessed end-to-end run:** For a full gated 360-degree audit with Pre-Flight Safe Apply & 1-Click Rollback CSVs, drive the steps with `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next audit <work-dir>`.
 - **Small-budget SMB filter (<$2,000/mo or <30 leads/mo):** Skip enterprise TOFU, awareness, and multi-touch attribution lectures. Restrict the audit to the 8 ordered basics: (1) real conversion tracking only, (2) 80%+ spend on core commercial service intent, (3) exact/phrase match discipline, (4) Presence-only geo targeting, (5) fast mobile-first service landing page, (6) right bidding fit, (7) waste negatives, (8) matching ads.
 
 ## The 8-Step Causal-Chain Diagnosis

@@ -11,7 +11,7 @@
  *   (~/.ppcio/harness-memory.json), and blind judge best-round rollback.
  *
  * Usage:
- *   node plugins/ppcio/core/flow.cjs next <reporting|audit> <work-dir> [--status]
+ *   node plugins/ppcio/core/flow.cjs next <reporting|audit|offer|creative|ecommerce|signals|launch|cfo> <work-dir> [--status]
  *   node plugins/ppcio/core/flow.cjs check-memory <work-dir> <draft-file>
  */
 const fs = require('fs');
@@ -162,7 +162,7 @@ function createHarness(flowName, workDir) {
     process.exit(0);
   };
 
-  const FACT_LOCK_RX = /Safety Lock|Protection Lock|invented|hallucinat|verify_report|verify_audit|stale|_week|broken/i;
+  const FACT_LOCK_RX = /Safety Lock|Protection Lock|invented|hallucinat|verify_report|verify_audit|stale|_week|broken|MARGIN_BREACH|Search partners|Display Network|Presence or interest|exceeds 150|promo spam|INSUFFICIENT_VOLUME|STOP_BLEEDING_CASH/i;
   const runGate = (gateName, fileLabel, stage, fixHow, faults, hardFact = false) => {
     if (!faults.length) return;
     const key = `fix:${gateName}`;
@@ -308,6 +308,321 @@ function runAuditFlow(workDir, statusOnly) {
   process.exit(0);
 }
 
+/** Helper: parse simple RFC-4180 CSV into array of row objects. */
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(c => c.length)) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); if (row.some(c => c.length)) rows.push(row); }
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+  return rows.slice(1).map(r => {
+    const obj = {};
+    hdr.forEach((k, idx) => { obj[k] = (r[idx] || '').trim(); });
+    return obj;
+  });
+}
+
+/** SYSTEM 5 HARNESS: Offer Engineering & Conversion Assets (Book Ch. 3). */
+function runOfferFlow(workDir, statusOnly) {
+  const h = createHarness('offer', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const offerScripts = path.join(SKILLS_DIR, 'offer-engineering', 'scripts');
+
+  const matrixPath = path.join(W, 'market-matrix.md');
+  if (!exists(matrixPath)) {
+    h.say('research', 'write-market-matrix',
+      `Write "${matrixPath}" mapping 3 real competitor offers, top buyer objections, and real proof points from the business site.`,
+      'Read offer-engineering/SKILL.md. Quote real facts only; never invent fake reviews or competitor pricing.', { gate: 'market-matrix' });
+  }
+
+  const mathPath = path.join(W, 'offer-math.json');
+  if (!exists(mathPath)) {
+    h.say('economics', 'run-offer-math',
+      `Validate unit economics in Python ($0): python3 "${path.join(offerScripts, 'offer_math.py')}" --deal-value <val> --gross-margin <0.65> --close-rate <0.25> --discount-pct <pct> --offer-cost <cost> > "${mathPath}"`,
+      'Proves the offer leaves healthy profit per sale before writing copy.');
+  }
+  const mathData = readJson(mathPath) || {};
+  const mathFaults = [];
+  if (mathData.verdict === 'MARGIN_BREACH') {
+    const gp = (mathData.unit_economics && mathData.unit_economics.first_order_gp_after_offer) ?? mathData.net_profit_after_cac_usd ?? 0;
+    mathFaults.push(`MARGIN_BREACH: offer-math.json shows negative or unsafe margin ($${gp} gross profit after offer). Rework the offer (use a value bonus or risk-reversal instead of a heavy discount) and re-run offer_math.py.`);
+  }
+  h.runGate('offer-math', 'offer-math.json', 'economics', 'Fix the unit economics and re-run offer_math.py until verdict is PROFITABLE_OFFER or THIN_MARGIN_WARNING.', mathFaults, true);
+
+  const offersPath = path.join(W, 'offers.md');
+  if (!exists(offersPath)) {
+    h.say('build', 'write-offers',
+      `Write "${offersPath}" with 3 complete offer tiers (1. Core Offer, 2. Risk-Reversed Guarantee Offer, 3. Low-Friction Foot-in-the-Door) grounded in market-matrix.md and offer-math.json.`,
+      'Plain spoken English, zero AI slop, zero unproven percentage promises.', { gate: 'offers' });
+  }
+  const offersTxt = readText(offersPath);
+  const oFaults = [...voiceGate(offersTxt, 'offers.md')];
+  if (offersTxt.trim().length < 220) oFaults.push('offers.md is too short (<220 chars). Write all 3 offer tiers with clear scope, risk reversal, and proof.');
+  if (!/guarantee|risk|warranty|refund|cancel/i.test(offersTxt)) oFaults.push('offers.md is missing an explicit risk-reversal or guarantee mechanism.');
+  h.runGate('offers', 'offers.md', 'build', 'Fix every voice or offer-structure fault above.', oFaults, false);
+
+  const j1 = readJson(path.join(W, 'judge-1.json'));
+  if (!j1) {
+    h.say('judge', 'blind-judge-1',
+      `Run a fresh skeptical-buyer review of "${offersPath}" and write "${path.join(W, 'judge-1.json')}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
+      'Check if a real buyer would actually trust and click this offer over the top 3 rivals.');
+  }
+  if (Number(j1.score || 0) < 9.0 && !exists(path.join(W, 'judge-2.json'))) {
+    h.say('judge', 'blind-judge-2',
+      `Round 1 judge scored ${j1.score}/10 ("${j1.top_fix || 'Needs stronger specificity'}"). Tighten offers.md and write "${path.join(W, 'judge-2.json')}".`,
+      'Replace vague claims with concrete scope, timelines, and proof.');
+  }
+  console.log('FLOW: offer\nSTAGE: done\nNEXT: Verified 3-tier Offer Pack ready (offer-math.json + offers.md). Hand directly into Landing Page Builder or Paid Creative Studio.');
+  process.exit(0);
+}
+
+/** SYSTEM 6 HARNESS: Paid Creative, Ad Copy & Video Scripts (Book Ch. 5). */
+function runCreativeFlow(workDir, statusOnly) {
+  const h = createHarness('creative', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const rootDir = path.resolve(W, '..');
+
+  const voicePath = path.join(W, 'voice-facts.md');
+  if (!exists(voicePath)) {
+    h.say('voice', 'write-voice-facts',
+      `Write "${voicePath}" with real customer quotes/objections, verified offer proof, and (if refreshing live ads) findings from creative_fatigue.py.`,
+      'Read creative-direction/SKILL.md. Every angle must come from real buyer words, never generic ad templates.', { gate: 'voice-facts' });
+  }
+
+  const packPath = path.join(W, 'creative-pack.md');
+  if (!exists(packPath)) {
+    h.say('build', 'write-creative-pack',
+      `Write "${packPath}" with 4 distinct angles covering: (1) Google RSA headlines (<=30 chars) & descriptions (<=90 chars), (2) Static image ad concepts (visual + headline + CTA), and (3) UGC/Founder video scripts with explicit 0-3s hook, body, and CTA.`,
+      'Write how real customers talk. Zero AI slop, zero em dashes, zero unproven percentage claims.', { gate: 'creative-pack' });
+  }
+  const packTxt = readText(packPath);
+  const cFaults = [...voiceGate(packTxt, 'creative-pack.md'), ...memorySafetyGate(rootDir, packTxt)];
+  if (packTxt.trim().length < 250) cFaults.push('creative-pack.md is too short (<250 chars). Include RSA copy, static visual concepts, and video scripts.');
+  if (!/0\s*[-–]\s*3\s*s|hook/i.test(packTxt)) cFaults.push('creative-pack.md must include explicit 0-3s video hooks.');
+  if (!/static|image|visual/i.test(packTxt)) cFaults.push('creative-pack.md must include static visual ad concepts.');
+  h.runGate('creative-pack', 'creative-pack.md', 'build', 'Fix every voice, hook, or format fault above.', cFaults, false);
+
+  const j1 = readJson(path.join(W, 'judge-1.json'));
+  if (!j1) {
+    h.say('judge', 'blind-judge-1',
+      `Run a fresh scroll-stop review of "${packPath}" and write "${path.join(W, 'judge-1.json')}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
+      'Flag any headline that sounds like an AI template or blurs together with rivals.');
+  }
+  if (Number(j1.score || 0) < 9.0 && !exists(path.join(W, 'judge-2.json'))) {
+    h.say('judge', 'blind-judge-2',
+      `Round 1 judge scored ${j1.score}/10 ("${j1.top_fix || 'Sharpen hooks'}"). Rewrite weak hooks and write "${path.join(W, 'judge-2.json')}".`,
+      'Lead with a sharp buyer pain or concrete proof in the first 3 seconds.');
+  }
+  console.log('FLOW: creative\nSTAGE: done\nNEXT: Verified Paid Creative Pack ready (voice-facts.md + creative-pack.md). Ready for Google Ads, Meta, YouTube, or LinkedIn launch.');
+  process.exit(0);
+}
+
+/** SYSTEM 7 HARNESS: Ecommerce Shopping & Feed Growth. */
+function runEcommerceFlow(workDir, statusOnly) {
+  const h = createHarness('ecommerce', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const ecomScripts = path.join(SKILLS_DIR, 'ecommerce-shopping-builder', 'scripts');
+  const rootDir = path.resolve(W, '..');
+
+  const feedRepPath = path.join(W, 'feed_report.json');
+  const supCsvPath = path.join(W, 'merchant-center-supplemental-feed.csv');
+  if (!exists(feedRepPath) || !exists(supCsvPath)) {
+    h.say('feed-surgery', 'run-feed-surgeon',
+      `Run Merchant Center Feed Surgeon ($0): python3 "${path.join(ecomScripts, 'feed_surgeon.py')}" --feed <feed.csv> --perf <sku_perf.csv> --out-csv "${supCsvPath}" > "${feedRepPath}"`,
+      'Classifies HERO / PROFITABLE / ZOMBIE / BLEEDER SKUs and writes clean <=150-char supplemental titles.');
+  }
+  const supRows = parseCsvRows(readText(supCsvPath));
+  const fFaults = [];
+  const SPAM_RX = /\b(free shipping|best seller|hot deal|limited time|buy now)\b|!!/i;
+  for (const r of supRows) {
+    const title = r.title || r.Title || '';
+    if (title.length > 150) fFaults.push(`Supplemental feed SKU "${r.id || ''}" title exceeds 150 chars (${title.length}).`);
+    if (SPAM_RX.test(title)) fFaults.push(`Supplemental feed SKU "${r.id || ''}" still contains promo spam ("${title.slice(0, 60)}").`);
+  }
+  h.runGate('feed-csv', 'merchant-center-supplemental-feed.csv', 'feed-surgery', 'Re-run feed_surgeon.py so every title is <=150 chars with zero promo spam.', fFaults, true);
+
+  const planPath = path.join(W, 'ecom-plan.md');
+  if (!exists(planPath)) {
+    h.say('plan', 'write-ecom-plan',
+      `Write "${planPath}" summarizing HERO scaling, ZOMBIE revival, BLEEDER cuts, margin-based custom_label tiers, and the supplemental feed upload steps.`,
+      'Read ecommerce-shopping-builder/SKILL.md. Plain English, grounded in feed_report.json.', { gate: 'ecom-plan' });
+  }
+  const planTxt = readText(planPath);
+  const pFaults = [...voiceGate(planTxt, 'ecom-plan.md'), ...memorySafetyGate(rootDir, planTxt)];
+  if (!/hero|zombie|bleeder/i.test(planTxt)) pFaults.push('ecom-plan.md must explicitly address SKU buckets (HERO / ZOMBIE / BLEEDER).');
+  h.runGate('ecom-plan', 'ecom-plan.md', 'plan', 'Fix every voice, safety, or SKU-tiering fault above.', pFaults, true);
+
+  console.log('FLOW: ecommerce\nSTAGE: done\nNEXT: Ecommerce Feed & Margin Plan verified (merchant-center-supplemental-feed.csv + ecom-plan.md). Upload supplemental feed to Google Merchant Center.');
+  process.exit(0);
+}
+
+/** SYSTEM 8 HARNESS: Lead Quality, Tracking X-Ray & Offline Conversions. */
+function runSignalsFlow(workDir, statusOnly) {
+  const h = createHarness('signals', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const lqScripts = path.join(SKILLS_DIR, 'lead-gen-quality', 'scripts');
+  const rootDir = path.resolve(W, '..');
+
+  const lqPath = path.join(W, 'lead_quality.json');
+  const tagPath = path.join(W, 'tag_xray.json');
+  if (!exists(lqPath) && !exists(tagPath)) {
+    h.say('diagnostics', 'run-signal-engines',
+      `Run Lead Quality & OCT engine ($0): python3 "${path.join(lqScripts, 'lead_quality_engine.py')}" --ads <campaigns.csv> --crm <crm_leads.csv> --out "${lqPath}" --oct-out "${path.join(W, 'oct-upload.csv')}" --json (and optionally lp_health_check.cjs --out "${tagPath}")`,
+      'Separates real qualified buyers from spam leads and checks live tags for double-counting.');
+  }
+  const lq = readJson(lqPath) || {};
+  const tag = readJson(tagPath) || {};
+
+  const planPath = path.join(W, 'signals-plan.md');
+  if (!exists(planPath)) {
+    h.say('plan', 'write-signals-plan',
+      `Write "${planPath}" covering: (1) Conversion Sequencing Lock (fix broken/duplicate tags BEFORE editing bids), (2) junk-lead traps found in CRM, (3) exact offline conversion upload steps, and (4) value weights.`,
+      'Read lead-gen-quality/SKILL.md. Plain English, never edit bids while tracking is broken or double-counting.', { gate: 'signals-plan' });
+  }
+  const planTxt = readText(planPath);
+  const sFaults = [...voiceGate(planTxt, 'signals-plan.md'), ...memorySafetyGate(rootDir, planTxt)];
+  const hasDoubleCount = (Array.isArray(tag.issues) && tag.issues.some(i => {
+    const s = typeof i === 'string' ? i : JSON.stringify(i);
+    return /duplicate|double|broken|disabled|404|500|urgent/i.test(s);
+  })) || tag.healthy === false;
+  const hasJunkTrap = Array.isArray(lq.flags) && lq.flags.some(f => String(f).includes('CHEAP_JUNK_LEAD_TRAP'));
+  if (hasDoubleCount && !/\b(fix|remove duplicate|before|hold|wait|lock)\b/i.test(planTxt)) {
+    sFaults.push('Safety Lock: tag_xray.json detected urgent tag/double-counting errors. signals-plan.md MUST fix tracking first before bidding changes.');
+  }
+  if (hasJunkTrap && !/\b(crm|qualified|offline|spam|junk|upload)\b/i.test(planTxt)) {
+    sFaults.push('lead_quality.json flagged CHEAP_JUNK_LEAD_TRAP. signals-plan.md MUST address stopping junk leads via CRM/offline conversions.');
+  }
+  h.runGate('signals-plan', 'signals-plan.md', 'plan', 'Fix every voice, tracking-lock, or junk-lead fault above.', sFaults, true);
+
+  console.log('FLOW: signals\nSTAGE: done\nNEXT: Tracking & Offline Conversion Signal Plan verified (signals-plan.md + oct-upload.csv if CRM data provided).');
+  process.exit(0);
+}
+
+/** SYSTEM 9 HARNESS: New Account & Campaign Launch (90-Day Build). */
+function runLaunchFlow(workDir, statusOnly) {
+  const h = createHarness('launch', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const launchScripts = path.join(SKILLS_DIR, 'new-client-onboarding', 'scripts');
+
+  const specPath = path.join(W, 'launch_spec.json');
+  const csvPath = path.join(W, 'google-ads-editor-LAUNCH.csv');
+  if (!exists(specPath) || !exists(csvPath)) {
+    h.say('build-csv', 'run-structure-builder',
+      `Run Launch Structure Builder ($0): python3 "${path.join(launchScripts, 'structure_builder.py')}" --spec-json <input_spec.json> --out-csv "${csvPath}" > "${specPath}"`,
+      'Enforces budget consolidation cap, Presence-only geo, Search Partners OFF, Display OFF, and <=30/90 RSA character limits.');
+  }
+  const rows = parseCsvRows(readText(csvPath));
+  const lFaults = [];
+  if (!rows.length) lFaults.push('google-ads-editor-LAUNCH.csv is empty or invalid.');
+  for (const r of rows) {
+    const sp = (r['Search Partners'] || r['Search partners'] || '').toLowerCase();
+    const dn = (r['Display Network'] || r['Display network'] || '').toLowerCase();
+    const loc = r['Location Option'] || r['Location targeting method'] || r['Location'] || '';
+    if (sp === 'enabled') lFaults.push(`Unsafe Launch CSV: Search partners is Enabled on "${r.Campaign}". Must be Disabled.`);
+    if (dn === 'enabled') lFaults.push(`Unsafe Launch CSV: Display Network is Enabled on "${r.Campaign}". Must be Disabled.`);
+    if (/presence or interest/i.test(loc)) lFaults.push(`Unsafe Launch CSV: Presence or interest detected on "${r.Campaign}". Must be Presence only.`);
+    if ((r['Row Type'] || '').toLowerCase().includes('rsa')) {
+      for (const hl of (r['Keyword / Headlines'] || '').split('|').map(s => s.trim()).filter(Boolean)) {
+        if (hl.length > 30) lFaults.push(`RSA Headline exceeds 30 chars (${hl.length}): "${hl}"`);
+      }
+      for (const desc of (r['Match Type / Descriptions'] || '').split('|').map(s => s.trim()).filter(Boolean)) {
+        if (desc.length > 90) lFaults.push(`RSA Description exceeds 90 chars (${desc.length}).`);
+      }
+    }
+    for (let i = 1; i <= 15; i++) {
+      const hl = r[`Headline ${i}`] || '';
+      if (hl.length > 30) lFaults.push(`RSA Headline ${i} exceeds 30 chars (${hl.length}): "${hl}"`);
+    }
+    for (let i = 1; i <= 4; i++) {
+      const desc = r[`Description ${i}`] || '';
+      if (desc.length > 90) lFaults.push(`RSA Description ${i} exceeds 90 chars (${desc.length}).`);
+    }
+  }
+  h.runGate('launch-csv', 'google-ads-editor-LAUNCH.csv', 'build-csv', 'Fix every unsafe launch setting or RSA character overflow and re-run structure_builder.py.', lFaults, true);
+
+  const roadPath = path.join(W, 'launch-roadmap.md');
+  if (!exists(roadPath)) {
+    h.say('roadmap', 'write-launch-roadmap',
+      `Write "${roadPath}" with Week 1 Tracking & Search Term Checks, Day 30 Review, and Day 90 Scaling Gates grounded in launch_spec.json.`,
+      'Read new-client-onboarding/SKILL.md. Plain English, zero em dashes.', { gate: 'launch-roadmap' });
+  }
+  const roadTxt = readText(roadPath);
+  const rFaults = [...voiceGate(roadTxt, 'launch-roadmap.md')];
+  if (!/week 1|day 7/i.test(roadTxt) || !/day 30|30/i.test(roadTxt) || !/day 90|90/i.test(roadTxt)) {
+    rFaults.push('launch-roadmap.md must include Week 1, Day 30, and Day 90 milestones.');
+  }
+  h.runGate('launch-roadmap', 'launch-roadmap.md', 'roadmap', 'Fix every voice or milestone fault above.', rFaults, false);
+
+  console.log('FLOW: launch\nSTAGE: done\nNEXT: Verified 90-Day Launch Package ready (google-ads-editor-LAUNCH.csv + launch-roadmap.md). Import into Google Ads Editor to review before posting.');
+  process.exit(0);
+}
+
+/** SYSTEM 10 HARNESS: Executive Profit, Scaling & Incrementality (CFO). */
+function runCfoFlow(workDir, statusOnly) {
+  const h = createHarness('cfo', workDir);
+  if (statusOnly) h.printStatus();
+  const W = h.W;
+  const cfoScripts = path.join(SKILLS_DIR, 'cross-channel-mer-cfo', 'scripts');
+  const rootDir = path.resolve(W, '..');
+
+  const merPath = path.join(W, 'mer_report.json');
+  if (!exists(merPath)) {
+    h.say('profit-truth', 'run-mer-engine',
+      `Reconcile platform claims against real sales ($0): python3 "${path.join(cfoScripts, 'mer_engine.py')}" --google <google.csv> --meta <meta.csv> --revenue <actual_revenue.csv> --out "${merPath}" --json`,
+      'Computes true blended return, new-customer acquisition cost, platform over-claim, and Meta-to-Brand halo.');
+  }
+  const holdPath = path.join(W, 'holdout_plan.json');
+  const simPath = path.join(W, 'sim_report.json');
+  if (!exists(holdPath) && !exists(simPath)) {
+    h.say('scale-check', 'run-scale-or-holdout',
+      `Run 30-day budget simulation (shadow_sim.py -> "${simPath}") or honest incrementality power check: python3 "${path.join(cfoScripts, 'holdout_planner.py')}" plan --csv <geo.csv> > "${holdPath}"`,
+      'Checks whether scaling or a geo holdout test is mathematically viable before recommending budget moves.');
+  }
+  const mer = readJson(merPath) || {};
+  const hold = readJson(holdPath) || {};
+
+  const briefPath = path.join(W, 'cfo-brief.md');
+  if (!exists(briefPath)) {
+    h.say('brief', 'write-cfo-brief',
+      `Write "${briefPath}" as a 1-page board/founder memo covering: true blended profit vs platform claims, Meta-to-Brand halo check, safe +20% scaling ceiling, and honest incrementality test readiness.`,
+      'Read cross-channel-mer-cfo/SKILL.md. Plain executive English, zero AI slop, zero em dashes.', { gate: 'cfo-brief' });
+  }
+  const briefTxt = readText(briefPath);
+  const bFaults = [...voiceGate(briefTxt, 'cfo-brief.md'), ...memorySafetyGate(rootDir, briefTxt)];
+  if (mer.verdict === 'STOP_BLEEDING_CASH' && !/\b(stop|hold|bleed|below break-even|do not scale|cap)\b/i.test(briefTxt)) {
+    bFaults.push('STOP_BLEEDING_CASH in mer_report.json: cfo-brief.md MUST warn leadership not to scale until profit is above break-even.');
+  }
+  if (hold.verdict === 'INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT' && !/\b(too small|insufficient|not enough volume|wait|cannot detect)\b/i.test(briefTxt)) {
+    bFaults.push('INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT in holdout_plan.json: cfo-brief.md MUST honestly disclose that volume is too small for a clean geo holdout test.');
+  }
+  h.runGate('cfo-brief', 'cfo-brief.md', 'brief', 'Fix every profit-truth, honesty, or voice fault above.', bFaults, true);
+
+  console.log('FLOW: cfo\nSTAGE: done\nNEXT: Verified Executive Profit & Scaling Brief ready (mer_report.json + cfo-brief.md).');
+  process.exit(0);
+}
+
 function main() {
   const [cmd, a1, a2, ...rest] = process.argv.slice(2);
   if (cmd === 'check-memory') {
@@ -319,13 +634,22 @@ function main() {
   }
   if (cmd === 'next') {
     const statusOnly = rest.includes('--status');
-    if (a1 === 'reporting') return runReportingFlow(a2 || 'reports/current', statusOnly);
-    if (a1 === 'audit') return runAuditFlow(a2 || 'ops', statusOnly);
-    console.error(`Unknown workflow "${a1}". Supported now: reporting, audit (landing-page uses kit.sh next).`);
+    const flows = {
+      reporting: [runReportingFlow, 'reports/current'],
+      audit: [runAuditFlow, 'ops'],
+      offer: [runOfferFlow, 'offers/current'],
+      creative: [runCreativeFlow, 'creative/current'],
+      ecommerce: [runEcommerceFlow, 'ecommerce/current'],
+      signals: [runSignalsFlow, 'signals/current'],
+      launch: [runLaunchFlow, 'launch/current'],
+      cfo: [runCfoFlow, 'reports/mer-cfo'],
+    };
+    if (flows[a1]) return flows[a1][0](a2 || flows[a1][1], statusOnly);
+    console.error(`Unknown workflow "${a1}". Supported: ${Object.keys(flows).join(', ')} (landing-page uses kit.sh next; loops use night_shift.py).`);
     process.exit(2);
   }
-  console.log('Usage:\n  node flow.cjs next <reporting|audit> <work-dir> [--status]\n  node flow.cjs check-memory <project-root> <draft-file>');
+  console.log('Usage:\n  node flow.cjs next <reporting|audit|offer|creative|ecommerce|signals|launch|cfo> <work-dir> [--status]\n  node flow.cjs check-memory <project-root> <draft-file>');
 }
 
 if (require.main === module) main();
-module.exports = { voiceGate, memorySafetyGate, createHarness };
+module.exports = { voiceGate, memorySafetyGate, createHarness, parseCsvRows };

@@ -11,6 +11,8 @@ MSG='PPC.io is installed. For any Google Ads, landing page, reporting or agency 
 - Performance Max incremental ROAS / CFO P&L check: ppcio:pmax-health-check
 - Search terms, wasted spend, negative keyword simulation: ppcio:search-term-miner
 - New or better RSAs / ad headlines (30/90-char lint): ppcio:rsa-asset-writer
+- Offer engineering, unit margin check, guarantees, and positioning against rivals: ppcio:offer-engineering
+- Paid creative direction, Meta/PMax creative fatigue check, static ad concepts, and short video scripts: ppcio:creative-direction
 - Quality Score repair / CPC spikes & bidding strategy: ppcio:quality-score-repair, ppcio:bidding-strategy-decision-tree
 - Budget pacing, conversion lag, "ads not showing": ppcio:budget-pacer, ppcio:conversion-lag-check, ppcio:ads-not-showing
 - New-business audit pitch deck: ppcio:google-ads-audit-sales-presentation
