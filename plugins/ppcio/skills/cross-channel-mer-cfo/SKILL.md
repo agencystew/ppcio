@@ -19,6 +19,7 @@ Ad platforms mark their own homework. Google Ads claims credit for branded searc
 
 1. **Run `mer_engine.py` on the real exports first** (or connect Google Ads + Meta Ads + GA4 via `connect-data-sources`):
    `python3 "${CLAUDE_SKILL_DIR}/scripts/mer_engine.py" --google <google.csv> [--meta <meta.csv>] [--revenue <actual_rev.csv>] --brand "<brand regex>" --gross-margin <0.55> [--ltv-multiplier <1.4>] [--currency "$"] --out reports/mer-cfo/mer_report.json`
+   For honest geo incrementality testing (blocks tiny accounts with `INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT` and matches Control vs. Test geos with Pearson correlation + Difference-in-Differences `iROAS`), run `python3 "${CLAUDE_SKILL_DIR}/scripts/holdout_planner.py" plan --csv <geo.csv> > reports/mer-cfo/holdout_plan.json`. Drive the full gated CFO workflow via `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next cfo <work-dir>`.
 2. **Expose the Platform Over-Claim Gap:** Compare Combined Platform-Claimed Revenue (`Google + Meta`) against Actual Bank-Account Revenue (`Shopify / Stripe / CRM`). If platforms claim >100% of total store revenue (or >85% leaving nothing for organic/email), put the exact phantom dollar gap in line 1!
 3. **Judge Real Cash Efficiency (Never Blended Platform ROAS):**
    - **Blended MER** (`Actual Total Revenue / Total Paid Spend`) vs. **Break-Even MER** (`1 / (Gross Margin - Payment Fee %)`).

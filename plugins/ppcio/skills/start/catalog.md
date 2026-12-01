@@ -54,6 +54,8 @@ Each of these is a system you set up once and run every week. Most agencies chan
 
 - **RSA Asset Writer** *(recommended for real accounts)*: Writes and script-lints RSA headlines and descriptions against strict 30/90-character limits and your verified facts sheet.
 - **RSA Headline Generator** *(quick brainstorm)*: Rapidly generates 15 direct-response headlines across 8 buying angles and 4 mobile-front-loaded descriptions when you have no existing ad CSV or facts file yet.
+- **Offer Engineering & Positioning**: Compares your offer against top rivals, checks your real unit margins so discounts never wipe out profit, and designs 3 clear, testable offers with matching headlines.
+- **Paid Creative Direction & Video Scripts**: Checks live ads for early creative fatigue and turns real customer language into fresh static ad concepts and short-form video scripts with strong 0-3 second hooks.
 - **Competitor Messaging Analysis**: Compares how your top 3 to 5 real competitors in the auction position themselves across Offer, Proof, Specificity, and Risk Reversal, and finds the claims none of them make.
 - **Channel Expansion Planner**: Tests whether Google Search has truly earned expansion, then benchmarks Meta, Microsoft, LinkedIn, and TikTok against your unit economics with explicit stop-loss rules.
 

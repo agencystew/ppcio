@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.21 (01 Dec 2026)
+
+- All 10 End-to-End Growth Systems LIVE: 12 new $0 forensic/growth engines (drift guard, mobile LP/tag X-ray, schedule/geo/clash/placement/SEO forensic engines, offer margin math, creative fatigue, Merchant Center feed surgeon, 90-day launch CSV builder, and honest geo holdout planner), 6 new code-gated workflow harnesses, and 10/10 Live Systems Map UI
+
 ## 0.10.20 (01 Dec 2026)
 
 - Universal workflow harness core (reporting + audit + standalone memory safety locks), Visual 10-System Map, 3-click setup, in-browser live connections, ? metric explainers, and 1-click System Health Check
