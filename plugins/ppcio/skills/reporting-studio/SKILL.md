@@ -17,6 +17,7 @@ Agencies burn $500 to $2,000/month on reporting tools just to email clients bloa
 ## Start here
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- **State-Machine Workflow Harness (Run after every step):** Drive any full report build through `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next reporting reports/<slug>`. It checks disk state, runs `verify_report.py` + plain-voice + Safety Hold + memory safety gates automatically, enforces the 90-second Monday Loom video script (`loom-script.md`), and advances to the blind outside judge loop only when every gate passes.
 - Read [TASTE.md](TASTE.md), [steps/4-versions.md](steps/4-versions.md), and [references/reporting-philosophy-and-taste.md](references/reporting-philosophy-and-taste.md) before designing or writing copy (plus [references/automation-and-portal-setup.md](references/automation-and-portal-setup.md) for recurring automation). Why: separating Brand via fuzzy matching (`>= 0.85`), judging each campaign against its own 12-week baseline, harvesting the real brand instead of inventing generic themes, and triggering a `<25%` Safety Hold prevents every classic client-reporting disaster.
 - Check for existing local CSVs, current report PDFs/screenshots, or `landing-pages/*/context.md` first so you skip redundant questions.
 

@@ -36,6 +36,83 @@ const MIME = {
 const NIGHT_SHIFT_PY = path.resolve(__dirname, '..', '..', 'overnight-loops', 'scripts', 'night_shift.py');
 const SHADOW_SIM_PY = path.resolve(__dirname, '..', '..', 'overnight-loops', 'scripts', 'shadow_sim.py');
 const BRIDGE_JS_PATH = path.resolve(__dirname, '..', '..', 'connect-data-sources', 'scripts', '23-ppcio-live-sync-bridge.js');
+const CONNECTORS_PY = path.resolve(__dirname, '..', '..', 'connect-data-sources', 'scripts', 'live_connectors.py');
+const DOCTOR_PY = path.resolve(__dirname, '..', '..', '..', 'core', 'ppcio_doctor.py');
+
+const SYSTEMS_CATALOG = [
+  {
+    id: 'sys-lp', num: 1, name: 'Landing Page & Conversion System', status: 'LIVE',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Turn a leaking page into 4 finished, on-brand rebuilds verified on laptop and phone.',
+    steps: ['Live Site + Rivals Capture', '14-Angle Audit + Proof Hunt', '4 Parallel Rebuilds', 'Fact Lock + Blind Judge', 'Go-Live Zip'],
+    prompt: 'Audit my website for Google Ads and show me the biggest things costing me leads',
+  },
+  {
+    id: 'sys-audit', num: 2, name: '360° Deep Account Audit & Pitch System', status: 'LIVE',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Find the one real bottleneck costing leads or profit, export safe fix + undo files, and build a white-label pitch deck.',
+    steps: ['Live Pull / 90d Data', '$0 Forensic Math', 'Causal Diagnosis Gate', 'Safe Apply + 1-Click Undo', 'Pitch Deck'],
+    prompt: 'Run a full 360-degree Google Ads audit using the audit workflow and export safe fix and undo files',
+  },
+  {
+    id: 'sys-guard', num: 3, name: '5-Minute Morning Account Guard', status: 'LIVE',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Watch 1 to 100 accounts every morning for $0 in AI tokens; collapse calm accounts and surface only real decisions.',
+    steps: ['6 AM Live Sync', '$0 Safety & Waste Sweep', 'Hide Calm Accounts', 'Morning Approval Inbox', '14-Day Self-Grade'],
+    prompt: 'Set up my tailored morning account guard and open the Morning Inbox',
+    jump: '__inbox__',
+  },
+  {
+    id: 'sys-report', num: 4, name: 'Client Reporting, Retention & Account Book', status: 'LIVE',
+    roles: ['in_house', 'agency'],
+    pitch: 'Log call promises, build verified brand-true client reports + 90-second Loom scripts, and host private $0/mo portals.',
+    steps: ['Real Brand Harvest', 'Locked Facts + Auto Hold', 'Bespoke Report + 90s Loom', 'Truth Gate + Blind Judge', '$0/mo Client Portal'],
+    prompt: 'Build my verified branded client report and 90-second Monday Loom video script',
+  },
+  {
+    id: 'sys-offer', num: 5, name: 'Offer Engineering & Positioning System', status: 'NEXT',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Capture 5 local rivals, run your real unit margins, and design 3 profitable testable offers with matching ads and hero blocks.',
+    steps: ['5-Rival Offer Matrix', '$0 Margin & CAC Math', '3 Testable Offers', 'Buyer Critic Gate', 'Matching Ads + Hero'],
+    prompt: 'Compare my offer against my top 5 competitors and help me design 3 stronger, margin-safe offers',
+  },
+  {
+    id: 'sys-creative', num: 6, name: 'Creative Direction, Meta Fatigue & Video Scripts', status: 'NEXT',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Catch fatiguing Meta/PMax winners 5 days early and write review-backed ad concepts and short-form video scripts.',
+    steps: ['Meta Fatigue Math', 'Real Review Proof Mine', 'Static + Video Scripts', 'Anti-Slop Creative Gate', 'Ready Ad Pack'],
+    prompt: 'Check my ads for creative fatigue and write review-backed replacement ad hooks and short video scripts',
+  },
+  {
+    id: 'sys-ecom', num: 7, name: 'Ecommerce Profit & Shopping Feed System', status: 'LIVE',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Reconcile Google + Meta against Shopify/Stripe profit and fix Shopping/PMax product titles and wasted SKUs.',
+    steps: ['Shopify/Meta Profit Math', 'Meta-to-Brand Halo Check', 'Feed & Margin Tiers', '150-Char Title Gate', 'CFO Brief + Upload'],
+    prompt: 'Compare my Google Ads and Meta spend against my actual store revenue and check Shopping profitability',
+  },
+  {
+    id: 'sys-signal', num: 8, name: 'Tame Google\'s AI (Tracking, PMax & Lead Quality)', status: 'LIVE',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Strip Brand out of PMax, expose cheap spam-lead campaigns, and feed real customer values back into Google bidding.',
+    steps: ['Tracking Integrity Check', 'PMax Brand Strip', 'CRM Deal-Value Math', 'Sequencing Lock Gate', 'Offline Upload CSV'],
+    prompt: 'Check my PMax incremental return and match my Google Ads campaigns to real CRM customer stages',
+  },
+  {
+    id: 'sys-launch', num: 9, name: '90-Day Account Launch & Takeover System', status: 'NEXT',
+    roles: ['solo', 'in_house', 'agency'],
+    pitch: 'Build a budget-sized consolidated Google Ads structure with linted ads and starter negatives ready to import.',
+    steps: ['Margins + Site Check', 'Budget-Sized Structure', '30/90-Char Linted Ads', 'Launch Safety Gate', 'Editor Launch CSV'],
+    prompt: 'Help me build a clean, budget-sized Google Ads launch plan and keyword structure for my business',
+  },
+  {
+    id: 'sys-cfo', num: 10, name: 'Multi-Channel Budget & Financial Partner', status: 'LIVE',
+    roles: ['in_house', 'agency'],
+    pitch: 'Simulate budget raises 30 days ahead before spending a dollar and prove real bank-account profit to leadership.',
+    steps: ['Cross-Channel Profit', '30-Day Shadow Simulator', 'Reallocation Ranking', 'Board Financial Brief', '14-Day Calibration'],
+    prompt: 'Simulate raising my Google Ads budget 30 days ahead and build a leadership profit brief',
+    jump: '__sim__',
+  },
+];
 
 const ROLE_META = {
   solo: {
@@ -389,6 +466,7 @@ function appShellHtml(focus) {
   const safeFocus = JSON.stringify(focus || '');
   const safeRoles = JSON.stringify(ROLE_META);
   const safeLoops = JSON.stringify(LOOP_DEFS);
+  const safeSystems = JSON.stringify(SYSTEMS_CATALOG);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -460,6 +538,15 @@ function appShellHtml(focus) {
     .toggle-on{background:rgba(34,197,94,.18);color:#86efac;border-color:rgba(34,197,94,.45)}
     .toggle-off{background:rgba(255,255,255,.06);color:var(--muted)}
     .cost-box{background:#121218;border:1px solid rgba(34,197,94,.35);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:center}
+    .step-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+    .step-pill{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:7px;background:rgba(128,87,255,.12);border:1px solid rgba(128,87,255,.28);color:#e4dcff}
+    .step-arr{color:var(--muted);font-size:11px;font-weight:700}
+    .q-btn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8ccff;border:1px solid rgba(255,255,255,.2);font:700 11px/1 inherit;cursor:pointer;margin-left:6px;vertical-align:middle}
+    .q-box{margin-top:8px;padding:9px 11px;border-radius:8px;background:#111116;border:1px solid rgba(128,87,255,.35);font-size:12.5px;color:#d6d6e6;display:none}
+    .q-box.open{display:block}
+    .conn-form{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:8px}
+    .conn-form.open{display:grid}
+    .conn-form input{width:100%;padding:8px 10px;border-radius:8px;background:#111116;color:#fff;border:1px solid var(--line);font:13px/1.3 inherit}
     @media (max-width:960px){.ov-row{grid-template-columns:1fr}}
     @media (max-width:860px){body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.rail{max-height:220px;border-right:0;border-bottom:1px solid var(--line)}.main{height:auto;min-height:0}}
   </style>
@@ -492,6 +579,7 @@ function appShellHtml(focus) {
 const FOCUS = ${safeFocus};
 const ROLE_META = ${safeRoles};
 const LOOP_DEFS = ${safeLoops};
+const SYSTEMS_CATALOG = ${safeSystems};
 let WS = null;
 let ITEMS = [];
 let curItem = null;
@@ -520,6 +608,7 @@ async function loadState(preserveSelection=false){
     nav.appendChild(b);
   };
 
+  addTopBtn('__systems__', 'Systems Map', '<span class="badge b-acc">10 Flows</span>', () => renderSystems());
   addTopBtn('__inbox__', 'Morning Inbox', pendingCount > 0 ? '<span class="badge b-bad">' + pendingCount + ' ready</span>' : '<span class="badge b-good">Calm</span>', () => renderInbox());
   addTopBtn('__loops__', 'Loops & Autopilot', '<span class="badge b-acc">' + esc(roleKey === 'in_house' ? 'In-House' : (roleKey === 'agency' ? 'Agency' : 'Solo')) + '</span>', () => renderLoops());
   const connLive = WS.live_connection && WS.live_connection.mode !== 'NOT_CONNECTED';
@@ -565,7 +654,8 @@ async function loadState(preserveSelection=false){
 
   const prevId = preserveSelection && curItem ? curItem.id : null;
   const targetId = prevId || (FOCUS || '__overview__');
-  if (targetId === '__inbox__') renderInbox();
+  if (targetId === '__systems__') renderSystems();
+  else if (targetId === '__inbox__') renderInbox();
   else if (targetId === '__loops__') renderLoops();
   else if (targetId === '__connections__') renderConnections();
   else if (targetId === '__sim__') renderSimulator();
@@ -742,12 +832,120 @@ document.getElementById('stage').addEventListener('click', (e) => {
   else if (act === 'reject') rejectCard(val);
   else if (act === 'go-loops') renderLoops();
   else if (act === 'go-conn') renderConnections();
+  else if (act === 'go-sys') renderSystems();
   else if (act === 'toggle-sched') toggleSchedule(val === 'on');
   else if (act === 'show-bridge') loadBridgeScript();
   else if (act === 'copy-bridge') copyBridgeScript();
   else if (act === 'ask-connect') askConnect(val);
   else if (act === 'run-sim') runBudgetSim();
+  else if (act === 'run-doctor') runHealthDoctor();
+  else if (act === 'open-conn-form') toggleConnForm(val);
+  else if (act === 'save-conn') saveConnForm(val);
+  else if (act === 'save-setup') saveQuickSetup();
+  else if (act === 'start-sys') startSystem(val);
+  else if (act === 'toggle-q') {
+    const el = document.getElementById(val);
+    if (el) el.classList.toggle('open');
+  }
 });
+
+let showAllSystems = false;
+
+function renderSystems(){
+  setActiveNav('__systems__', 'The 10 End-to-End PPC.io Systems · Visual Workflow Map');
+  const cfg = WS.loops_config || { role: 'solo', website: '' };
+  const role = cfg.role in ROLE_META ? cfg.role : 'solo';
+  const list = showAllSystems ? SYSTEMS_CATALOG : SYSTEMS_CATALOG.filter(s => s.roles.includes(role));
+
+  const setupHtml = '<div class="banner" style="align-items:flex-end;">'
+    + '<div style="flex:1;min-width:260px;">'
+    + '<div class="ov-k" style="color:#d8ccff;">Quick 3-Click Personalization (Zero Technical Setup)</div>'
+    + '<div style="font-size:17px;font-weight:800;color:#fff;">See the exact multi-step systems built for how you work</div>'
+    + '<div class="ov-sub" style="margin-top:4px;color:#d6d6e6;">Every system chains live data, $0 local code checks, senior AI craft, and hard safety gates together. Pick your role and paste your website below to tailor every screen.</div>'
+    + '</div>'
+    + '<div class="pill-row" style="align-items:center;">'
+    + '<div class="seg">'
+    + '<button type="button" class="' + (role==='solo'?'active':'') + '" data-act="role" data-val="solo">Solo / Owner</button>'
+    + '<button type="button" class="' + (role==='in_house'?'active':'') + '" data-act="role" data-val="in_house">In-House</button>'
+    + '<button type="button" class="' + (role==='agency'?'active':'') + '" data-act="role" data-val="agency">Agency</button>'
+    + '</div>'
+    + '<input id="setup-url" type="text" placeholder="https://yourwebsite.com" value="' + esc(cfg.website || '') + '" style="padding:8px 11px;border-radius:9px;background:#111116;color:#fff;border:1px solid var(--line);width:220px;">'
+    + '<button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="save-setup">Save Profile</button>'
+    + '</div></div>';
+
+  const cardsHtml = '<div class="ov-row">' + list.map(s => {
+    const chain = s.steps.map((st, idx) => '<span class="step-pill">' + esc(st) + '</span>' + (idx < s.steps.length - 1 ? '<span class="step-arr">-&gt;</span>' : '')).join('');
+    return '<div class="ov-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">'
+      + '<div>'
+      + '<div class="card-top"><span class="badge b-acc">System ' + s.num + '</span><span class="badge ' + (s.status==='LIVE'?'b-good':'b-warn') + '">' + (s.status==='LIVE'?'Live Now':'Roadmap Next') + '</span></div>'
+      + '<h3 class="card-title" style="margin-top:8px;">' + esc(s.name) + '</h3>'
+      + '<div class="ov-sub" style="color:#d6d6e6;">' + esc(s.pitch) + '</div>'
+      + '<div class="step-chain">' + chain + '</div>'
+      + '</div>'
+      + '<div class="pill-row"><button type="button" class="ov-btn" style="margin:0;" data-act="start-sys" data-val="' + esc(s.id) + '">' + (s.jump ? 'Open Live Tool' : 'Ask My AI To Run This') + '</button></div>'
+      + '</div>';
+  }).join('') + '</div>';
+
+  document.getElementById('stage').innerHTML = '<div class="ov">' + setupHtml + cardsHtml + '</div>';
+}
+
+async function saveQuickSetup(){
+  const inp = document.getElementById('setup-url');
+  const website = inp ? inp.value.trim() : '';
+  const role = (WS.loops_config && WS.loops_config.role) || 'solo';
+  await fetch('/api/setup/profile', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ role, website }) });
+  document.getElementById('req-status').textContent = website ? ('Saved ' + website + ' to your local profile!') : 'Profile updated!';
+  await loadState(true);
+}
+
+function startSystem(sysId){
+  const s = SYSTEMS_CATALOG.find(x => x.id === sysId);
+  if (!s) return;
+  if (s.jump === '__inbox__') { renderInbox(); return; }
+  if (s.jump === '__sim__') { renderSimulator(); return; }
+  const site = (WS.loops_config && WS.loops_config.website) ? (' for ' + WS.loops_config.website) : '';
+  const inp = document.getElementById('req-input');
+  inp.value = s.prompt + site;
+  inp.focus();
+  document.getElementById('req-status').textContent = 'Ready! Click Send Change to AI or paste into your chat.';
+}
+
+async function runHealthDoctor(){
+  const box = document.getElementById('doctor-box');
+  if (!box) return;
+  box.style.display = 'block';
+  box.innerHTML = '<div class="ov-sub">Running local health check...</div>';
+  const r = await fetch('/api/doctor');
+  const d = await r.json();
+  box.innerHTML = '<div class="ov-k" style="margin-bottom:8px;">System Health Check (' + esc(d.overall) + ' &middot; v' + esc(d.version) + ')</div>'
+    + '<div style="display:grid;gap:8px;">' + (d.checks || []).map(c => (
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 10px;border-radius:8px;background:#111116;border:1px solid var(--line);">'
+      + '<div><strong style="color:#fff;">' + esc(c.name) + '</strong><div class="ov-sub" style="margin-top:2px;">' + esc(c.detail) + (c.fix ? ' <span style="color:#fde68a;">Next: ' + esc(c.fix) + '</span>' : '') + '</div></div>'
+      + '<span class="badge ' + (c.status==='PASS'?'b-good':(c.status==='WARN'?'b-warn':'b-acc')) + '">' + esc(c.status) + '</span>'
+      + '</div>'
+    )).join('') + '</div>';
+}
+
+function toggleConnForm(key){
+  const el = document.getElementById('cform-' + key);
+  if (el) el.classList.toggle('open');
+}
+
+async function saveConnForm(key){
+  const box = document.getElementById('cform-' + key);
+  if (!box) return;
+  const fields = {};
+  box.querySelectorAll('input[data-field]').forEach(i => { fields[i.dataset.field] = i.value.trim(); });
+  const r = await fetch('/api/connectors/save', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ provider: key, fields }) });
+  const st = document.getElementById('cst-' + key);
+  if (r.ok) {
+    if (st) st.textContent = 'Saved securely to ~/.ppcio/secrets/connectors.json (0600, private to your machine).';
+    await loadState(true);
+  } else {
+    const err = await r.text();
+    if (st) st.textContent = 'Check fields: ' + err;
+  }
+}
 
 async function toggleSchedule(turnOn){
   await fetch('/api/loops/schedule', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ enable: turnOn }) });
@@ -788,9 +986,12 @@ function renderConnections(){
 
   const intro = '<div class="banner">'
     + '<div><strong style="color:#fff;font-size:15px;">Why connect live instead of exporting CSVs?</strong>'
-    + '<div class="ov-sub" style="margin-top:3px;color:#d6d6e6;">With a live connection, your computer checks your accounts every morning at 6 AM for $0 in AI tokens, catches broken tracking before it wastes a weekend budget, and keeps reports fresh automatically. All keys stay strictly private on your own computer.</div></div>'
+    + '<div class="ov-sub" style="margin-top:3px;color:#d6d6e6;">With a live connection, your computer checks your accounts every morning at 6 AM for $0 in AI tokens, catches broken tracking before it wastes a weekend budget, and keeps reports fresh automatically. All keys stay strictly private in ~/.ppcio/secrets/ on your computer.</div></div>'
+    + '<div class="pill-row">'
     + '<span class="badge ' + (gLive ? 'b-good' : 'b-warn') + '">' + esc(conn.label || 'Not connected') + '</span>'
-    + '</div>';
+    + '<button type="button" class="ov-btn" style="margin:0;" data-act="run-doctor">Run System Health Check</button>'
+    + '</div></div>'
+    + '<div id="doctor-box" class="ov-card" style="display:none;"></div>';
 
   const gCard = '<div class="ov-card" style="display:grid;gap:12px;">'
     + '<div class="card-top"><span class="badge ' + (gLive ? 'b-good' : 'b-warn') + '">' + (gLive ? 'Connected' : 'Start Here (#1 Priority)') + '</span><span class="badge">Read-only by default</span></div>'
@@ -807,21 +1008,29 @@ function renderConnections(){
     + '</div></div>';
 
   const extras = [
-    { key: 'shopify', live: ex.shopify || ex.stripe, title: 'Shopify or Stripe (Real Bank Revenue)', desc: 'Compares what Google and Meta claim they sold against the actual money you banked so you always know true profit.', roles: ['solo', 'in_house', 'agency'] },
-    { key: 'meta', live: ex.meta, title: 'Meta Ads (Read-Only)', desc: 'Pulls daily Meta spend and sales to catch attribution double-counting and see if Meta prospecting is lifting Google Brand search.', roles: ['solo', 'in_house', 'agency'] },
-    { key: 'clarity', live: ex.clarity, title: 'Microsoft Clarity (Free Click & Scroll Proof)', desc: 'Spots phone rage-clicks and where visitors give up on your landing page. Cached locally so it never hits Clarity daily limits.', roles: ['solo', 'in_house', 'agency'] },
-    { key: 'hubspot', live: ex.hubspot, title: 'CRM / Call Tracking (Real Paying Customers)', desc: 'Matches real qualified leads and closed deals back to your ads so Google stops chasing cheap spam form fills.', roles: ['in_house', 'agency'] },
-    { key: 'calendar', live: ex.calendar_ics, title: 'Calendar Link (.ics) for Auto Call Prep & Pitches', desc: 'Paste your private read-only calendar link. PPC.io quietly preps a 1-page cheat sheet before client calls and pitch packs the night before sales calls.', roles: ['in_house', 'agency'] },
-    { key: 'notify', live: ex.notify_webhook, title: 'Quiet Morning Ping (Slack or Discord)', desc: 'Sends one short morning message ONLY when an account actually needs your OK. Completely silent on calm days.', roles: ['solo', 'in_house', 'agency'] },
+    { key: 'shopify', live: ex.shopify, title: 'Shopify (Real Store Sales)', desc: 'Compares what Google and Meta claim they sold against actual money banked in Shopify so you always know true profit.', roles: ['solo', 'in_house', 'agency'], inputs: [{f:'shop_domain', ph:'yourstore.myshopify.com'}, {f:'access_token', ph:'Shopify Admin read-only token', pw:true}] },
+    { key: 'stripe', live: ex.stripe, title: 'Stripe (Real Bank Revenue)', desc: 'Pulls actual Stripe charges to verify true acquisition profit and stop platform over-claiming.', roles: ['solo', 'in_house', 'agency'], inputs: [{f:'api_key', ph:'Stripe restricted read-only key', pw:true}] },
+    { key: 'meta', live: ex.meta, title: 'Meta Ads (Read-Only)', desc: 'Pulls daily Meta spend and sales to catch double-counting, ad fatigue, and whether Meta lifts Google Brand search.', roles: ['solo', 'in_house', 'agency'], inputs: [{f:'ad_account_id', ph:'Ad Account ID (e.g. 123456789)'}, {f:'access_token', ph:'Meta ads_read token', pw:true}] },
+    { key: 'clarity', live: ex.clarity, title: 'Microsoft Clarity (Free Click & Scroll Proof)', desc: 'Spots phone rage-clicks and where visitors give up on your landing page. Cached locally so it never hits Clarity daily limits.', roles: ['solo', 'in_house', 'agency'], inputs: [{f:'api_token', ph:'Clarity Data Export read-only token', pw:true}] },
+    { key: 'hubspot', live: ex.hubspot, title: 'HubSpot CRM (Real Paying Customers)', desc: 'Matches real qualified leads and closed deals back to your ads so Google stops chasing cheap spam form fills.', roles: ['in_house', 'agency'], inputs: [{f:'access_token', ph:'HubSpot private app read-only token', pw:true}] },
+    { key: 'calendar', live: ex.calendar_ics, title: 'Calendar Link (.ics) for Auto Call Prep & Pitches', desc: 'Paste your private read-only calendar link. PPC.io quietly preps a 1-page cheat sheet before client calls and pitch packs the night before sales calls.', roles: ['in_house', 'agency'], inputs: [{f:'ics_url', ph:'Private Google Calendar .ics URL'}] },
+    { key: 'webhook', live: ex.notify_webhook, title: 'Quiet Morning Ping (Slack or Discord)', desc: 'Sends one short morning message ONLY when an account actually needs your OK. Completely silent on calm days.', roles: ['solo', 'in_house', 'agency'], inputs: [{f:'webhook_url', ph:'Slack or Discord incoming webhook URL', pw:true}] },
   ].filter(x => x.roles.includes(role));
 
   const grid = '<div class="ov-row">' + extras.map(x => (
     '<div class="ov-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">'
-    + '<div><div class="card-top"><span class="badge ' + (x.live ? 'b-good' : '') + '">' + (x.live ? 'Connected' : 'Optional') + '</span></div>'
+    + '<div><div class="card-top"><span class="badge ' + (x.live ? 'b-good' : '') + '">' + (x.live ? 'Connected Locally' : 'Optional') + '</span></div>'
     + '<h3 class="card-title" style="margin-top:8px;">' + esc(x.title) + '</h3>'
-    + '<div class="ov-sub" style="color:#d6d6e6;">' + esc(x.desc) + '</div></div>'
-    + '<div><button type="button" class="ov-btn ov-btn-ghost" style="margin:0;" data-act="ask-connect" data-val="' + esc(x.title) + '">' + (x.live ? 'Reconnect / Test' : 'Guide Me Through Setup') + '</button></div>'
-    + '</div>'
+    + '<div class="ov-sub" style="color:#d6d6e6;">' + esc(x.desc) + '</div>'
+    + '<div class="conn-form" id="cform-' + x.key + '">'
+    + x.inputs.map(i => '<input type="' + (i.pw ? 'password' : 'text') + '" data-field="' + i.f + '" placeholder="' + esc(i.ph) + '">').join('')
+    + '<div class="pill-row"><button type="button" class="ov-btn ov-btn-good" style="margin:0;" data-act="save-conn" data-val="' + x.key + '">Save Key Privately (0600)</button></div>'
+    + '<div class="status" id="cst-' + x.key + '"></div>'
+    + '</div></div>'
+    + '<div class="pill-row">'
+    + '<button type="button" class="ov-btn" style="margin:0;" data-act="open-conn-form" data-val="' + x.key + '">' + (x.live ? 'Update Key' : 'Enter Key in Browser') + '</button>'
+    + '<button type="button" class="ov-btn ov-btn-ghost" style="margin:0;" data-act="ask-connect" data-val="' + esc(x.title) + '">Guide Me</button>'
+    + '</div></div>'
   )).join('') + '</div>';
 
   document.getElementById('stage').innerHTML = '<div class="ov">' + intro + gCard + grid + '</div>';
@@ -941,7 +1150,8 @@ function renderOverview(){
   if (mer) {
     const bt = mer.bank_account_truth || {};
     const vLabel = String(mer.verdict || '').replace(/_/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase());
-    panels += '<div class="ov-card"><div class="ov-k">Cross-Channel MER &amp; Attribution Truth</div>'
+    panels += '<div class="ov-card"><div class="ov-k">Cross-Channel MER &amp; Attribution Truth <button type="button" class="q-btn" data-act="toggle-q" data-val="q-mer" title="What does this mean?">?</button></div>'
+      + '<div class="q-box" id="q-mer"><strong>Plain English:</strong> MER is total real store sales divided by total ad spend across Google and Meta. aMER looks only at first-time buyers. If aMER sits below your break-even number, scaling spend loses money today even when Google Ads claims a great ROAS.</div>'
       + '<div class="ov-v" style="color:'+(mer.verdict==='STOP_BLEEDING_CASH'?'#fca5a5':'#86efac')+'">' + esc(bt.blended_mer ? bt.blended_mer+'x MER' : vLabel) + '</div>'
       + '<div class="ov-sub">Verdict: <strong>' + esc(vLabel) + '</strong>' + (bt.acquisition_mer_amer ? ' &middot; aMER: <strong>' + esc(bt.acquisition_mer_amer) + 'x</strong>' : '') + ' &middot; Break-even: ' + esc(bt.break_even_mer) + 'x &middot; Platform Over-Claim: <strong>' + esc(mer.currency) + Number(bt.overclaim_dollars||0).toLocaleString() + '</strong></div>'
       + (mer.halo_check && mer.halo_check.halo_detected ? '<div class="ov-sub" style="color:#fde68a;">Meta-to-Brand Halo detected (r=' + esc(mer.halo_check.meta_to_google_brand_r) + '). Protect Meta prospecting!</div>' : '')
@@ -951,7 +1161,8 @@ function renderOverview(){
     const s = lq.summary || {};
     const w = lq.oct_value_blueprint || {};
     const sqlVal = w.recommended_sql_value ? Number(w.recommended_sql_value).toLocaleString(undefined, {maximumFractionDigits: 0}) : 'N/A';
-    panels += '<div class="ov-card"><div class="ov-k">CRM Lead-to-Revenue &amp; OCT Blueprint</div>'
+    panels += '<div class="ov-card"><div class="ov-k">CRM Lead-to-Revenue &amp; OCT Blueprint <button type="button" class="q-btn" data-act="toggle-q" data-val="q-sql" title="What does this mean?">?</button></div>'
+      + '<div class="q-box" id="q-sql"><strong>Plain English:</strong> Cost per SQL is what you actually pay for a real qualified sales lead (ignoring spam form fills). Uploading this value back to Google teaches its bidding to hunt buyers instead of junk clicks.</div>'
       + '<div class="ov-v">' + esc(lq.currency) + Number(s.blended_cost_per_sql||0).toLocaleString() + ' / SQL</div>'
       + '<div class="ov-sub">Closed Won: ' + esc(s.total_closed_won) + ' (' + esc(lq.currency) + Number(s.total_closed_revenue||0).toLocaleString() + ', ' + esc(s.blended_revenue_roas) + 'x ROAS) &middot; Recommended SQL OCT Value: <strong>' + esc(lq.currency) + esc(sqlVal) + '</strong></div>'
       + '</div>';
@@ -1046,7 +1257,8 @@ document.getElementById('req-form').addEventListener('submit', async (e) => {
 document.addEventListener('keydown', (e) => {
   if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
-  if (k === 'i') renderInbox();
+  if (k === 's') renderSystems();
+  else if (k === 'i') renderInbox();
   else if (k === 'l') renderLoops();
   else if (k === 'c') renderConnections();
   else if (k === 'b') renderSimulator();
@@ -1086,6 +1298,63 @@ function startServer(opts) {
     if (req.method === 'GET' && parsed.pathname === '/api/workspace') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(scanWorkspace(root), null, 2));
+      return;
+    }
+
+    if (req.method === 'GET' && parsed.pathname === '/api/doctor') {
+      try {
+        const out = execFileSync('python3', [DOCTOR_PY, '--root', root, '--json'], { timeout: 10000, encoding: 'utf8' });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(out);
+      } catch (err) {
+        res.writeHead(500); res.end(String(err.message || err));
+      }
+      return;
+    }
+
+    if (req.method === 'POST' && parsed.pathname === '/api/setup/profile') {
+      readBody(req, (body) => {
+        try {
+          const p = JSON.parse(body || '{}');
+          const lpDir = path.join(root, '.ppcio', 'loops');
+          fs.mkdirSync(lpDir, { recursive: true });
+          const cfgPath = path.join(lpDir, 'config.json');
+          const cur = readJsonSafe(cfgPath) || { role: 'solo', account_count: 1, autonomy_level: 1, weekly_ai_run_cap: 15, enabled_loops: ROLE_META.solo.defaultLoops };
+          if (['solo', 'in_house', 'agency'].includes(p.role)) cur.role = p.role;
+          if (typeof p.website === 'string') cur.website = p.website.trim().slice(0, 240);
+          cur.updated_at = new Date().toISOString();
+          fs.writeFileSync(cfgPath, JSON.stringify(cur, null, 2) + '\n', 'utf8');
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, config: cur }));
+        } catch (err) {
+          res.writeHead(400); res.end(String(err.message || err));
+        }
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && parsed.pathname === '/api/connectors/save') {
+      readBody(req, (body) => {
+        try {
+          const p = JSON.parse(body || '{}');
+          const prov = String(p.provider || '');
+          const f = p.fields || {};
+          let args = null;
+          if (prov === 'shopify' && f.shop_domain && f.access_token) args = ['save-shopify', '--shop-domain', f.shop_domain, '--access-token', f.access_token];
+          else if (prov === 'stripe' && f.api_key) args = ['save-stripe', '--api-key', f.api_key];
+          else if (prov === 'meta' && f.ad_account_id && f.access_token) args = ['save-meta', '--ad-account-id', f.ad_account_id, '--access-token', f.access_token];
+          else if (prov === 'clarity' && f.api_token) args = ['save-clarity', '--api-token', f.api_token];
+          else if (prov === 'hubspot' && f.access_token) args = ['save-hubspot', '--access-token', f.access_token];
+          else if (prov === 'calendar' && f.ics_url) args = ['save-calendar', '--ics-url', f.ics_url];
+          else if (prov === 'webhook' && f.webhook_url) args = ['save-webhook', '--webhook-url', f.webhook_url];
+          if (!args) { res.writeHead(400); res.end('Please fill in all required fields.'); return; }
+          const out = execFileSync('python3', [CONNECTORS_PY, ...args], { timeout: 8000, encoding: 'utf8' });
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(out);
+        } catch (err) {
+          res.writeHead(400); res.end(String(err.message || err));
+        }
+      });
       return;
     }
 

@@ -2,9 +2,13 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.20 (01 Dec 2026)
+
+- Universal workflow harness core (reporting + audit + standalone memory safety locks), Visual 10-System Map, 3-click setup, in-browser live connections, ? metric explainers, and 1-click System Health Check
+
 ## 0.10.19 (29 Nov 2026)
 
-- Unified live release: 1-click Google Ads browser sign-in, guarded live push + undo snapshots, Meta/Shopify/Stripe/Clarity/CRM/Calendar connectors, smart-cadence competitor diff, full morning orchestrator ($0 daily math), Live Connections + Budget Simulator Studio tabs, and Account Book
+- Account book runs with the kit's own Node.js
 
 ## 0.10.18 (29 Nov 2026)
 
