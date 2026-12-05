@@ -1,6 +1,8 @@
 // node licence.cjs <command>: the PPC.io licence, checked on this computer.
 //   status            prints PRO, TEAM or FREE (and the end date)
-//   unlock <key>      checks a key and saves it in ~/.ppcio/key
+//   link [wait]       links this machine to the buyer's account (no key to copy), then as unlock
+//   unlock <key>      checks a key, saves it in ~/.ppcio/key and downloads the Pro skills and the library
+//   pro [skill] [--dir] puts the full Pro skills in place of their stubs; prints PRO: <SKILL.md> or LOCKED
 //   need <part> [site] exits 0 when this part may run, or prints LOCKED and exits 4
 //
 // A key is "PPCIO-<data>.<signature>". The data is {p: plan, i: key id, x: end date}.
@@ -10,11 +12,19 @@
 //
 // The free version runs the first look and the audit on one website. Each part
 // below needs a licence. A key past its end date counts as FREE.
+//
+// The Pro skills (plugins/ppcio/tiers.json) are not in the public plugin. It holds a
+// short stub for each one, and pro.json names the file of full skills for this version.
+// A Pro key downloads that file once into ~/.ppcio/pro, then the full skills go in
+// place of the stubs, beside the free skills, so every path between skills works.
+// A plugin update brings the stubs back; the next run puts the saved copy back with
+// no download.
 const fs = require('fs'); const path = require('path'); const os = require('os'); const crypto = require('crypto');
 const PUB = 'MCowBQYDK2VwAyEA2erlSOQpdU273OBr6YmXu32Set9UjsLTo9pppk2JU5o=';
 const HOME = process.env.PPCIO_HOME || path.join(os.homedir(), '.ppcio');
 const KEYFILE = path.join(HOME, 'key'); const SITES = path.join(HOME, 'free-site');
 const PAID = { build: 'the page build and the style library', library: 'the full style library', agency: 'agency mode (many clients at once)', review: 'the review screen', pack: 'the go-live pack' };
+const BUY = 'Get it at https://ppc.io/pro. After you pay, say "link this machine" here.';
 
 function check(key) {
   const m = String(key || '').trim().match(/^PPCIO-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
@@ -30,7 +40,7 @@ const plan = r => r.ok ? String(r.d.p || 'pro').toUpperCase() : 'FREE';
 
 
 // The full library: the server checks the key and answers a link that lasts 10 minutes.
-const SERVER = process.env.PPCIO_SERVER || 'https://postclick.ppc.io';
+const SERVER = process.env.PPCIO_SERVER || 'https://account.ppc.io';
 async function fetchWithRetry(url, init, tries = 2, timeoutMs = 45000) {
   let lastErr;
   for (let i = 0; i < tries; i++) {
@@ -62,6 +72,136 @@ async function getLibrary(key) {
   console.log(`LIBRARY: the full style library is ready (${n} pages).`);
 }
 
+// The Pro skills.
+const SKILLS = path.resolve(__dirname, '../..');
+const PRO_JSON = path.join(SKILLS, '..', 'pro.json');
+const PRO_MARK = '<!-- ppcio-pro-stub -->';
+const PRO_HOME = path.join(HOME, 'pro');
+const PRO_RE = /^pro\/pro-skills-[0-9a-f]{12}\.tar\.gz$/;
+const skillText = (s) => { try { return fs.readFileSync(path.join(SKILLS, s, 'SKILL.md'), 'utf8'); } catch (e) { return ''; } };
+const isFull = (s) => { const t = skillText(s); return t !== '' && !t.includes(PRO_MARK); };
+const placedFrom = (s) => { try { return fs.readFileSync(path.join(SKILLS, s, '.pro-object'), 'utf8').trim(); } catch (e) { return ''; } };
+// A stub, a missing folder, or a full skill placed from an older Pro file. A full skill
+// with no .pro-object came with this copy (the private repo) and is never replaced.
+const needsPlace = (s, object) => !isFull(s) || (placedFrom(s) !== '' && placedFrom(s) !== object);
+function proInfo() {
+  try { const j = JSON.parse(fs.readFileSync(PRO_JSON, 'utf8')); return PRO_RE.test(j.object) && Array.isArray(j.skills) ? j : null; } catch (e) { return null; }
+}
+async function proFile(key, object) {
+  const file = path.join(PRO_HOME, path.basename(object));
+  if (fs.existsSync(file)) return file;
+  const res = await fetchWithRetry(`${SERVER}/api/public/ppcio/pro`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, object }) }, 2, 20000);
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 403) throw new Error('the server did not accept this key. Check you copied the whole PPCIO-... key from your email.');
+  if (res.status === 429) throw new Error('this key downloaded PPC.io too many times this month. Email support@ppc.io');
+  if (!res.ok || !j.url) throw new Error(`the Pro server answered ${res.status}`);
+  const dl = await fetchWithRetry(j.url, {}, 2, 60000); if (!dl.ok) throw new Error(`the download answered ${dl.status}`);
+  fs.mkdirSync(PRO_HOME, { recursive: true });
+  fs.writeFileSync(file + '.part', Buffer.from(await dl.arrayBuffer())); fs.renameSync(file + '.part', file);
+  for (const f of fs.readdirSync(PRO_HOME)) if (f !== path.basename(file) && f.startsWith('pro-skills-')) fs.rmSync(path.join(PRO_HOME, f), { force: true });
+  return file;
+}
+function placePro(file, info) {
+  const tmp = fs.mkdtempSync(path.join(SKILLS, '.pro-'));
+  try {
+    require('child_process').execFileSync('tar', ['-xzf', file, '-C', tmp], { stdio: 'ignore' });
+    for (const s of info.skills) {
+      const t = (() => { try { return fs.readFileSync(path.join(tmp, s, 'SKILL.md'), 'utf8'); } catch (e) { return ''; } })();
+      if (!t || t.includes(PRO_MARK)) throw new Error(`the Pro file has no full ${s} skill`);
+    }
+    for (const s of info.skills) {
+      if (!needsPlace(s, info.object)) continue;
+      fs.writeFileSync(path.join(tmp, s, '.pro-object'), info.object + '\n');
+      fs.rmSync(path.join(SKILLS, s), { recursive: true, force: true });
+      // Two runs at once: the other one may have put this skill in place first.
+      try { fs.renameSync(path.join(tmp, s), path.join(SKILLS, s)); } catch (e) { if (needsPlace(s, info.object)) throw e; }
+    }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+// pro [skill] [--dir] [--offline]: 0 when the skill (or every Pro skill) is in place, 4 LOCKED, 1 failed.
+// --dir prints only the folder (for kit.sh book). --offline never downloads and prints nothing (kit.sh setup).
+async function runPro(name, { dir = false, offline = false } = {}) {
+  const say = (line) => { if (!offline) (dir ? console.error : console.log)(line); };
+  const done = () => { if (name) console.log(dir ? path.join(SKILLS, name) : `PRO: ${path.join(SKILLS, name, 'SKILL.md')}`); else say(`PRO SKILLS: all ${info.skills.length} Pro skills are ready.`); return 0; };
+  if (name && !/^[a-z0-9-]+$/.test(name)) { say('Usage: licence.cjs pro [skill] [--dir]'); return 1; }
+  const info = proInfo();
+  if (!info) {
+    // No pro.json: this copy holds every skill in full (the private repo), or it is broken.
+    if (name ? isFull(name) : true) { if (name) console.log(dir ? path.join(SKILLS, name) : `PRO: ${path.join(SKILLS, name, 'SKILL.md')}`); return 0; }
+    say('PRO NOT DOWNLOADED: this copy of PPC.io has no pro.json. Update PPC.io, then try again.'); return 1;
+  }
+  if (name && !info.skills.includes(name)) { if (isFull(name)) return done(); say(`PRO NOT DOWNLOADED: ${name} is not a PPC.io skill.`); return 1; }
+  const todo = info.skills.filter((s) => needsPlace(s, info.object));
+  if (!todo.length) return done();
+  const r = saved();
+  if (!r.ok) { say(`LOCKED: ${name ? `the ${name} skill comes` : 'the Pro skills come'} with PPC.io Pro. ${BUY}`); return 4; }
+  if (offline && !fs.existsSync(path.join(PRO_HOME, path.basename(info.object)))) return 0;
+  try { placePro(await proFile(fs.readFileSync(KEYFILE, 'utf8').trim(), info.object), info); }
+  catch (e) { say(`PRO NOT DOWNLOADED: ${e.message}. Everything else works now.`); return 1; }
+  return done();
+}
+
+// Link this machine: no key to copy. The kit asks postclick for a short code and a page link.
+// The buyer signs in on that page (Google or an emailed code) and clicks Link this machine.
+// "link wait" then gets this machine's own key: the licence with a machine id in it ("m").
+// The account page lists each machine and removes it; a removed machine gets 403 on downloads.
+const PENDING = path.join(HOME, 'link-pending.json');
+const machineName = () => {
+  let n = os.hostname().replace(/\.local$/, '');
+  try { if (process.platform === 'darwin') n = require('child_process').execFileSync('scutil', ['--get', 'ComputerName'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || n; } catch (e) {}
+  return n.replace(/[^\p{L}\p{N} '\u2019._-]/gu, '').slice(0, 60) || 'This computer';
+};
+function openPage(url) {
+  if (process.env.PPCIO_NO_OPEN) return false;
+  const cp = require('child_process');
+  const [bin, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd.exe', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  try { const r = cp.spawnSync(bin, args, { stdio: 'ignore', timeout: 5000 }); return r.status === 0; } catch (e) { return false; }
+}
+async function linkStart() {
+  const res = await fetchWithRetry(`${SERVER}/api/public/ppcio/link-start`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: machineName() }) }, 2, 20000);
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 429) throw new Error('too many link requests from this network. Try again in an hour');
+  if (!res.ok || !j.code || !j.url || !j.poll) throw new Error(`the PPC.io server answered ${res.status}`);
+  fs.mkdirSync(HOME, { recursive: true });
+  const opened = openPage(j.url);
+  fs.writeFileSync(PENDING, JSON.stringify({ poll: j.poll, code: j.code, url: j.url, opened, waited: false, until: Date.now() + (j.expires_in || 900) * 1000 }) + '\n', { mode: 0o600 });
+  console.log(`LINK: ${j.url}`);
+  console.log(`CODE: ${j.code}`);
+  console.log(opened ? 'OPENED: the page is open in the browser.' : 'NOT OPENED: give them the link to open.');
+  // The buyer sees nothing until the AI app says it: send the message first, then wait.
+  console.log('SEND THIS MESSAGE NOW, before you run "kit.sh link wait" (they cannot click until they see it):');
+  console.log(linkMessage(j.url, j.code, opened));
+}
+const linkMessage = (url, code, opened) =>
+  `**One click turns on PPC.io Pro.** ${opened ? `I opened a page in your browser (or open ${url})` : `Open this page: ${url}`}. Sign in with the email you paid with, check it shows the code **${code}**, and click **Link this machine**.`;
+async function linkWait(seconds) {
+  let p; try { p = JSON.parse(fs.readFileSync(PENDING, 'utf8')); } catch (e) { console.log('NOT LINKED: no link was started on this machine. Run: kit.sh link'); return 1; }
+  // AI apps often chain "link" and "link wait" with no chat message between them. When no page
+  // opened, the buyer has seen no link yet, so the first wait is short and WAITING carries the message.
+  if (!p.opened && !p.waited && seconds === null) seconds = 20;
+  if (seconds === null) seconds = 100;
+  if (!p.waited) { p.waited = true; try { fs.writeFileSync(PENDING, JSON.stringify(p) + '\n', { mode: 0o600 }); } catch (e) {} }
+  const end = Date.now() + seconds * 1000;
+  for (;;) {
+    let res, j = {};
+    try {
+      res = await fetchWithRetry(`${SERVER}/api/public/ppcio/link-poll`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ poll: p.poll }) }, 2, 15000);
+      j = await res.json().catch(() => ({}));
+    } catch (e) { res = { status: 0 }; }
+    if (res.status === 200 && j.status === 'linked' && check(j.key).ok) {
+      fs.writeFileSync(KEYFILE, j.key.trim() + '\n', { mode: 0o600 }); fs.rmSync(PENDING, { force: true });
+      console.log(`LINKED: this machine (${j.name || machineName()}) now has PPC.io Pro, for life. Every agent, every website, the full style library and agency mode.`);
+      await runPro(null);
+      await getLibrary(j.key.trim()).catch((e) => console.log(`LIBRARY NOT DOWNLOADED: ${e.message}. Run "kit.sh library update" later. Everything else works now.`));
+      return 0;
+    }
+    if (res.status === 410 || res.status === 404) { fs.rmSync(PENDING, { force: true }); console.log('EXPIRED: the link ran out (15 minutes) or was used. Run: kit.sh link'); return 1; }
+    if (res.status === 403) { fs.rmSync(PENDING, { force: true }); console.log(`NOT LINKED: ${j.error === 'too_many_machines' ? 'this licence already has 5 machines. Remove one on the account page, then run kit.sh link' : 'the account has no PPC.io Pro'}.`); return 1; }
+    if (Date.now() >= end) { console.log(`WAITING: not linked yet. Send this message now, then end your turn. When they say they clicked, run: kit.sh link wait`); console.log(linkMessage(p.url, p.code, p.opened)); return 3; }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+}
+
 const [cmd, a, b] = process.argv.slice(2);
 if (cmd === 'status') {
   const r = saved();
@@ -70,11 +210,24 @@ if (cmd === 'status') {
   const r = check(a);
   if (!r.ok) { console.log(`NOT UNLOCKED: ${r.why}`); process.exit(1); }
   fs.mkdirSync(HOME, { recursive: true }); fs.writeFileSync(KEYFILE, a.trim() + '\n', { mode: 0o600 });
-  console.log(`UNLOCKED: PPC.io ${plan(r) === 'TEAM' ? 'Team' : 'Pro'}${r.d.x ? ` until ${r.d.x}` : ', for life'}. Everything is open: every website, the page build, the full style library and agency mode.`);
-  getLibrary(a.trim()).then(() => {}, (e) => console.log(`LIBRARY NOT DOWNLOADED: ${e.message}. Run "kit.sh library update" later. Everything else works now.`));
+  console.log(`UNLOCKED: PPC.io ${plan(r) === 'TEAM' ? 'Team' : 'Pro'}${r.d.x ? ` until ${r.d.x}` : ', for life'}. Everything is open: every agent, every website, the full style library and agency mode.`);
+  (async () => {
+    await runPro(null);
+    await getLibrary(a.trim()).catch((e) => console.log(`LIBRARY NOT DOWNLOADED: ${e.message}. Run "kit.sh library update" later. Everything else works now.`));
+  })();
+} else if (cmd === 'link') {
+  // link: start (prints LINK, CODE). link wait [seconds]: waits for the click (default 100 s, under a 2-minute tool limit).
+  const r = saved();
+  if (a !== 'wait' && r.ok && r.d.m) { console.log(`LINKED: this machine already has PPC.io ${plan(r) === 'TEAM' ? 'Team' : 'Pro'}.`); process.exit(0); }
+  (a === 'wait' ? linkWait(b ? Math.min(Math.max(Number(b) || 100, 1), 600) : null) : linkStart().then(() => 0))
+    .then((code) => process.exit(code))
+    .catch((e) => { console.log(`NOT LINKED: ${e.message}. Try again in a minute.`); process.exit(1); });
+} else if (cmd === 'pro') {
+  const args = process.argv.slice(3);
+  runPro(args.find((x) => !x.startsWith('--')), { dir: args.includes('--dir'), offline: args.includes('--offline') }).then((code) => process.exit(code));
 } else if (cmd === 'library') {
   const r = saved();
-  if (!r.ok) { console.log('LOCKED: the full style library comes with the PPC.io licence. Get it at https://ppc.io, then paste the key here.'); process.exit(4); }
+  if (!r.ok) { console.log(`LOCKED: the full style library comes with PPC.io Pro. ${BUY}`); process.exit(4); }
   getLibrary(fs.readFileSync(KEYFILE, 'utf8').trim()).catch((e) => { console.log(`LIBRARY NOT DOWNLOADED: ${e.message}`); process.exit(1); });
 } else if (cmd === 'need') {
   const r = saved();
@@ -87,11 +240,11 @@ if (cmd === 'status') {
     let first = ''; try { first = fs.readFileSync(SITES, 'utf8').trim(); } catch (e) {}
     if (!first) { fs.mkdirSync(HOME, { recursive: true }); fs.writeFileSync(SITES, host + '\n'); process.exit(0); }
     if (first === host) process.exit(0);
-    console.log(`LOCKED: the free version audits one website (${first}). Auditing ${host} needs the PPC.io licence. Get it at https://ppc.io, then paste the key here.`);
+    console.log(`LOCKED: the free version audits one website (${first}). Auditing ${host} needs PPC.io Pro. ${BUY}`);
     process.exit(4);
   }
-  console.log(`LOCKED: ${PAID[a] || a} comes with the PPC.io licence. Get it at https://ppc.io, then paste the key here.`);
+  console.log(`LOCKED: ${PAID[a] || a} comes with PPC.io Pro. ${BUY}`);
   process.exit(4);
 } else {
-  console.log('Commands: status | unlock <key> | library | need <part> [site]');
+  console.log('Commands: status | link [wait] | unlock <key> | library | pro [skill] [--dir] | need <part> [site]');
 }

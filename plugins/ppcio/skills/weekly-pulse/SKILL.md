@@ -14,7 +14,8 @@ A great Monday PPC review takes 5 minutes: form a sharp hypothesis about **what 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
 - Check if a local `landing-pages/*/context.md` exists first for target CPA/ROAS, monthly budget, and Brand vs. Non-Brand rules.
 - **Zero fabrication:** Never invent missing 4-week baselines, industry benchmarks, or conversion rates; mark missing comparison data plainly and compute exact numbers via the bundled script.
-- Ask in one line if data is missing: *"In Google Ads, open Campaigns segmented by Day (last 35 days, or last 14 days minimum), include Cost, Clicks, Conversions, Conv. value, and Cost / conv., Download .csv and drop it here. Or ask me to connect Google Ads via `connect-data-sources`."*
+- When the account is connected live (`data/live/<account>/campaigns_daily.csv` from `connect-data-sources`), pull it fresh first (`python3 "${CLAUDE_SKILL_DIR}/../connect-data-sources/scripts/google_ads_sync.py" pull --out-dir data/live`, or `pull-bridge` for the script bridge), pass that file as `--daily` and ask for nothing.
+- Ask in one line only when there is no live data: *"Connect Google Ads once, read-only, and I pull this myself every Monday. Or open Campaigns segmented by Day in Google Ads (last 35 days, or 14 at least) with Cost, Clicks, Conversions, Conv. value and Cost / conv., download the .csv and drop it here."*
 - **Run the deterministic triple-window weekly triage engine first:**
   `python3 "${CLAUDE_SKILL_DIR}/scripts/weekly_triage.py" --daily <daily.csv> --brand "<brand regex>" [--target-cpa <CPA>]`
   It compares This Week vs. Last Week vs. 4-Week Avg (Non-Brand separated), runs Poisson quiet-day checks, filters `expected_leads < 2` noise, isolates CPC vs. CVR levers, and prints the `PROTECT` list.

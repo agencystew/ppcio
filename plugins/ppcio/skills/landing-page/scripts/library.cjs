@@ -8,6 +8,8 @@
 const fs = require('fs'); const path = require('path');
 // The full library downloads with the licence into ~/.ppcio/library. Without it, the free library in the plugin.
 const FULL = path.join(process.env.PPCIO_HOME || path.join(require('os').homedir(), '.ppcio'), 'library');
+// The Pro design system's colours and font (core/pro_ui.py), put last in each page's style.
+const PRO_ALIAS = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../../../core/pro-ui-alias.css'), 'utf8'); } catch (e) { return ''; } })();
 const LIB = fs.existsSync(path.join(FULL, 'index.json')) ? FULL : path.join(__dirname, '..', 'library');
 const load = f => JSON.parse(fs.readFileSync(path.join(LIB, f), 'utf8'));
 const abs = f => path.join(LIB, f);
@@ -87,7 +89,7 @@ figcaption{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;paddin
 figcaption b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--p);color:#fff;font-size:20px;font-weight:800}
 h2{font-size:19px;font-weight:700;margin:0 0 4px;line-height:1.25}figcaption p{margin:0;color:var(--g500);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){figure{transition:none}}
-</style><div class="w"><h1>Pick the look for your page</h1><p class="sub">Tell me the number. <b>I build your page in that look</b>, with your logo, colours, photos and words.</p><div class="grid">${cards}</div></div></html>`;
+${PRO_ALIAS}</style><div class="w"><h1>Pick the look for your page</h1><p class="sub">Tell me the number. <b>I build your page in that look</b>, with your logo, colours, photos and words.</p><div class="grid">${cards}</div></div></html>`;
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, html);
   console.log(`Wrote ${path.resolve(out)} with ${pick.length} styles:`);
   pick.forEach((p, i) => { console.log(`\n${i + 1}.`); page(p); });

@@ -135,6 +135,30 @@ const META_LINES = [
       // design, and the pixel seam check below covers a real line.)
       out.ids = [...document.querySelectorAll('[id],a[name]')].map(e => e.id || e.getAttribute('name'));
       out.hrefs = [...document.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href') || '', t: (a.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30) }));
+      // 1 Dec blind test (Goettl): 2 of 3 pages had no form, so "Book now" left the page. A booking tool shown
+      // inside the page (an iframe) counts as a form.
+      out.bookEmbed = [...document.querySelectorAll('iframe[src]')].some(f => vis(f) && f.getBoundingClientRect().height >= 300 && /calendly|acuity|servicetitan|housecall|jobber|schedul|booking|appointment|book/i.test(f.src));
+      // 1 Dec (Goettl, phone): a city line "Phoenix · Tucson · Las Vegas" wrapped and left a dot at the start
+      // of a line. A separator must never start or end a line.
+      { const SEP = /^[·•|\/–]$/; const stray = []; const line = rc => Math.round(rc.top + rc.height / 2);
+        const tw4 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (tw4.nextNode() && stray.length < 4) { const n = tw4.currentNode; const t = n.textContent; const el = n.parentElement; if (!el || !vis(el) || el.closest('script,style,noscript')) continue;
+          const rectAt = i => { const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); return [...rg.getClientRects()].find(x => x.width > 0) || null; };
+          for (let i = 0; i < t.length; i++) { if (!SEP.test(t[i]) || !/\s/.test(t[i - 1] || ' ') || !/\s/.test(t[i + 1] || ' ')) continue; if (i === 0 && !t.slice(1).trim()) continue;
+            let a = i - 1; while (a >= 0 && /\s/.test(t[a])) a--; let z = i + 1; while (z < t.length && /\s/.test(t[z])) z++; if (a < 0 || z >= t.length) continue;
+            const s = rectAt(i), pa = rectAt(a), nz = rectAt(z); if (!s || !pa || !nz) continue;
+            if (line(s) !== line(pa) || line(s) !== line(nz)) { stray.push(`"${t.replace(/\s+/g, ' ').trim().slice(0, 60)}"`); break; } } }
+        // A separator in its own element (<span>·</span>) between two words.
+        for (const e of document.querySelectorAll('body *')) { if (stray.length >= 4) break; if (e.children.length || !SEP.test((e.textContent || '').trim()) || !vis(e)) continue;
+          const pv = e.previousElementSibling, nx = e.nextElementSibling; if (!pv || !nx || !vis(pv) || !vis(nx)) continue; const s = e.getBoundingClientRect();
+          if (Math.abs(line(s) - line(nx.getBoundingClientRect())) > 4 || Math.abs(line(s) - line(pv.getBoundingClientRect())) > 4) stray.push(`"${(e.parentElement.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60)}"`); }
+        out.stray = [...new Set(stray)]; }
+      // 1 Dec: the one idea of its own below the hero (build-lean.md rule 14). The section that carries it has
+      // data-own-idea="<the fact it is built on>".
+      { const own = [...document.querySelectorAll('[data-own-idea]')]; out.ownIdea = own.map(e => { const rc = e.getBoundingClientRect();
+          const kids = [...e.querySelectorAll('*')].filter(k => k.parentElement && k.parentElement.children.length >= 3); const sets = new Map();
+          for (const k of kids) { const key = k.parentElement; if (!sets.has(key)) { const g = {}; [...key.children].filter(vis).forEach(c => { const kk = c.tagName + '.' + ((typeof c.className === 'string' && c.className.trim().split(/\s+/)[0]) || ''); g[kk] = (g[kk] || 0) + (c.getBoundingClientRect().height >= 80 && (c.innerText || '').trim() ? 1 : 0); }); sets.set(key, Math.max(0, ...Object.values(g))); } }
+          return { fact: e.getAttribute('data-own-idea') || '', top: Math.round(rc.top + scrollY), h: Math.round(rc.height), text: (e.innerText || '').replace(/\s+/g, ' ').trim(), cards: Math.max(0, ...sets.values()), label: (e.querySelector('h2,h3') || e).innerText.replace(/\s+/g, ' ').trim().slice(0, 50) }; }); }
       const h1 = document.querySelector('h1'); out.h1 = h1 ? parseFloat(getComputedStyle(h1).fontSize) : 0;
       const ps = [...document.querySelectorAll('p')].filter(vis).map(p => parseFloat(getComputedStyle(p).fontSize)).sort((a, b) => a - b); out.body = ps.length ? ps[Math.floor(ps.length / 2)] : 0;
       return out; });
@@ -317,6 +341,40 @@ const META_LINES = [
       if (known.length) for (const m of r.bodyText.matchAll(/(?<![\d$])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g)) { if (!known.some(k => same(k, dig(m[0])))) badTel.add(`the page shows the number ${m[0].trim()}, which is not on their live page (${known.join(', ')})`); }
       [...badTel].slice(0, 4).forEach(x => faults.push(`laptop: ${x}. Use their number, or write the number the owner gave you in plan.md as "Phone: <number>"`));
       if (!known.length && telLinks.length) notes.push(`laptop: the page has call links (${[...new Set(telLinks.map(h => h.href))].slice(0, 2).join(', ')}) but their live page shows no phone number. Check the number with the owner before it goes live`);
+      // 1 Dec blind test, 4 checks.
+      // (a) A form. A page for a business that takes enquiries needs a form (or a booking tool inside the page),
+      // not only a phone number and a button to another page. Only a page that sells online may leave it out.
+      if (!r.leadForms && !r.bookEmbed && !/^\W*no form:\s*(?:online shop|shop|checkout|e-?commerce|buy online)/im.test(planText)) faults.push('laptop: the page has no form. A buyer who will not call must be able to ask for a visit or a quote here, without leaving the page: add a short form (name, phone, what they need, and their zip or city when they serve several places) beside the strongest proof, near the top and again where a buyer decides. "Book online" may stay as a second way in. Only a page that sells online may leave the form out (plan.md: "No form: online shop")');
+      // (b) Their spelling. A US business writes "license", not "licence" (1 Dec, Goettl).
+      const siteText = (() => { const rd = f => { try { return fs.readFileSync(path.join(SITE, f), 'utf8'); } catch (e) { return ''; } };
+        let t = rd('inputs/site-page-text.md') + '\n' + rd('inputs/site-page-text-phone.md') + '\n' + rd('live-parts.json') + '\n' + rd('inputs/text-nodes.json') + '\n' + rd('inputs/live.html').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
+        try { for (const f of fs.readdirSync(path.join(SITE, 'inputs', 'pages'))) t += '\n' + rd(path.join('inputs', 'pages', f)); } catch (e) {}
+        return t.replace(/&nbsp;|\s+/g, ' '); })();
+      const usSite = /^en-us\b/i.test(sf.lang || '') || known.some(k => k.length === 10 || (k.length === 11 && k[0] === '1')) || /\b(?:AZ|NV|TX|CA|FL|NC|SC|GA|VA|NY|OH|PA|IL|CO|WA|OR|TN|AL|MD|NJ|MA|MI|MN|MO|IN|WI|KY|LA|OK|UT|IA|KS|AR|MS|NM|NE|ID|WV|NH|ME|RI|DE|MT|SD|ND|AK|HI|VT|CT|DC)\s+\d{5}\b/.test(siteText);
+      if (usSite) { const UK = { licence: 'license', licences: 'licenses', colour: 'color', colours: 'colors', favourite: 'favorite', centre: 'center', centres: 'centers', honour: 'honor', neighbour: 'neighbor', neighbours: 'neighbors', neighbourhood: 'neighborhood', labour: 'labor', organise: 'organize', organised: 'organized', metre: 'meter', metres: 'meters', programme: 'program', cheque: 'check', enquiry: 'inquiry', enquiries: 'inquiries', enquire: 'inquire', catalogue: 'catalog', mould: 'mold', aluminium: 'aluminum', storey: 'story', tyre: 'tire', tyres: 'tires', grey: 'gray', practise: 'practice', specialised: 'specialized', prioritise: 'prioritize', apologise: 'apologize', realise: 'realize', recognised: 'recognized', minimise: 'minimize', analyse: 'analyze', fibre: 'fiber', behaviour: 'behavior' };
+        const hitsUK = [...new Set((r.bodyText.match(new RegExp(`\\b(?:${Object.keys(UK).join('|')})\\b`, 'gi')) || []).map(x => x.toLowerCase()))].filter(w => !new RegExp(`\\b${w}\\b`, 'i').test(siteText));
+        if (hitsUK.length) faults.push(`laptop: British spelling on a US business's page: ${hitsUK.map(w => `"${w}" (write "${UK[w]}")`).join(', ')}. Use their spelling: US English`); }
+      // (c) Every rating comes from their own site. 1 Dec (Baker Roofing): "4.8 from 748 reviews on GAF", 4 times,
+      // and their site shows no rating at all. A rating found only off their site goes to the owner, not the page.
+      { const rate = /(?:\b([1-5][.,]\d)\b(?=[^.\n]{0,40}(?:★|stars?\b|rating|rated|reviews?\b|google|yelp|bbb|facebook|out of 5))|(?:★+|stars?|rating|rated)\D{0,20}\b([1-5][.,]\d)\b)/gi;
+        const found = new Map(); for (const m of r.bodyText.matchAll(rate)) { const v = (m[1] || m[2]).replace(',', '.'); if (!found.has(v)) found.set(v, r.bodyText.slice(Math.max(0, m.index - 30), m.index + 60).replace(/\s+/g, ' ').trim()); }
+        for (const [v, ctx] of found) { const onSite = new RegExp(`(?<![\\d.])${v.replace('.', '[.,]')}(?![\\d])`).test(siteText); if (!onSite) faults.push(`laptop: the page shows the rating ${v} ("${ctx}"), and their own site never shows it. Every rating on the page must be one their site shows. Take it off the page; facts.md "## Outside proof" keeps it for the owner, who can add it to their site first`); } }
+      // (d) One idea of its own below the hero, made from a fact only this business has (build-lean.md rule 14).
+      if (!VA) { const oi = r.ownIdea || []; const fold = 900;
+        const factsText = (() => { try { return fs.readFileSync(path.join(SITE, 'facts.md'), 'utf8'); } catch (e) { return ''; } })().replace(/\s+/g, ' ');
+        const nrm = t => t.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9$%' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!oi.length) faults.push('laptop: no section carries an idea of its own. Below the hero, the page runs the usual stack (review cards, steps, offer cards, FAQ) that every competitor has. Turn one section into an idea only this business could show, built from one fact in facts.md (the way a "$0 work order" card turned a free visit into something a buyer remembers), and mark it with data-own-idea="<that fact, word for word>"');
+        else if (oi.length > 1) faults.push(`laptop: ${oi.length} sections carry data-own-idea; mark the one strongest idea only`);
+        else { const o = oi[0]; const fw = nrm(o.fact).split(' ').filter(Boolean); const src = nrm(factsText + ' ' + siteText); const txt = nrm(o.text);
+          const grams = n => { const g = []; for (let i = 0; i + n <= fw.length; i++) g.push(fw.slice(i, i + n).join(' ')); return g; };
+          const nums = (o.fact.match(/\$?\d[\d,.]*%?/g) || []);
+          const inFacts = fw.length >= 4 ? grams(4).some(g => src.includes(g)) : nums.some(n => src.includes(nrm(n)));
+          const onPage = nums.some(n => txt.includes(nrm(n))) || grams(3).some(g => txt.includes(g));
+          if (o.top < fold) faults.push(`laptop: the own idea ("${o.label}") sits in the first screen. The hero has its own job: the idea goes below it, where the template stack would be`);
+          if (!inFacts) faults.push(`laptop: data-own-idea="${o.fact.slice(0, 80)}" is not a fact from facts.md or their site. Name the fact the idea is built on, word for word`);
+          else if (!onPage) faults.push(`laptop: the own idea ("${o.label}") does not show its fact ("${o.fact.slice(0, 60)}") on the page. The buyer must see the fact itself`);
+          if (o.h < 240) faults.push(`laptop: the own idea ("${o.label}") is ${o.h}px tall: a small card is not an idea a buyer remembers. Give it a section of its own`);
+          if (o.cards >= 3) faults.push(`laptop: the own idea ("${o.label}") is a set of ${o.cards} like cards, the template it must replace. Make it one thing: a document, a map, a timeline, a receipt, a photo with the fact on it`); } }
       // (3) Web links. A link to a site their live page never links to may be made up: a note. A link that
       // answers 404, or a host that does not exist, is a fault. Each address is fetched once a day
       // (.links-checked.json). No network, or any other answer, passes.
@@ -347,6 +405,7 @@ const META_LINES = [
       if (weight > 4 * 1048576) faults.push(`laptop: the page and its files weigh ${mb(weight)} MB, and over 4 MB loads slowly on a phone signal. The biggest: ${files.slice(0, 3).map(([s, f]) => `${f} (${mb(s)} MB)`).join(', ')}. Save each photo at the width it shows (1600 px or less) as .webp`);
     }
     if (r.overflow > 2) faults.push(`${name}: page is ${r.overflow}px wider than the screen`);
+    (r.stray || []).slice(0, 3).forEach(x => faults.push(`${name}: a separator (· • | /) starts or ends a line when the text wraps: ${x}. Put each item in its own element with a gap (display: flex; flex-wrap: wrap; gap), or keep each item and its separator together (white-space: nowrap)`));
     if (name === 'laptop' && r.body && r.body < 17) faults.push(`laptop: body text median is ${r.body}px (17px or more)`);
     if (name === 'laptop' && fs.existsSync(near('brand.md'))) {
       await p.addStyleTag({ content: 'img,video,picture,svg image{visibility:hidden!important} *{background-image:none!important}' });
@@ -377,6 +436,19 @@ const META_LINES = [
       if (line) console.log(line);
       fs.unlinkSync(shot); }
     await p.close(); }
+  // 1 Dec: the page with their own tags on it, as it will run live: a chat bubble or pop-up from their tag
+  // manager must not cover the headline, the form or the call button (widgets.cjs).
+  try { const W = require(path.join(__dirname, 'widgets.cjs'));
+    for (const [name, vp] of [['phone', { width: 390, height: 844 }], ['laptop', { width: 1440, height: 900 }]]) {
+      const res = await W.check(b, { html, file: tmp, SITE, name, viewport: vp }); res.faults.forEach(f => faults.push(f)); res.notes.forEach(n => notes.push(n)); if (!res.ran) break; }
+  } catch (e) { notes.push('the check with their tags did not run (' + String((e && e.message) || e).slice(0, 80) + ')'); }
+  // 4 Dec: contrast, keyboard focus, sticky broken by overflow-x, text hidden until a script runs,
+  // button labels that wrap on a phone, and motion with no reduced-motion rule (a11y.cjs). Hallmark's
+  // linter found these on 7 of 7 recent builds; this guard named none of them.
+  try { const A = require(path.join(__dirname, 'a11y.cjs'));
+    for (const [name, vp] of [['laptop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
+      const res = await A.check(b, { file: tmp, name, viewport: vp }); res.faults.forEach(f => faults.push(f)); res.notes.forEach(n => notes.push(n)); }
+  } catch (e) { notes.push('the access check did not run (' + String((e && e.message) || e).slice(0, 80) + ')'); }
   await b.close(); fs.unlinkSync(tmp);
   // Review 14, K5 (21 Nov): the marks of an AI-made page, by the old
   // builder's own scan (slop.cjs, built from the worker's slop.ts), on the
@@ -450,7 +522,7 @@ const META_LINES = [
       const key = f => f.replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
       // These block even when their live page has them: the page must work on a phone, show its photos,
       // show the main button on the first phone screen, send its form, and call their real number.
-      const MUST = /wider than the screen|broken image|no filled main button|opens the mail app|sends nothing|goes to https?:|use their number/i;
+      const MUST = /wider than the screen|broken image|no filled main button|opens the mail app|sends nothing|goes to https?:|use their number|the page has no form|their tags add|British spelling|the page shows the rating/i;
       const had = new Set(base.map(key));
       theirs = faults.filter(f => had.has(key(f)) && !MUST.test(f));
       const keep = faults.filter(f => !theirs.includes(f)); faults.length = 0; faults.push(...keep);

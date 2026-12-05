@@ -168,10 +168,40 @@ const LIVE_PARTS_JS = `(() => {
     }
     if (css.length) { fs.mkdirSync(path.join(path.dirname(out), 'inputs'), { recursive: true }); fs.writeFileSync(path.join(path.dirname(out), 'inputs', 'fonts.css'), css.join('\n') + '\n'); }
   } catch (e) {}
+  // 4 Dec: their colours, measured. Step 3 tells the builder to take "its colours from craft.md", and
+  // craft.md had none, so the builder guessed them from a screenshot. Site Clone's tokens-probe ranks
+  // colours by use; this ranks them by what a visitor sees: filled area for backgrounds and buttons,
+  // characters for text. Saturated colours are listed apart, because one of them is the brand colour.
+  const col = await p.evaluate(() => {
+    const hex = s => { const m = (s || '').match(/[\d.]+/g); if (!m || (m.length > 3 && +m[3] < 0.5)) return null; return '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+    const sat = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx === 0 ? 0 : (mx - mn) / mx; };
+    const vis = e => { const c = getComputedStyle(e), rc = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05 && rc.width > 0 && rc.height > 0; };
+    const bg = {}, txt = {}, btn = {};
+    const add = (m, h, n, where) => { if (!h) return; m[h] ??= { n: 0, where: new Set() }; m[h].n += n; if (where) m[h].where.add(where); };
+    const tag = e => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '');
+    for (const e of document.querySelectorAll('body, body *')) {
+      if (!vis(e) || e.closest('[id*=cookie i],[class*=cookie i],[id*=consent i],[class*=consent i],[id^=Cybot],[class*=Cybot],[id*=onetrust i],[class*=cky-],[class*=smartbot],[id*=chat-widget i]')) continue; const c = getComputedStyle(e); const rc = e.getBoundingClientRect(); const area = Math.min(rc.width, 1600) * Math.min(rc.height, 1200);
+      const b = hex(c.backgroundColor); if (b) add(e.closest('a,button,[role=button],input[type=submit]') ? btn : bg, b, area, tag(e));
+      const own = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('').length; if (own) add(txt, hex(c.color), own, tag(e));
+      if (own && e.closest('a,button')) add(btn, hex(c.color), 0, null);
+    }
+    const top = (m, k, f = () => true) => { const all = Object.values(m).reduce((s, x) => s + x.n, 0) || 1;
+      return Object.entries(m).filter(([h]) => f(h)).sort((a, b) => b[1].n - a[1].n).slice(0, k).map(([h, x]) => ({ h, pct: Math.round(100 * x.n / all), where: [...x.where].slice(0, 2).join(', ') })); };
+    const merged = {}; [bg, btn, txt].forEach(m => Object.entries(m).forEach(([h, x]) => { merged[h] ??= { n: 0, where: new Set() }; merged[h].n += x.n; x.where.forEach(w => merged[h].where.add(w)); }));
+    return { accents: top(merged, 5, h => sat(h) > 0.35), backgrounds: top(bg, 5), buttons: top(btn, 4).filter(x => x.pct > 0), text: top(txt, 4) };
+  }).catch(() => null);
+  const line = x => `${x.h} (${x.pct}%${x.where ? ', ' + x.where : ''})`;
+  const colourMd = !col ? '## Colours\n- could not be measured; take them from the screenshot\n\n' :
+    `## Colours\n- Brand accents, most seen first: ${col.accents.map(line).join('; ') || 'none: the page is greys only, so their logo carries the brand colour'}\n` +
+    `- Backgrounds, by area: ${col.backgrounds.map(line).join('; ') || 'none'}\n` +
+    `- Button fills, by area: ${col.buttons.map(line).join('; ') || 'none'}\n` +
+    `- Text: ${col.text.map(line).join('; ') || 'none'}\n` +
+    `- The first brand accent is their colour unless the logo says otherwise. Use these hex values; never swap one for a colour of your own.\n\n`;
   const md = `# Their live page's craft, measured (${url})\n\n` +
     `Keep what is strong here. A well-crafted live site's type, buttons and motion are part of its brand.\n\n` +
     `## Type\n- Headings: ${r.heads.join(', ') || 'none found'}\n- Accent words inside headings: ${r.accents.join(', ') || 'none'}\n- Body: ${r.body.join(', ') || 'none found'}\n` +
     `- Their fonts, ready to use (check the guard says the font loads; only if it cannot, pick the nearest Google font and say so in brand.md):\n${fontNote.join('\n') || '  - none of their own: their headings and body use system or stock fonts'}\n\n` +
+    colourMd +
     `## Buttons\n${r.btns.map(x => '- ' + x).join('\n') || '- none found'}\n\n` +
     `## Shape\n- Corner radii, most used: ${r.radii.join(', ') || 'square'}\n- Shadows: ${r.shadows.map(s => s.slice(0, 70)).join(' | ') || 'none'}\n- Sticky or fixed elements: ${r.sticky}\n\n` +
     `## Motion\n- ${r.anim} elements animate${r.names.length ? ' (' + r.names.join(', ') + ')' : ''}; ${r.trans} have transitions (${r.props.join(', ')})\n- Motion libraries: ${r.libs.join(', ') || 'none'}\n` +

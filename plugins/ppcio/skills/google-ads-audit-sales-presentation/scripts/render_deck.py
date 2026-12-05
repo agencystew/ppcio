@@ -7,6 +7,10 @@ progress bar, and clean Print-to-PDF slide pages across 4 selectable themes.
 Usage:
     python3 render_deck.py deck-data.json --out decks/acme-audit.html
 """
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[3] / 'core'))
+import pro_ui
 import argparse
 import html
 import json
@@ -69,8 +73,7 @@ def render_deck(data):
     <section class="slide active cover" data-idx="0">
       <div class="slide-inner">
         <div class="top-brand">{logo_html}</div>
-        <p class="kicker">Google Ads &amp; Conversion Audit</p>
-        <h1 class="hero-title">{esc(prospect)}</h1>
+        <h1 class="hero-title">{pro_ui.dot_title(prospect)}</h1>
         <p class="hero-sub">{esc(data.get("executive_headline") or "Where budget is leaking today, what is working, and the 90-day fix plan.")}</p>
         <div class="meta-row">
           <span>{esc(period)}</span>
@@ -112,10 +115,9 @@ def render_deck(data):
     <section class="slide slide-{esc(kind)}" data-idx="{i}">
       <div class="slide-inner">
         <div class="slide-head">
-          <span class="kicker">{esc(kicker)}</span>
           <span class="mini-brand">{esc(agency)}</span>
         </div>
-        <h2>{esc(title)}</h2>
+        <h2>{pro_ui.dot_title(title)}</h2>
         {"<p class='lead'>" + esc(lead) + "</p>" if lead else ""}
         {m_html}
         {b_html}
@@ -173,6 +175,29 @@ def render_deck(data):
     .deck {{ display: block; padding: 0; }}
     .slide {{ display: block !important; page-break-after: always; box-shadow: none; margin: 0 0 24px; }}
   }}
+{pro_ui.alias_css(t['accent'])}
+  .slide{{background:#fff;border:1px solid var(--edge);border-radius:24px;box-shadow:var(--sh);padding:56px 64px}}
+  .slide.cover{{color:#fff;border:0;padding:72px 64px;background:radial-gradient(560px 340px at 92% 0%,color-mix(in srgb,color-mix(in srgb,var(--a) 70%,#fff) 30%,transparent),transparent 70%),linear-gradient(180deg,var(--dark),var(--dark2));box-shadow:0 30px 60px -30px rgba(12,10,18,.6)}}
+  .cover .hero-title{{font-size:clamp(44px,6vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1.02;color:#fff;margin:8px 0 20px}}
+  .cover .hero-title .dot{{color:color-mix(in srgb,var(--a) 55%,#fff)}}
+  .cover .hero-sub{{font-size:22px;color:rgba(255,255,255,.9);font-weight:600;max-width:30ch}}
+  .cover .meta-row{{color:var(--on-dark);border-top-color:rgba(255,255,255,.12)}}
+  .cover .brand-word{{color:#fff;font-size:16px;letter-spacing:-.01em}}
+  .brand-word,.mini-brand{{font-size:14px;letter-spacing:0;color:var(--mut);font-weight:700}}
+  h2{{font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0 0 16px}}
+  h2 .dot{{color:var(--a)}}
+  .lead{{font-size:19px;color:var(--ink);font-weight:500}}
+  .metric-card{{background:#fff;border:1px solid var(--edge);border-radius:16px;padding:20px;box-shadow:var(--sh)}}
+  .m-val{{font-size:40px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}}
+  .metric-good .m-val{{color:var(--win)}}.metric-bad .m-val{{color:var(--bad)}}
+  .m-lbl{{font-size:15px;font-weight:700;margin-top:4px}}.m-sub{{font-size:14px;color:var(--mut)}}
+  .bullet-list{{font-size:18px}}
+  .bullet-list li::marker{{color:var(--a)}}
+  .callout{{border:0;border-radius:16px;padding:20px 24px;background:linear-gradient(180deg,var(--dark),var(--dark2));color:#fff;font-size:18px;font-weight:600}}
+  .nav-bar{{background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-top:1px solid var(--edge)}}
+  button{{background:#fff;border:1px solid var(--edge);border-radius:10px;font-weight:700}}
+  .progress{{background:color-mix(in srgb,var(--a) 12%,#eee)}}.counter{{font-size:14px}}
+  @media(max-width:700px){{.slide,.slide.cover{{padding:32px 22px}}.cover .hero-sub{{font-size:18px}}.m-val{{font-size:30px}}}}
 </style>
 </head>
 <body>

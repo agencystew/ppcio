@@ -31,6 +31,7 @@ Before you start the builders:
    - B: the new order of sections, top to bottom, in one line each.
    - C: `Style <number>, <domain>.` and one sentence on how their page takes it.
    - D: the signature moment, and how the first screen shows it.
+   - B, C and D: a line `Own idea: <one fact from facts.md, word for word> -> <how one section below the hero shows it>`. Each version takes a different fact. It is shown as one thing (a document, a receipt, a map, a timeline, a photo with the fact on it), never a set of cards (build-lean.md rule 14).
 
 ## 3. Build all 4 at the same time
 

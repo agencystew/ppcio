@@ -11,7 +11,7 @@ No one is at the keyboard. Never ask a question. Read `SKILL_DIR/TASTE.md`, `<wo
 ## Task "version A/B/C/D"
 
 1. Design and write a complete, standalone, zero-build HTML/CSS/JS web app at `<work-dir>/versions/<letter>/page.html` following your assigned brief (`## <LETTER>` in `versions/briefs.md`) and `SKILL_DIR/TASTE.md`:
-   - Load their exact harvested webfonts from `inputs/brand.json` (with clean system fallbacks), match their polarity (`light`/`dark`), use their exact primary accent, background, surface, ink, border-radius language, and real logo/wordmark.
+   - Build on the Pro design system: read `core/PRO-UI.md`, open the demo page from `python3 core/pro_ui.py --demo`, and render with `render_dashboard.py` or the `pro_ui` functions. The brand gives only the accent colour (`brand.json` primary) and the logo. Never write your own CSS, fonts or theme. Your version differs from the others in what it shows and in what order, never in its styling.
    - Embed the verified `facts.json` data verbatim so every figure, campaign, search term, monthly bar, and change-history item renders dynamically with `font-variant-numeric: tabular-nums`.
    - Craft crisp inline SVG visuals (pacing gauge with today-elapsed marker, Brand vs. Non-Brand comparison bar, sparklines, monthly bar chart with generous label clearance, proportional spend bars).
    - Wire real interactivity cleanly using `data-*` attributes or `addEventListener` (zero nested quotes inside inline handlers!): tab switches, copy-to-clipboard Monday email button where appropriate, and a clean `@media print` stylesheet.
