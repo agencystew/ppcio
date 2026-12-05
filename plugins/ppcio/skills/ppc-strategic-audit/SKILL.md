@@ -13,13 +13,13 @@ Read a Google Ads account as a **causal chain, not a checklist**. Your job is to
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
 - Check for a local `landing-pages/*/context.md` or `data/` folder first so you already know what they sell, where they work, what counts as a real win, and their target CPA/ROAS.
-- Ask for exports in one plain line if missing: *"In Google Ads, open Campaigns (last 90 days plus last 7 days), add Budget, Bid strategy type, Cost, Clicks, Conversions, Conv. value, Cost / conv., and Search impr. share, Download .csv and drop it here (Search Terms and Change History CSVs make it twice as sharp). Or tell me if you want help connecting Google Ads, GA4, or Clarity read-only via `connect-data-sources`."*
+- Ask for exports in one plain line if missing: *"In Google Ads, open Campaigns (last 90 days plus last 7 days), add Budget, Bid strategy type, Cost, Clicks, Conversions, Conv. value, Cost / conv., and Search impr. share, Download .csv and drop it here (Search Terms and Change History CSVs make it twice as sharp). Or tell me if you want help connecting Google Ads or Clarity read-only via `connect-data-sources`."*
 - **Run the deterministic forensic audit engine first on any Campaigns CSV:**
   `python3 "${CLAUDE_SKILL_DIR}/scripts/audit_engine.py" --campaigns <campaigns.csv> --brand "<brand regex>" [--target-cpa <CPA>] [--target-roas <ROAS>]`
   The brand pattern matches the names of brand campaigns only: the campaigns that bid on the business name. Never pass the business name when every campaign name starts with it; leave `--brand` out and split brand searches from the search terms report.
   Every Brand vs. Non-Brand split, `expected_leads < 2` noise check, waste ranking, PMax brand-padding alert, and `PROTECT` list comes from exact script math (zero eyeballing).
 - **Optional `$0` Deep Forensic Sub-Engines (run automatically when matching CSVs exist):**
-  - Hour/day money map: `python3 "${CLAUDE_SKILL_DIR}/scripts/ad_schedule_heatmap.py" --csv <schedule.csv> --out-dir ops/schedule`
+  - Hour/day money map: `python3 "${CLAUDE_SKILL_DIR}/scripts/ad_schedule_heatmap.py" --csv <schedule.csv> --current-schedule <editor-campaigns.csv> --out-dir ops/schedule` (the Editor campaigns export with the Ad schedule column; without it no apply file is written)
   - City/postcode waste sniper: `python3 "${CLAUDE_SKILL_DIR}/scripts/geo_sniper.py" --csv <geo.csv> --allowed "<city1,city2>" --out-csv ops/geo-exclusions.csv`
   - Duplicate-campaign clash finder: `python3 "${CLAUDE_SKILL_DIR}/scripts/cannibalization_finder.py" --csv <search_terms.csv> --out-csv ops/cannibalization-negatives.csv`
   - PMax/Display junk-app shield: `python3 "${CLAUDE_SKILL_DIR}/scripts/placement_shield.py" --csv <placements.csv> --out-csv ops/placement-exclusions.csv`

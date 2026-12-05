@@ -5,6 +5,8 @@
 // line 2 one sentence on the idea, then for A a "## Changes" list. A version's own files sit next to it; files of
 // the whole site are written as ../../<path>, and pick rewrites them to <path>.
 const fs = require('fs'); const path = require('path');
+// The Pro design system's colours and font (core/pro_ui.py), put last in each page's style.
+const PRO_ALIAS = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../../../core/pro-ui-alias.css'), 'utf8'); } catch (e) { return ''; } })();
 const LETTERS = ['a', 'b', 'c', 'd'];
 const NAMES = { a: 'Your page, fixed', b: 'Your look, new layout', c: 'New design', d: 'The bold one' };
 const [cmd, ...rest] = process.argv.slice(2);
@@ -67,7 +69,7 @@ figure.v{margin:0;background:var(--card);border:1px solid var(--line);border-rad
 .shots{display:flex;gap:12px;align-items:flex-start}.shots a{flex:1;min-width:0}.shots img{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
 .shots img.ph{width:22%;flex:none}.wait{flex:1;aspect-ratio:16/10;border-radius:8px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mute)}
 figcaption{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}figcaption b{font-size:19px}figcaption span{color:var(--mute);flex-basis:100%}
-.tag{flex-basis:auto!important;background:var(--accent);color:#fff!important;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:600}</style></head>
+.tag{flex-basis:auto!important;background:var(--accent);color:#fff!important;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:600}${PRO_ALIAS}</style></head>
 <body><h1>4 versions of your page</h1><p class="lead">${done.length < 4 ? `${done.length} of 4 ready. The others arrive here as they finish.` : pick ? `My pick is ${pick.toUpperCase()}. ${esc(why)}` : 'All 4 are ready.'} Click a version to open the whole page.</p><div class="grid">${cards.join('')}</div></body></html>`;
   fs.writeFileSync(path.join(V, 'board.html'), html);
   if (done.length < 4 || !pick || !ready(pick)) {

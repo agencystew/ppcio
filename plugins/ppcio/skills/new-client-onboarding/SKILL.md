@@ -12,7 +12,7 @@ Taking over a new Google Ads account and rewriting everything in Week 1 is the f
 ## Start here
 
 - Check if a local `landing-pages/*/context.md` exists first for business model, vertical, budget, and target CPA/ROAS.
-- Ask only what is missing: takeover week (`Week 1` through `Week 12`), new vs. inherited account, 30-to-90-day Campaigns CSV (plus Search Terms / tracking status), target CPA/ROAS, monthly budget, and vertical (Home Services, Legal/Medical, Ecommerce, or B2B/SaaS). Offer `connect-data-sources` to pull live Google Ads + GA4 + Clarity baselines immediately.
+- Ask only what is missing: takeover week (`Week 1` through `Week 12`), new vs. inherited account, 30-to-90-day Campaigns CSV (plus Search Terms / tracking status), target CPA/ROAS, monthly budget, and vertical (Home Services, Legal/Medical, Ecommerce, or B2B/SaaS). Offer `connect-data-sources` to pull live Google Ads + Clarity baselines immediately.
 - Run `python3` math on any shared CSV so conversion counts, waste share, and spend utilization are exact with zero fabricated figures.
 - **New account / campaign build (`$0` Launch CSV Builder):** When building a fresh structure, run `python3 "${CLAUDE_SKILL_DIR}/scripts/structure_builder.py" --spec-json <input_spec.json> --out-csv launch/current/google-ads-editor-LAUNCH.csv > launch/current/launch_spec.json` to enforce budget consolidation caps, Presence-only geo, Search Partners OFF, Display OFF, and `<=30/90` RSA lint. Drive the full gated 90-day launch workflow via `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next launch <work-dir>`.
 

@@ -76,6 +76,7 @@ Never report checks, scores or a "reviewer" in chat. They are in the review file
 > STRONGER: the one existing element that would make the page unforgettable if it were pushed further with their own material (a photo used bigger, the signature moment, type with more character). Change it in place; never add a section for it.
 > BRAND AND VOICE: one line each: do their colours and type carry it; does the copy sound like this owner and their customers, or like AI (paired fragments, groups of three, slogans)?
 > HEADINGS: every section heading that is only a topic label, with a better heading in the owner's voice.
+> OWN IDEA: below the hero, is there one section only this business could have (the section marked data-own-idea), or does the page run the usual stack (review cards, steps, offer cards, FAQ) any competitor could use? Say how to push that one section further with their own material.
 > MISSING: any buyer question unanswered or real proof unused.
 > LIES: anything that looks pressable and does nothing, a button named differently from the brand card's actions, or a claim not in the facts.
 > BROKEN: at either width, anything that covers the subject of a photo, overlaps other text, is cut off or cannot be read.

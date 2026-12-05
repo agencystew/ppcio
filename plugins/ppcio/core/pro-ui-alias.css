@@ -1,0 +1,13 @@
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap"><style>:root{--a:#7F5AF0;--ink:#1A1625;--mut:#57506B;--card:#fff;
+--canvas:color-mix(in srgb,var(--a) 7%,#F7F6FA);--edge:color-mix(in srgb,var(--a) 16%,#E2DFE8);
+--soft:color-mix(in srgb,var(--a) 9%,#fff);--a-ink:color-mix(in srgb,var(--a) 78%,#000);
+--dark:color-mix(in srgb,var(--a) 10%,#0C0A12);--dark2:color-mix(in srgb,var(--a) 6%,#07060B);
+--on-dark:color-mix(in srgb,var(--a) 22%,#C9C4D6);
+--win:#0B7A52;--win-bg:#E2F5EC;--warn:#8A5300;--warn-bg:#FBF0DA;--bad:#B42F2F;--bad-bg:#FBE7E7;
+--sh:0 1px 2px rgba(20,16,40,.04),0 10px 28px -16px rgba(20,16,40,.16);
+--r:16px;--r-sm:10px}:root{--a:#7F5AF0}
+:root{--bg:var(--canvas);--surface:#fff;--surface2:var(--soft);--panel:#fff;--text:var(--ink);--muted:var(--mut);--line:var(--edge);--border:var(--edge);
+--accent:var(--a);--good:var(--win);--good-bg:var(--win-bg);--good_bg:var(--win-bg);--hf:Figtree,ui-sans-serif,system-ui,sans-serif;--bf:var(--hf);--head-font:var(--hf);--body-font:var(--hf);--df:var(--hf)}
+html,body{background:var(--canvas)!important;color:var(--ink)!important;font-family:Figtree,ui-sans-serif,system-ui,sans-serif!important;font-weight:500}
+h1,h2,h3,h4{font-family:Figtree,ui-sans-serif,system-ui,sans-serif!important;font-weight:800;letter-spacing:-.02em;font-style:normal!important}
+*{text-transform:none!important}em,i{font-style:normal}code,pre,kbd{font-family:inherit!important}

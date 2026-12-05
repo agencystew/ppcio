@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.22 (05 Dec 2026)
+
+- Pro skills now download only with a PPC.io Pro key
+
 ## 0.10.21 (01 Dec 2026)
 
 - All 10 End-to-End Growth Systems LIVE: 12 new $0 forensic/growth engines (drift guard, mobile LP/tag X-ray, schedule/geo/clash/placement/SEO forensic engines, offer margin math, creative fatigue, Merchant Center feed surgeon, 90-day launch CSV builder, and honest geo holdout planner), 6 new code-gated workflow harnesses, and 10/10 Live Systems Map UI

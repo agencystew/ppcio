@@ -25,7 +25,9 @@
 #   studio [port]              run the studio in the foreground (for hosts with native daemon support)
 #   wait                       wait for a press in the studio, then print what the owner asked for
 #   licence                    PRO, TEAM or FREE
+#   link [wait]                link this machine to PPC.io Pro: prints a page link and a code (licence.cjs)
 #   unlock <key>               save a PPC.io licence key (licence.cjs)
+#   pro [skill]                put the full Pro skills in place of their stubs (needs the key); prints PRO: <SKILL.md>
 # The free version runs capture and report on one website. The library board, find and sections, review, pack and batch need the licence.
 # The browser lives in ~/.landing-page-kit, so plugin updates do not reinstall it.
 # The whole script sits in main(), called on the last line, so bash reads the whole file before it runs.
@@ -41,7 +43,7 @@ if [ "${1:-setup}" = setup ] && { [ ! -f "$D/node_modules/playwright/package.jso
   mkdir -p "$D"; nohup bash "$K/kit.sh" install > "$D/warm.log" 2>&1 < /dev/null &
 fi
 # Commands that need no browser skip the install when Node.js is there, so the first message is fast.
-HEAVY=1; case "${1:-setup}" in setup) HEAVY=0 ;; licence|unlock|next|progress|cost|agents-dir|book) command -v node > /dev/null 2>&1 || [ -x "$D/node/bin/node" ] && HEAVY=0 ;; esac
+HEAVY=1; case "${1:-setup}" in setup) HEAVY=0 ;; licence|link|unlock|pro|next|progress|cost|agents-dir|book) command -v node > /dev/null 2>&1 || [ -x "$D/node/bin/node" ] && HEAVY=0 ;; esac
 # Another kit.sh is installing: wait for it, so two installs never write the same folder.
 n=0; while [ $HEAVY = 1 ] && [ -f "$D/.installing" ] && kill -0 "$(cat "$D/.installing" 2>/dev/null)" 2> /dev/null && [ "$(cat "$D/.installing")" != "$$" ]; do
   [ $n = 0 ] && echo "The first-run install is still running. Waiting for it..."; n=$((n+1)); sleep 2; [ $n -gt 200 ] && break
@@ -112,8 +114,13 @@ case "$cmd" in
     if [ -f "$D/version" ] && [ "$(cat "$D/version")" != "$V" ]; then
       echo "Updated to version $V. What is new:"; awk -v v="$V" '$0 ~ "^## "v {f=1; next} /^## / {f=0} f && NF' "$K/../../../CHANGELOG.md"
     fi
-    echo "$V" > "$D/version"; echo "Ready (version $V). Write nothing in chat about this." ;;
+    echo "$V" > "$D/version"
+    # A plugin update brings back the Pro stubs: put the saved Pro skills back, with no download.
+    { command -v node > /dev/null 2>&1 && node "$K/licence.cjs" pro --offline > /dev/null 2>&1; } || true
+    echo "Ready (version $V). Write nothing in chat about this." ;;
   capture) node "$K/capture.cjs" "$@" ;;
+  check) # check <url | page.html>: the access, first-screen and overflow checks on any page, live or local.
+    node "$K/check.cjs" "$@" ;;
   captures) # captures [--quick] [<root>] <url | folder=url>...  every page at the same time
     Q=""; R="."; ITEMS=()
     for x in "$@"; do case "$x" in --quick) Q="--quick" ;; *=http*|http*) ITEMS+=("$x") ;; *) R="$x" ;; esac; done
@@ -206,14 +213,16 @@ case "$cmd" in
     exec node "$K/view.cjs" "$(pwd)" --port "$P" ;;
   wait) P=$(cat landing-pages/.studio-port 2>/dev/null || echo "${PPCIO_PORT:-4870}"); node "$K/wait.cjs" "$(pwd)" --port "$P" ;;
   licence) node "$K/licence.cjs" status ;;
+  link) node "$K/licence.cjs" link "$@" ;;
   unlock) node "$K/licence.cjs" unlock "$@" ;;
+  pro) node "$K/licence.cjs" pro "$@" ;;
   open) F="$1"; case "$F" in http*) ;; *) [ -e "$F" ] || { echo "No file: $F"; exit 1; } ;; esac
     if command -v open > /dev/null 2>&1 && [ "$(uname -s)" = Darwin ]; then open "$F"
     elif command -v xdg-open > /dev/null 2>&1; then xdg-open "$F" > /dev/null 2>&1 &
     elif command -v cmd.exe > /dev/null 2>&1; then cmd.exe /c start "" "$F"
     else case "$F" in http*) echo "Open this link in your browser: $F" ;; *) echo "Open this file in your browser: $(cd "$(dirname "$F")" && pwd)/$(basename "$F")" ;; esac; fi ;;
   install) echo "Installed." ;;
-  book) node "$K/../../account-book/scripts/book.cjs" "$@" ;;
+  book) B="$(node "$K/licence.cjs" pro account-book --dir)" || exit $?; node "$B/scripts/book.cjs" "$@" ;;
   *) echo "Unknown command: $cmd"; exit 1 ;;
 esac
 }

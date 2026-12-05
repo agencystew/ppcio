@@ -5,6 +5,8 @@
 // Reads r1/scores.json {"live":[6 numbers],"new":[6 numbers]}, r1/verdict.md,
 // inputs/live-page-today.png and the newest r<round>/first.png.
 const fs = require('fs'); const path = require('path');
+// The Pro design system's colours and font (core/pro_ui.py), put last in each page's style.
+const PRO_ALIAS = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../../../core/pro-ui-alias.css'), 'utf8'); } catch (e) { return ''; } })();
 const work = path.resolve(process.argv[2] || '.');
 const has = f => fs.existsSync(path.join(work, f));
 const read = f => { try { return fs.readFileSync(path.join(work, f), 'utf8'); } catch (e) { return ''; } };
@@ -36,7 +38,7 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 .b em{position:absolute;right:10px;top:2px;font-style:normal;font-weight:800}
 ol{margin:0;padding:8px 28px 26px 50px;columns:2;column-gap:40px}ol li{break-inside:avoid;margin:0 0 8px}ol li::marker{color:var(--ok7);font-weight:800}
 @media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.card .shot{height:300px}ol{columns:1}.ax{grid-template-columns:90px minmax(0,1fr) minmax(0,1fr)}}
-</style><div class="w"><h1>Your new page, checked</h1>
+${PRO_ALIAS}</style><div class="w"><h1>Your new page, checked</h1>
 <p class="sub">${sc ? `A blind judge scored both pages as the buyer who clicked your ad: <b>your page today ${avg(sc.live)}</b>, <b>the new page ${avg(sc.new)}</b> out of 10.` : 'Your page today next to the new page.'}${fixes.length ? ` Then the review found <b>${fixes.length} faults</b>, and I fixed every one.` : ''}</p>
 <div class="two"><div class="card"><h2>Your page today</h2><div class="shot">${has('inputs/live-page-today.png') ? '<img src="inputs/live-page-today.png" alt="Your page today">' : ''}</div></div>
 <div class="card"><h2>The new page<small>${esc(rounds[0] ? 'after the review' : '')}</small></h2><div class="shot">${newShot ? `<img src="${newShot}" alt="The new page">` : ''}</div></div></div>

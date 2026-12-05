@@ -1,6 +1,6 @@
 ---
 name: landing-page
-description: "The PPC.io landing page studio and paid-search CRO brain. Use to audit, redesign or build a landing page from a URL, OR for fast paid-search CRO help: critiquing headlines, fixing forms, sharpening offers and guarantees, checking ad-to-page message match, removing AI slop, or planning landing page structure for any vertical (trades, home services, medical/med spa, B2B/SaaS, legal/finance, ecommerce). Also use when they ask to update the kit."
+description: "The PPC.io landing page agent and paid-search CRO skills. Use to audit, redesign or build a landing page from a URL, OR for fast paid-search CRO help: critiquing headlines, fixing forms, sharpening offers and guarantees, checking ad-to-page message match, removing AI slop, or planning landing page structure for any vertical (trades, home services, medical/med spa, B2B/SaaS, legal/finance, ecommerce). Also use when they ask to update the kit."
 ---
 
 # Landing page studio

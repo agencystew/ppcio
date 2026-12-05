@@ -32,6 +32,37 @@ function readText(p) {
 function readJson(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (_) { return null; }
 }
+function readJudgeJsonStrict(p) {
+  if (!exists(p)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (err) {
+    console.error(`ERROR: Invalid judge JSON in "${p}": ${err.message}. Fix or delete this file and run flow.cjs next again.`);
+    process.exit(1);
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.score !== 'number' || !Number.isFinite(parsed.score)) {
+    console.error(`ERROR: Malformed judge JSON in "${p}": expected a JSON object with a numeric "score" (0-10). Fix or delete this file and run flow.cjs next again.`);
+    process.exit(1);
+  }
+  return parsed;
+}
+/** A file a safety gate reads: a missing file is {}, a corrupt one stops the run. */
+function readGateJson(p) {
+  if (!exists(p)) return {};
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (err) {
+    console.error(`ERROR: Invalid JSON in "${p}": ${err.message}. A gate cannot pass on an unreadable file. Re-run the engine that writes it, then run flow.cjs next again.`);
+    process.exit(1);
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    console.error(`ERROR: "${p}" is not a JSON object. Re-run the engine that writes it, then run flow.cjs next again.`);
+    process.exit(1);
+  }
+  return parsed;
+}
 function exists(p) {
   return fs.existsSync(p);
 }
@@ -162,17 +193,11 @@ function createHarness(flowName, workDir) {
     process.exit(0);
   };
 
-  const FACT_LOCK_RX = /Safety Lock|Protection Lock|invented|hallucinat|verify_report|verify_audit|stale|_week|broken|MARGIN_BREACH|Search partners|Display Network|Presence or interest|exceeds 150|promo spam|INSUFFICIENT_VOLUME|STOP_BLEEDING_CASH/i;
   const runGate = (gateName, fileLabel, stage, fixHow, faults, hardFact = false) => {
     if (!faults.length) return;
     const key = `fix:${gateName}`;
     const retrying = streak(key) > 0;
-    if (streak(key) >= 4) {
-      if (!hardFact) return;
-      const critical = faults.filter(f => FACT_LOCK_RX.test(f));
-      if (!critical.length) return;
-      faults = critical;
-    }
+    // Never bypass or pass a failing gate after repeated failures; keep blocking until faults are fixed.
     rememberFaults(`${flowName}:${gateName}`, faults, retrying);
     say(stage, key, `${fileLabel} did not pass its verification gate yet.`, fixHow, { faults, gate: gateName });
   };
@@ -231,7 +256,19 @@ function runReportingFlow(workDir, statusOnly) {
     const msg = String(err.stdout || err.stderr || err.message || 'verify_report.py failed').trim();
     repFaults.push(`verify_report.py failed: ${msg.split('\n').slice(0, 4).join(' | ')}`);
   }
-  h.runGate('report-html', 'final/page.html', 'build', 'Fix every truth, week-lock, vocabulary, or jargon failure reported by verify_report.py.', repFaults, true);
+  // The design check (4 Dec): contrast, small uppercase labels, text under 12 px and sideways scroll,
+  // measured in a real browser at laptop and phone size. A client reads this page, so it gets the same floor as a landing page.
+  if (exists(pagePath)) {
+    const chkDir = path.join(W, 'final', 'check');
+    try {
+      execFileSync('bash', [path.join(SKILLS_DIR, 'landing-page', 'scripts', 'kit.sh'), 'check', pagePath, '--report', '--out', chkDir], { encoding: 'utf8', stdio: 'pipe', timeout: 240000 });
+      const r = JSON.parse(fs.readFileSync(path.join(chkDir, 'check.json'), 'utf8'));
+      r.faults.forEach(f => repFaults.push(`design check: ${f}`));
+    } catch (err) {
+      repFaults.push(`design check could not run: ${String(err.stdout || err.message).trim().split('\n')[0]}. Run kit.sh check ${pagePath} --report and fix what it prints`);
+    }
+  }
+  h.runGate('report-html', 'final/page.html', 'build', 'Fix every truth, week-lock, vocabulary or jargon failure from verify_report.py, and every design check fault (contrast, small uppercase labels, small text, sideways scroll).', repFaults, true);
 
   // 90-Second Monday Loom Video Script (card-synced talking track!)
   const loomPath = path.join(W, 'loom-script.md');
@@ -246,20 +283,12 @@ function runReportingFlow(workDir, statusOnly) {
   if (loomWords < 100 || loomWords > 340) loomFaults.push(`loom-script.md is ${loomWords} words. Keep a 90-second Loom script between 120 and 300 words so it fits cleanly in 90 seconds.`);
   h.runGate('loom', 'loom-script.md', 'loom', 'Tighten loom-script.md to 120-300 plain spoken words with zero jargon.', loomFaults, false);
 
-  // Stage 4: Fresh Blind Judge Loop (up to 3 rounds, auto-rollback to best round!)
-  const j1 = readJson(path.join(W, 'judge-1.json'));
-  if (!j1) {
-    h.say('judge', 'blind-judge-1',
-      `Render desktop+phone screenshots via studio_board.cjs shot, then run a fresh outside judge to write "${path.join(W, 'judge-1.json')}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
-      'Judge only the screenshots and facts.json as a stranger seeing this report for the first time.');
-  }
-  if (Number(j1.score || 0) < 9.0 && !exists(path.join(W, 'judge-2.json'))) {
-    h.say('judge', 'blind-judge-2',
-      `Round 1 judge scored ${j1.score}/10 ("${j1.top_fix || 'Needs polish'}"). Apply the fix cleanly, re-render screenshots, and write "${path.join(W, 'judge-2.json')}".`,
-      'Cut clutter rather than adding boxes. Never drop below your verified facts.');
-  }
-
-  console.log(`FLOW: reporting\nSTAGE: done\nNEXT: Report verified (final/page.html + loom-script.md). Pack into the $0/mo static portal via portal_pack.py if publishing for clients, and hand over with a 3-line summary.`);
+  // Stage 4: Fresh Blind Judge Loop (up to 3 rounds, real snapshot + auto-rollback to best round!)
+  const jr = runBlindJudgeLoop(h, W, 'final/page.html', 'report-critic');
+  const rbNote = jr.rolledBack
+    ? `, auto-rolled back final/page.html to round ${jr.bestRound}`
+    : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: reporting\nSTAGE: done\nNEXT: Report verified (final/page.html + loom-script.md; best round ${jr.bestRound}, score ${jr.bestScore}/10${rbNote}). Pack into the static portal via portal_pack.py if publishing for clients, and hand over with a 3-line summary.`);
   process.exit(0);
 }
 
@@ -339,6 +368,122 @@ function parseCsvRows(text) {
   });
 }
 
+/** Helper: verify an interactive Studio HTML board via verify_board.cjs (syntax + Playwright desktop/390px overflow + anti-slop). */
+function verifyBoardGate(h, W, boardName, stage) {
+  const boardPath = path.join(W, boardName);
+  const shotsDir = path.join(W, 'shots');
+  const args = [path.join(CORE_DIR, 'verify_board.cjs'), '--html', boardPath, '--shots-dir', shotsDir];
+  if (process.env.PPCIO_SKIP_BROWSER === '1') args.push('--skip-browser');
+  const faults = [];
+  try {
+    execFileSync(process.execPath, args, { encoding: 'utf8', stdio: 'pipe' });
+  } catch (err) {
+    let detail = String(err.stdout || err.stderr || err.message || 'verify_board.cjs failed').trim();
+    try {
+      const parsed = JSON.parse(detail);
+      if (Array.isArray(parsed.faults) && parsed.faults.length) {
+        faults.push(...parsed.faults);
+      } else {
+        faults.push(detail.slice(0, 300));
+      }
+    } catch (_) {
+      faults.push(detail.split('\n').slice(0, 4).join(' | '));
+    }
+  }
+  h.runGate(`board:${boardName}`, boardName, stage, 'Fix every visual, mobile overflow, JS error, or copy fault reported by verify_board.cjs and re-render.', faults, true);
+}
+
+/** Helper: snapshot best round + fresh blind critic loop with automatic best-round rollback (up to 3 rounds). */
+function runBlindJudgeLoop(h, W, boardName, criticAgent) {
+  const boardPath = path.join(W, boardName);
+  const hDir = path.join(W, '.harness');
+  fs.mkdirSync(hDir, { recursive: true });
+  const safeName = String(boardName).replace(/[\\/]+/g, '__');
+  const snap = (r) => path.join(hDir, `round-${r}-${safeName}`);
+  const jPath = (r) => path.join(W, `judge-${r}.json`);
+
+  const readScore = (r) => {
+    const j = readJudgeJsonStrict(jPath(r));
+    return j ? { round: r, score: Number(j.score), top_fix: j.top_fix || 'Tighten clarity and visual hierarchy', raw: j } : null;
+  };
+
+  const captureSnapshot = (r) => {
+    if (exists(snap(r))) return true;
+    if (!exists(boardPath)) {
+      console.error(`WARNING: Board file "${boardPath}" is missing, so Round ${r} snapshot could not be saved for rollback.`);
+      return false;
+    }
+    fs.copyFileSync(boardPath, snap(r));
+    return true;
+  };
+
+  const restoreSnapshot = (fromRound, targetRound, meta) => {
+    // Restore once. Later "next" calls must not overwrite edits made after the rollback.
+    const done = readJson(path.join(hDir, 'rollback.json'));
+    if (done && done.rolled_back_from === fromRound && done.restored_round === targetRound) {
+      return { bestRound: targetRound, bestScore: meta.best_score ?? meta.round1_score, rolledBack: !!done.rolled_back, rollbackWarning: done.rollback_skipped_reason || '' };
+    }
+    if (!exists(snap(targetRound))) {
+      const warn = `Rollback skipped: Round ${fromRound} regressed below Round ${targetRound}, but snapshot "${snap(targetRound)}" is missing because "${boardName}" was missing when Round ${targetRound} was snapshotted.`;
+      console.error(`WARNING: ${warn}`);
+      fs.writeFileSync(path.join(hDir, 'rollback.json'), JSON.stringify({
+        ...meta,
+        rolled_back: false,
+        rollback_skipped_reason: warn,
+      }, null, 2) + '\n', 'utf8');
+      return { bestRound: targetRound, bestScore: meta.best_score ?? meta.round1_score, rolledBack: false, rollbackWarning: warn };
+    }
+    fs.mkdirSync(path.dirname(boardPath), { recursive: true });
+    fs.copyFileSync(snap(targetRound), boardPath);
+    fs.writeFileSync(path.join(hDir, 'rollback.json'), JSON.stringify({
+      ...meta,
+      rolled_back: true,
+    }, null, 2) + '\n', 'utf8');
+    return { bestRound: targetRound, bestScore: meta.best_score ?? meta.round1_score, rolledBack: true, rollbackWarning: '' };
+  };
+
+  if (!exists(jPath(1))) {
+    captureSnapshot(1);
+    h.say('judge', 'blind-judge-1',
+      `Run a FRESH blind critic subagent (${criticAgent}) inspecting "${boardPath}" and "${path.join(W, 'shots')}" to write "${jPath(1)}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
+      `Never reuse the builder's context. Score strictly against real desktop + phone visuals and verified numbers.`);
+  }
+  const j1 = readScore(1);
+  if (j1.score >= 9.0) return { bestRound: 1, bestScore: j1.score, rolledBack: false, rollbackWarning: '' };
+
+  if (!exists(jPath(2))) {
+    // Capture Round 1 snapshot before Round 2 edits if it was not captured yet.
+    captureSnapshot(1);
+    h.say('judge', 'blind-judge-2',
+      `Round 1 blind critic (${criticAgent}) scored ${j1.score}/10 ("${j1.top_fix}"). Apply the fix, re-render "${boardName}", re-run verify_board.cjs, and run a FRESH ${criticAgent} to write "${jPath(2)}".`,
+      'Make surgical fixes without breaking verified numbers or mobile layout.');
+  }
+  captureSnapshot(2);
+  const j2 = readScore(2);
+
+  // Automatic best-round rollback if Round 2 regressed below Round 1!
+  if (j2.score < j1.score) {
+    return restoreSnapshot(2, 1, {
+      rolled_back_from: 2, restored_round: 1, round1_score: j1.score, round2_score: j2.score, best_score: j1.score,
+    });
+  }
+  if (j2.score >= 9.0) return { bestRound: 2, bestScore: j2.score, rolledBack: false, rollbackWarning: '' };
+
+  if (!exists(jPath(3))) {
+    h.say('judge', 'blind-judge-3',
+      `Round 2 blind critic (${criticAgent}) scored ${j2.score}/10 ("${j2.top_fix}"). Apply one final targeted fix, re-render "${boardName}", and write "${jPath(3)}".`,
+      'Cut clutter rather than adding boxes. Best round is kept automatically.');
+  }
+  const j3 = readScore(3);
+  const best = [j1, j2, j3].sort((a, b) => b.score - a.score)[0];
+  if (best.round !== 3) {
+    return restoreSnapshot(3, best.round, {
+      rolled_back_from: 3, restored_round: best.round, best_score: best.score, round3_score: j3.score,
+    });
+  }
+  return { bestRound: 3, bestScore: j3.score, rolledBack: false, rollbackWarning: '' };
+}
+
 /** SYSTEM 5 HARNESS: Offer Engineering & Conversion Assets (Book Ch. 3). */
 function runOfferFlow(workDir, statusOnly) {
   const h = createHarness('offer', workDir);
@@ -356,10 +501,10 @@ function runOfferFlow(workDir, statusOnly) {
   const mathPath = path.join(W, 'offer-math.json');
   if (!exists(mathPath)) {
     h.say('economics', 'run-offer-math',
-      `Validate unit economics in Python ($0): python3 "${path.join(offerScripts, 'offer_math.py')}" --deal-value <val> --gross-margin <0.65> --close-rate <0.25> --discount-pct <pct> --offer-cost <cost> > "${mathPath}"`,
-      'Proves the offer leaves healthy profit per sale before writing copy.');
+      `Validate unit economics in Python: python3 "${path.join(offerScripts, 'offer_math.py')}" --deal-value <val> --gross-margin <65> --close-rate <25> --discount-pct <pct> --offer-cost <cost> > "${mathPath}"`,
+      'Pass percentages as 0 to 100 (e.g. 65 for 65%). Proves the offer leaves healthy profit per sale before writing copy.');
   }
-  const mathData = readJson(mathPath) || {};
+  const mathData = readGateJson(mathPath);
   const mathFaults = [];
   if (mathData.verdict === 'MARGIN_BREACH') {
     const gp = (mathData.unit_economics && mathData.unit_economics.first_order_gp_after_offer) ?? mathData.net_profit_after_cac_usd ?? 0;
@@ -370,27 +515,31 @@ function runOfferFlow(workDir, statusOnly) {
   const offersPath = path.join(W, 'offers.md');
   if (!exists(offersPath)) {
     h.say('build', 'write-offers',
-      `Write "${offersPath}" with 3 complete offer tiers (1. Core Offer, 2. Risk-Reversed Guarantee Offer, 3. Low-Friction Foot-in-the-Door) grounded in market-matrix.md and offer-math.json.`,
+      `Write "${offersPath}" with 3 complete offer tiers (1. Core Offer, 2. Lower-Risk Offer, 3. Low-Friction Foot-in-the-Door) grounded in market-matrix.md and offer-math.json. Use only a guarantee, warranty or refund the business already offers; never invent one.`,
       'Plain spoken English, zero AI slop, zero unproven percentage promises.', { gate: 'offers' });
   }
   const offersTxt = readText(offersPath);
   const oFaults = [...voiceGate(offersTxt, 'offers.md')];
   if (offersTxt.trim().length < 220) oFaults.push('offers.md is too short (<220 chars). Write all 3 offer tiers with clear scope, risk reversal, and proof.');
-  if (!/guarantee|risk|warranty|refund|cancel/i.test(offersTxt)) oFaults.push('offers.md is missing an explicit risk-reversal or guarantee mechanism.');
+  // Ask for a guarantee only when the research shows the business offers one: a required
+  // guarantee pushes the agent to invent it.
+  const matrixTxt = readText(path.join(W, 'market-matrix.md'));
+  const ownGuarantee = /guarantee|warranty|refund|money[- ]back/i.test(matrixTxt);
+  if (ownGuarantee && !/guarantee|warranty|refund|money[- ]back/i.test(offersTxt)) oFaults.push('market-matrix.md shows the business offers a guarantee, warranty or refund, but offers.md does not use it.');
+  if (!ownGuarantee && /\b(guarantee[d]?|money[- ]back)\b/i.test(offersTxt)) oFaults.push('offers.md promises a guarantee that market-matrix.md does not show the business offers. Remove it or confirm it with the owner first.');
   h.runGate('offers', 'offers.md', 'build', 'Fix every voice or offer-structure fault above.', oFaults, false);
 
-  const j1 = readJson(path.join(W, 'judge-1.json'));
-  if (!j1) {
-    h.say('judge', 'blind-judge-1',
-      `Run a fresh skeptical-buyer review of "${offersPath}" and write "${path.join(W, 'judge-1.json')}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
-      'Check if a real buyer would actually trust and click this offer over the top 3 rivals.');
+  const boardPath = path.join(W, 'offer-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-offer-board',
+      `Compile the interactive Visual Offer Studio Board: python3 "${path.join(CORE_DIR, 'render_boards.py')}" offer --dir "${W}"`,
+      'Renders unit-economics gauges, competitor matrix, and 3 copy-ready offer cards for desktop and 390px phone.');
   }
-  if (Number(j1.score || 0) < 9.0 && !exists(path.join(W, 'judge-2.json'))) {
-    h.say('judge', 'blind-judge-2',
-      `Round 1 judge scored ${j1.score}/10 ("${j1.top_fix || 'Needs stronger specificity'}"). Tighten offers.md and write "${path.join(W, 'judge-2.json')}".`,
-      'Replace vague claims with concrete scope, timelines, and proof.');
-  }
-  console.log('FLOW: offer\nSTAGE: done\nNEXT: Verified 3-tier Offer Pack ready (offer-math.json + offers.md). Hand directly into Landing Page Builder or Paid Creative Studio.');
+  verifyBoardGate(h, W, 'offer-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'offer-board.html', 'offer-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: offer\nSTAGE: done\nNEXT: Verified Offer comparison board ready (offer-board.html + offer-math.json + offers.md; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
@@ -421,18 +570,17 @@ function runCreativeFlow(workDir, statusOnly) {
   if (!/static|image|visual/i.test(packTxt)) cFaults.push('creative-pack.md must include static visual ad concepts.');
   h.runGate('creative-pack', 'creative-pack.md', 'build', 'Fix every voice, hook, or format fault above.', cFaults, false);
 
-  const j1 = readJson(path.join(W, 'judge-1.json'));
-  if (!j1) {
-    h.say('judge', 'blind-judge-1',
-      `Run a fresh scroll-stop review of "${packPath}" and write "${path.join(W, 'judge-1.json')}" with {"score": <0-10>, "verdict": "PASS|REVISE", "top_fix": "..."}.`,
-      'Flag any headline that sounds like an AI template or blurs together with rivals.');
+  const boardPath = path.join(W, 'creative-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-creative-board',
+      `Compile the interactive Visual Creative & Storyboard Studio: python3 "${path.join(CORE_DIR, 'render_boards.py')}" creative --dir "${W}"`,
+      'Renders Fatigue Radar, static ad mockups, 0-3s video storyboards, and linted RSA cards.');
   }
-  if (Number(j1.score || 0) < 9.0 && !exists(path.join(W, 'judge-2.json'))) {
-    h.say('judge', 'blind-judge-2',
-      `Round 1 judge scored ${j1.score}/10 ("${j1.top_fix || 'Sharpen hooks'}"). Rewrite weak hooks and write "${path.join(W, 'judge-2.json')}".`,
-      'Lead with a sharp buyer pain or concrete proof in the first 3 seconds.');
-  }
-  console.log('FLOW: creative\nSTAGE: done\nNEXT: Verified Paid Creative Pack ready (voice-facts.md + creative-pack.md). Ready for Google Ads, Meta, YouTube, or LinkedIn launch.');
+  verifyBoardGate(h, W, 'creative-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'creative-board.html', 'creative-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: creative\nSTAGE: done\nNEXT: Verified Ad creative board ready (creative-board.html + creative-pack.md; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
@@ -472,7 +620,17 @@ function runEcommerceFlow(workDir, statusOnly) {
   if (!/hero|zombie|bleeder/i.test(planTxt)) pFaults.push('ecom-plan.md must explicitly address SKU buckets (HERO / ZOMBIE / BLEEDER).');
   h.runGate('ecom-plan', 'ecom-plan.md', 'plan', 'Fix every voice, safety, or SKU-tiering fault above.', pFaults, true);
 
-  console.log('FLOW: ecommerce\nSTAGE: done\nNEXT: Ecommerce Feed & Margin Plan verified (merchant-center-supplemental-feed.csv + ecom-plan.md). Upload supplemental feed to Google Merchant Center.');
+  const boardPath = path.join(W, 'ecom-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-ecom-board',
+      `Compile the interactive Ecommerce Profit & Feed Diff Board: python3 "${path.join(CORE_DIR, 'render_boards.py')}" ecommerce --dir "${W}"`,
+      'Renders SKU profit tiers, before/after title diffs, and 1-click Merchant Center CSV download.');
+  }
+  verifyBoardGate(h, W, 'ecom-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'ecom-board.html', 'ecom-feed-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: ecommerce\nSTAGE: done\nNEXT: Verified Shopping feed board ready (ecom-board.html + merchant-center-supplemental-feed.csv; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
@@ -488,11 +646,11 @@ function runSignalsFlow(workDir, statusOnly) {
   const tagPath = path.join(W, 'tag_xray.json');
   if (!exists(lqPath) && !exists(tagPath)) {
     h.say('diagnostics', 'run-signal-engines',
-      `Run Lead Quality & OCT engine ($0): python3 "${path.join(lqScripts, 'lead_quality_engine.py')}" --ads <campaigns.csv> --crm <crm_leads.csv> --out "${lqPath}" --oct-out "${path.join(W, 'oct-upload.csv')}" --json (and optionally lp_health_check.cjs --out "${tagPath}")`,
+      `Run Lead Quality & OCT engine ($0): python3 "${path.join(lqScripts, 'lead_quality_engine.py')}" --ads <campaigns.csv> --crm <crm_leads.csv> --out "${lqPath}" --oct-out "${path.join(W, 'oct-upload.csv')}" --json (and optionally lp_health_check.cjs > "${tagPath}")`,
       'Separates real qualified buyers from spam leads and checks live tags for double-counting.');
   }
-  const lq = readJson(lqPath) || {};
-  const tag = readJson(tagPath) || {};
+  const lq = readGateJson(lqPath);
+  const tag = readGateJson(tagPath);
 
   const planPath = path.join(W, 'signals-plan.md');
   if (!exists(planPath)) {
@@ -515,7 +673,17 @@ function runSignalsFlow(workDir, statusOnly) {
   }
   h.runGate('signals-plan', 'signals-plan.md', 'plan', 'Fix every voice, tracking-lock, or junk-lead fault above.', sFaults, true);
 
-  console.log('FLOW: signals\nSTAGE: done\nNEXT: Tracking & Offline Conversion Signal Plan verified (signals-plan.md + oct-upload.csv if CRM data provided).');
+  const boardPath = path.join(W, 'signals-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-signals-board',
+      `Compile the interactive Tracking X-Ray & Lead Quality Studio: python3 "${path.join(CORE_DIR, 'render_boards.py')}" signals --dir "${W}"`,
+      'Renders 7-day Sequencing Lock status, mobile tag diagnostics, and Surface CPL vs. True Cost/SQL table.');
+  }
+  verifyBoardGate(h, W, 'signals-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'signals-board.html', 'signals-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: signals\nSTAGE: done\nNEXT: Verified Lead quality board ready (signals-board.html + oct-upload.csv; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
@@ -537,12 +705,13 @@ function runLaunchFlow(workDir, statusOnly) {
   const lFaults = [];
   if (!rows.length) lFaults.push('google-ads-editor-LAUNCH.csv is empty or invalid.');
   for (const r of rows) {
+    const nets = (r['Networks'] || '').toLowerCase();
     const sp = (r['Search Partners'] || r['Search partners'] || '').toLowerCase();
     const dn = (r['Display Network'] || r['Display network'] || '').toLowerCase();
-    const loc = r['Location Option'] || r['Location targeting method'] || r['Location'] || '';
-    if (sp === 'enabled') lFaults.push(`Unsafe Launch CSV: Search partners is Enabled on "${r.Campaign}". Must be Disabled.`);
-    if (dn === 'enabled') lFaults.push(`Unsafe Launch CSV: Display Network is Enabled on "${r.Campaign}". Must be Disabled.`);
-    if (/presence or interest/i.test(loc)) lFaults.push(`Unsafe Launch CSV: Presence or interest detected on "${r.Campaign}". Must be Presence only.`);
+    const loc = r['Targeting method'] || r['Location Option'] || r['Location targeting method'] || r['Location'] || '';
+    if (sp === 'enabled' || nets.includes('search partners')) lFaults.push(`Unsafe Launch CSV: Search partners is Enabled on "${r.Campaign}". Must be Disabled.`);
+    if (dn === 'enabled' || nets.includes('display network')) lFaults.push(`Unsafe Launch CSV: Display Network is Enabled on "${r.Campaign}". Must be Disabled.`);
+    if (/presence or interest|area of interest/i.test(loc)) lFaults.push(`Unsafe Launch CSV: Presence or interest detected on "${r.Campaign}". Must be Location of presence only.`);
     if ((r['Row Type'] || '').toLowerCase().includes('rsa')) {
       for (const hl of (r['Keyword / Headlines'] || '').split('|').map(s => s.trim()).filter(Boolean)) {
         if (hl.length > 30) lFaults.push(`RSA Headline exceeds 30 chars (${hl.length}): "${hl}"`);
@@ -551,13 +720,21 @@ function runLaunchFlow(workDir, statusOnly) {
         if (desc.length > 90) lFaults.push(`RSA Description exceeds 90 chars (${desc.length}).`);
       }
     }
+    let hlCount = 0;
+    let descCount = 0;
     for (let i = 1; i <= 15; i++) {
-      const hl = r[`Headline ${i}`] || '';
+      const hl = (r[`Headline ${i}`] || '').trim();
+      if (hl) hlCount++;
       if (hl.length > 30) lFaults.push(`RSA Headline ${i} exceeds 30 chars (${hl.length}): "${hl}"`);
     }
     for (let i = 1; i <= 4; i++) {
-      const desc = r[`Description ${i}`] || '';
+      const desc = (r[`Description ${i}`] || '').trim();
+      if (desc) descCount++;
       if (desc.length > 90) lFaults.push(`RSA Description ${i} exceeds 90 chars (${desc.length}).`);
+    }
+    if ((r['Ad type'] || '').toLowerCase().includes('responsive search ad')) {
+      if (hlCount < 3) lFaults.push(`RSA on "${r.Campaign}" / "${r['Ad Group']}" has only ${hlCount} headlines (minimum 3 required).`);
+      if (descCount < 2) lFaults.push(`RSA on "${r.Campaign}" / "${r['Ad Group']}" has only ${descCount} descriptions (minimum 2 required).`);
     }
   }
   h.runGate('launch-csv', 'google-ads-editor-LAUNCH.csv', 'build-csv', 'Fix every unsafe launch setting or RSA character overflow and re-run structure_builder.py.', lFaults, true);
@@ -575,7 +752,17 @@ function runLaunchFlow(workDir, statusOnly) {
   }
   h.runGate('launch-roadmap', 'launch-roadmap.md', 'roadmap', 'Fix every voice or milestone fault above.', rFaults, false);
 
-  console.log('FLOW: launch\nSTAGE: done\nNEXT: Verified 90-Day Launch Package ready (google-ads-editor-LAUNCH.csv + launch-roadmap.md). Import into Google Ads Editor to review before posting.');
+  const boardPath = path.join(W, 'launch-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-launch-board',
+      `Compile the interactive 90-Day Launch Blueprint Studio: python3 "${path.join(CORE_DIR, 'render_boards.py')}" launch --dir "${W}"`,
+      'Renders Campaign/Keyword/RSA architecture tree, locked safety settings shield, and 90-day milestones.');
+  }
+  verifyBoardGate(h, W, 'launch-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'launch-board.html', 'launch-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: launch\nSTAGE: done\nNEXT: Verified Launch plan board ready (launch-board.html + google-ads-editor-LAUNCH.csv; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
@@ -600,13 +787,14 @@ function runCfoFlow(workDir, statusOnly) {
       `Run 30-day budget simulation (shadow_sim.py -> "${simPath}") or honest incrementality power check: python3 "${path.join(cfoScripts, 'holdout_planner.py')}" plan --csv <geo.csv> > "${holdPath}"`,
       'Checks whether scaling or a geo holdout test is mathematically viable before recommending budget moves.');
   }
-  const mer = readJson(merPath) || {};
-  const hold = readJson(holdPath) || {};
+  const mer = readGateJson(merPath);
+  const hold = readGateJson(holdPath);
+  const sim = readGateJson(simPath);
 
   const briefPath = path.join(W, 'cfo-brief.md');
   if (!exists(briefPath)) {
     h.say('brief', 'write-cfo-brief',
-      `Write "${briefPath}" as a 1-page board/founder memo covering: true blended profit vs platform claims, Meta-to-Brand halo check, safe +20% scaling ceiling, and honest incrementality test readiness.`,
+      `Write "${briefPath}" as a 1-page board/founder memo covering: true blended profit vs platform claims, Meta-to-Brand halo check, the scaling limit from sim_report.json (say there is none if it was not run), and honest incrementality test readiness.`,
       'Read cross-channel-mer-cfo/SKILL.md. Plain executive English, zero AI slop, zero em dashes.', { gate: 'cfo-brief' });
   }
   const briefTxt = readText(briefPath);
@@ -617,9 +805,25 @@ function runCfoFlow(workDir, statusOnly) {
   if (hold.verdict === 'INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT' && !/\b(too small|insufficient|not enough volume|wait|cannot detect)\b/i.test(briefTxt)) {
     bFaults.push('INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT in holdout_plan.json: cfo-brief.md MUST honestly disclose that volume is too small for a clean geo holdout test.');
   }
+  if (hold.verdict === 'TEST_TOO_SHORT_FOR_TARGET_LIFT' && hold.min_detectable_lift_pct != null && !briefTxt.includes(String(hold.min_detectable_lift_pct))) {
+    bFaults.push(`TEST_TOO_SHORT_FOR_TARGET_LIFT in holdout_plan.json: cfo-brief.md MUST say the test can only detect a lift of ${hold.min_detectable_lift_pct}% or more.`);
+  }
+  if (!Object.keys(sim).length && /\+\s?20\s?%/.test(briefTxt)) {
+    bFaults.push('cfo-brief.md names a +20% scaling limit, but no sim_report.json backs it. Run shadow_sim.py or remove the figure.');
+  }
   h.runGate('cfo-brief', 'cfo-brief.md', 'brief', 'Fix every profit-truth, honesty, or voice fault above.', bFaults, true);
 
-  console.log('FLOW: cfo\nSTAGE: done\nNEXT: Verified Executive Profit & Scaling Brief ready (mer_report.json + cfo-brief.md).');
+  const boardPath = path.join(W, 'cfo-board.html');
+  if (!exists(boardPath)) {
+    h.say('studio-board', 'render-cfo-board',
+      `Compile the interactive CFO Profit & Incrementality Studio Board: python3 "${path.join(CORE_DIR, 'render_boards.py')}" cfo --dir "${W}"`,
+      'Renders Platform Claims vs. Bank-Account Revenue chart, Meta Halo meter, and Geo Holdout readiness.');
+  }
+  verifyBoardGate(h, W, 'cfo-board.html', 'studio-board');
+
+  const jr = runBlindJudgeLoop(h, W, 'cfo-board.html', 'cfo-critic');
+  const note = jr.rolledBack ? ', auto-rolled back to best round' : (jr.rollbackWarning ? `, WARNING: ${jr.rollbackWarning}` : '');
+  console.log(`FLOW: cfo\nSTAGE: done\nNEXT: Verified Profit check board ready (cfo-board.html + mer_report.json + cfo-brief.md; best round ${jr.bestRound}, score ${jr.bestScore}/10${note}).`);
   process.exit(0);
 }
 
