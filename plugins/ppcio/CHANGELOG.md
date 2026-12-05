@@ -2,6 +2,10 @@
 
 Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
 
+## 0.10.23 (05 Dec 2026)
+
+- Tidied a code comment in the report design file
+
 ## 0.10.22 (05 Dec 2026)
 
 - Pro skills now download only with a PPC.io Pro key

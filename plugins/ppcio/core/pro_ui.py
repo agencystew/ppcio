@@ -4,7 +4,7 @@ Built 4 Dec 2026 from two sources Stewart approved:
 - The PPC.io app system (ppc-react-mockup.vercel.app/_dev/postclick-system): light canvas, white cards
   with a hairline edge, Figtree at weight 500, stat cards with a fact chip, one dark hero with one bloom,
   a heading that ends in an accent full stop, a dark close band. No eyebrows, no mono, no serif.
-- The Evergreen Ads weekly report (nick-reports-site): a sparkline in every number tile, the budget
+- A proven agency weekly report: a sparkline in every number tile, the budget
   pacing bar with a day marker, wins beside the things to fix, a 12-month trend chart.
 
 Brand-neutral: the client's accent goes into one variable (--a). Every tint is color-mix() of it.
