@@ -51,7 +51,7 @@ async function check(b, { file, name, viewport, consent }) {
         const c = rgb(s.backgroundColor); if (c && (c.length < 4 || c[3] > 0.95)) return c; }
       return null; };
     // 1. Contrast. Text over a photo, video or canvas is skipped: the photo is often a separate <img>
-    // behind the text, not a parent's background (Baker Roofing hero, 4 Dec, a false 1.11:1).
+    // behind the text, not a parent's background (a roofing test site's hero, 4 Dec, a false 1.11:1).
     const media = [...document.querySelectorAll('img,video,canvas,picture,svg')].map(m => m.getBoundingClientRect()).filter(q => q.width * q.height > 15000);
     const onMedia = el => { const q = el.getBoundingClientRect(); return media.some(m => q.left < m.right && q.right > m.left && q.top < m.bottom && q.bottom > m.top); };
     const seen = new Set();
@@ -70,7 +70,7 @@ async function check(b, { file, name, viewport, consent }) {
       if (k < 1.1) return; // text the same colour as its backdrop is hidden on purpose (Law Tigers' form label, 4 Dec)
       const key = own.slice(0, 30);
       // A button keeps its brand fill: the fix is a bigger, bolder label (19px bold counts as large text, 3:1).
-      const cb = el.closest('a,button'); const btn = cb && cb.getBoundingClientRect().height < 80 && getComputedStyle(cb).backgroundColor !== 'rgba(0, 0, 0, 0)'; // a card link is not a button (Baker's dated cards, 4 Dec)
+      const cb = el.closest('a,button'); const btn = cb && cb.getBoundingClientRect().height < 80 && getComputedStyle(cb).backgroundColor !== 'rgba(0, 0, 0, 0)'; // a card link is not a button (a roofing test site's dated cards, 4 Dec)
       if (k < need - 0.05 && !seen.has(key)) { seen.add(key); out.contrast.push(`"${own.slice(0, 40)}" ${k.toFixed(2)}:1 (needs ${need}:1${btn && need > 3 && k >= 2.95 ? '; a button: keep the brand fill and set the label 19px bold' : ''})`); }
     });
     // 3. overflow-x hidden with a sticky element

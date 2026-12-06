@@ -11,7 +11,7 @@ Open that page before you build anything. Copy its parts. Do not write new CSS.
 
 - The PPC.io app (postclick system): a light canvas, white cards with a thin edge, Figtree,
   one dark hero, headings that end in a coloured full stop, a dark close band.
-- The Evergreen Ads weekly report: a sparkline in each number tile, the budget bar with a
+- A proven agency weekly report: a sparkline in each number tile, the budget bar with a
   marker for today, wins beside the things to fix.
 
 ## What the brand changes

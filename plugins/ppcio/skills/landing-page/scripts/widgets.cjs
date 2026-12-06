@@ -1,7 +1,7 @@
 // Their tags on the new page: does a chat bubble, pop-up or badge that their tag manager adds cover the
-// headline, the form or the call button? (1 Dec blind test: on all 3 Baker Roofing pages a "Text us here"
+// headline, the form or the call button? (1 Dec blind test: on all 3 pages of a roofing test site a "Text us here"
 // chat bubble from their GTM container covered the form on a phone. The guard and the renders block
-// googletagmanager, so neither saw it. Goettl's chat button covered text on a phone too.)
+// googletagmanager, so neither saw it. The HVAC test site's chat button covered text on a phone too.)
 //
 // How: open the page at their own web address (Playwright answers those requests from the local files), so
 // tag rules that test the host name fire as they will live. Mark every element the page itself drew, then
