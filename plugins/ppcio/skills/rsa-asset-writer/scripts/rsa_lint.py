@@ -40,6 +40,7 @@ import re
 import sys
 import unicodedata
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # sibling imports work under python3 -I too
 from gads_io import load_table, num, read_text
 
 LIMITS = {"headline": 30, "description": 90, "path": 15, "sitelink_text": 25,

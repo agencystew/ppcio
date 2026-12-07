@@ -169,7 +169,9 @@ async function linkStart() {
   console.log(`CODE: ${j.code}`);
   console.log(opened ? 'OPENED: the page is open in the browser.' : 'NOT OPENED: give them the link to open.');
   // The buyer sees nothing until the AI app says it: send the message first, then wait.
-  console.log('SEND THIS MESSAGE NOW, before you run "kit.sh link wait" (they cannot click until they see it):');
+  // Walkthrough, 7 Dec 2026 (0.10.24 and 0.10.27): agents ran "link wait" in the same turn, so the buyer saw
+  // nothing for 105 s. The message has to reach the chat first, and only a finished turn shows it.
+  console.log('SEND THIS MESSAGE AS YOUR REPLY AND END YOUR TURN. Do not run "kit.sh link wait" in this turn: they cannot click until they see it. When they say they clicked, run: kit.sh link wait');
   console.log(linkMessage(j.url, j.code, opened));
 }
 const linkMessage = (url, code, opened) =>
@@ -178,7 +180,9 @@ async function linkWait(seconds) {
   let p; try { p = JSON.parse(fs.readFileSync(PENDING, 'utf8')); } catch (e) { console.log('NOT LINKED: no link was started on this machine. Run: kit.sh link'); return 1; }
   // AI apps often chain "link" and "link wait" with no chat message between them. When no page
   // opened, the buyer has seen no link yet, so the first wait is short and WAITING carries the message.
-  if (!p.opened && !p.waited && seconds === null) seconds = 20;
+  // Default wait is short: the buyer says they clicked before this runs, so the link is usually there already.
+  // A long default held the chat silent for 60 to 105 s (walkthrough, 7 Dec 2026). Pass seconds to wait longer.
+  if (seconds === null) seconds = 5;
   if (seconds === null) seconds = 100;
   if (!p.waited) { p.waited = true; try { fs.writeFileSync(PENDING, JSON.stringify(p) + '\n', { mode: 0o600 }); } catch (e) {} }
   const end = Date.now() + seconds * 1000;
@@ -216,7 +220,7 @@ if (cmd === 'status') {
     await getLibrary(a.trim()).catch((e) => console.log(`LIBRARY NOT DOWNLOADED: ${e.message}. Run "kit.sh library update" later. Everything else works now.`));
   })();
 } else if (cmd === 'link') {
-  // link: start (prints LINK, CODE). link wait [seconds]: waits for the click (default 100 s, under a 2-minute tool limit).
+  // link: start (prints LINK, CODE). link wait [seconds]: checks for the click (default 5 s; up to 600 when asked).
   const r = saved();
   if (a !== 'wait' && r.ok && r.d.m) { console.log(`LINKED: this machine already has PPC.io ${plan(r) === 'TEAM' ? 'Team' : 'Pro'}.`); process.exit(0); }
   (a === 'wait' ? linkWait(b ? Math.min(Math.max(Number(b) || 100, 1), 600) : null) : linkStart().then(() => 0))

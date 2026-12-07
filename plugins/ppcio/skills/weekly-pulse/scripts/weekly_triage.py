@@ -524,9 +524,29 @@ def budget_fit(rows, checks, target, monthly, cur="$"):
     if not live or not monthly:
         return []
     days = 30.4
-    total = sum(live.values())
-    out = [f"Daily budgets add to {cur}{total:,.0f} ({cur}{total * days:,.0f} a month at {days} days) against "
-           f"{cur}{monthly:,.0f}."]
+    caps = sum(live.values())
+    # Judge the month on what the account really spends, not on the sum of daily caps: campaigns rarely spend
+    # their full cap, and "A$9,552 a month over" from caps against A$1,583 in real spend misled every Monday
+    # run (AX run 3, 7 Dec 2026).
+    spend_by_day = {}
+    for r in rows:
+        d = col(r, ["Day", "Date"])
+        try:
+            c = float(str(col(r, ["Cost", "Spend"]) or 0).replace(",", "").lstrip("$£€A").lstrip("$"))
+        except ValueError:
+            continue
+        if d:
+            spend_by_day[d] = spend_by_day.get(d, 0) + c
+    last30 = sorted(spend_by_day)[-30:]
+    if len(last30) >= 14:
+        total = sum(spend_by_day[d] for d in last30) / len(last30)
+        out = [f"Real spend: {cur}{total * len(last30):,.0f} over {last30[0]} to {last30[-1]} ({len(last30)} days),"
+               f" {cur}{total:,.0f} a day, {cur}{total * days:,.0f} a month at that rate, against {cur}{monthly:,.0f}."
+               f" (Daily caps add to {cur}{caps:,.0f}; campaigns rarely spend their full cap, so judge on real spend.)"]
+    else:
+        total = caps
+        out = [f"Daily budgets add to {cur}{total:,.0f} ({cur}{total * days:,.0f} a month at {days} days) against "
+               f"{cur}{monthly:,.0f}."]
     held = {f["campaign"] for f in checks["broken"] if f.get("check") == "mover"}
     raises = []
     for f in checks["drifting"]:
@@ -552,7 +572,7 @@ def budget_fit(rows, checks, target, monthly, cur="$"):
                                    + f["first_move"])
     if raises:
         out.append("Winners held back by budget, raised first: " + "; ".join(raises)
-                   + f". That makes {cur}{total:,.0f} a day ({cur}{total * days:,.0f} a month).")
+                   + f". At most that makes {cur}{total:,.0f} a day ({cur}{total * days:,.0f} a month).")
     excess = total * days - monthly
     if excess <= 0:
         out.append("No cut is needed to fit the budget.")
@@ -621,6 +641,19 @@ def main():
     target_note = False
     mem = _remembered(args.account) if (args.currency is None or args.target_cpa is None or not args.brand
                                         or args.budget is None) else {}
+    if mem and not args.account:
+        # Saved facts from another business must not fill this run's gaps: an explicit brand that
+        # shares no word with the saved one, or a shop's ROAS target against a saved lead target
+        # (7 Dec: a shop run got another account's $95 per lead and "real leads" wording).
+        saved_terms = mem.get("brand_terms") or []
+        saved_terms = saved_terms if isinstance(saved_terms, list) else [saved_terms]
+        other = bool(args.brand and saved_terms and not any(
+            re.search(re.escape(str(t)), args.brand, re.I) or re.search(args.brand, str(t), re.I) for t in saved_terms if t))
+        other = other or (args.target_roas is not None and mem.get("target_cpa") and not mem.get("target_roas"))
+        if other:
+            print(f"(Saved facts are for {mem.get('_account') or 'another account'}, not this one, so they are not used."
+                  " Give --account to save this one.)", file=sys.stderr)
+            mem = {}
     if args.currency is None and mem.get("currency"):
         args.currency = str(mem["currency"]).strip() or None
     if args.target_cpa is None or not args.brand or args.budget is None:
@@ -902,6 +935,19 @@ def main():
         print("Do not put a tracking check, a test booking or 'hold all changes' under Fix today. The numbers above"
               " say the short week is normal at this delay. Mention the Days to conversion report once, as the way to"
               " confirm it.")
+    elif checks["broken"] or checks["drifting"]:
+        # Blind judges, AX run 3 (7 Dec 2026): answers lost a point for moving a BROKEN item to "this week",
+        # burying the first move, and giving one undo line for the whole plan.
+        nb = len(checks["broken"])
+        print("\n=== ANSWER ORDER ===")
+        print("  First line: the dates judged, then the one thing limiting results and the money it costs"
+              + (" (item 1)." if nb else " (the first DRIFTING item)."))
+        if nb:
+            print(f"  Fix today: all {nb} BROKEN item(s), in the order above. Never move one to 'this week'.")
+        print("  This week: the DRIFTING items as one numbered list, biggest money first. Each move names the campaign,"
+              " the money, the day you check it, and its own undo step.")
+        print("  Money freed by a cut goes to the winner held back by budget, when there is one; say which.")
+        print("  Then LEAVE ALONE, by name. One screen: under 450 words, detail in the files beside it.")
     _next_steps(args)
     _remember(args, checks, res)
 
@@ -936,6 +982,7 @@ def _remember(args, checks, res):
                        facts={"brand_terms": acct.brand_terms(args.brand) if args.brand else None,
                               "target_cpa": args.target_cpa, "budget": args.budget,
                               "target_roas": args.target_roas, "margin": args.margin, "vat": args.vat or None,
+                              "targets": args.targets or None,
                               "currency": None if CURRENCY_GUESSED else args.currency})
 
 

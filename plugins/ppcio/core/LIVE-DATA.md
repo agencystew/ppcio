@@ -8,7 +8,8 @@ Use this when the app can reach the account live. Two routes, both read-only:
 - **The PPC.io folder in their own Google Drive**, written daily by the PPC.io Google Ads script
   (connect-data-sources sets it up; the owner pastes it once): one CSV file per report, already named and headed as below. Download
   each file through the app's Google Drive connector (its download tool, not a summary of the file:
-  summaries cut long tables). `about.csv` gives account, currency and dates.
+  summaries cut long tables) into one folder, then file them with
+  `connect-data-sources/scripts/google_ads_sync.py pull-bridge --folder <it> --out-dir data/live`. `about.csv` gives account, currency and dates.
 
 Live data comes first. Use uploaded exports only when there is no connection or the person
 uploaded files without being asked.
@@ -20,10 +21,10 @@ uploaded files without being asked.
 2. Pick one date range for the whole job: the last 90 days to yesterday, unless the job says
    otherwise. Every file below uses the same range, so no figure mixes windows.
 3. Pull each report the job needs and save it as a CSV with the exact headers below, in
-   `data/<account>/`. The job's scripts read these headers. Money is in the account's currency,
+   `data/live/<account>/`. The job's scripts read these headers. Money is in the account's currency,
    not micros (divide `cost_micros` by 1,000,000). Impression share is a percent. Leave it blank,
    not 0, when Google gives none (Performance Max, Display).
-4. Write `data/<account>/sync_meta.json`: `{"account_name", "currency_code", "date_from",
+4. Write `data/live/<account>/sync_meta.json`: `{"account_name", "currency_code", "date_from",
    "date_to", "source": "connector"}`.
 5. Run the job as written, pointing it at that folder.
 

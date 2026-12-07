@@ -9,6 +9,10 @@ Newest first. How to update:
 
 In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
+## 0.10.28 (07 Dec 2026)
+
+- One zip for the Claude app, the Monday check reads the daily Google Ads script files, at most 5 campaign pauses per push, and Codex gets each update
+
 ## 0.10.27 (07 Dec 2026)
 
 - Launch build: walkthrough fixes (install chat uses PPC.io, buyer files in your folder, Windows via Git Bash), second shop checks, report restyle

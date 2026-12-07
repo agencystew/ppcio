@@ -18,7 +18,7 @@ Commands:
   python3 account.py set "<account>" [--brand "a, b"] [--type lead_gen|ecommerce|saas]
         [--target-cpa 65] [--target-roas 4] [--budget 8500] [--currency £] [--label enquiries]
         [--customer-id 123-456-7890] [--brand-json path] [--website url]
-  python3 account.py flags "<account>" --for build_facts|live_to_report|ops_engine|auto_audit|weekly_triage|audit_engine|lag_check|budget_plan|st_miner
+  python3 account.py flags "<account>" --for build_facts|live_to_report|ops_engine|auto_audit|weekly_triage|audit_engine|lag_check|budget_plan|st_miner|shop_profit
         prints the flags that script takes, filled from the picture
   python3 account.py files "<account>"           the live files, one per line: <kind> <path>
   python3 account.py memory [--note "..."] [--account "<account>"] [--out path]
@@ -49,7 +49,8 @@ CHAT_OUT = ("/mnt/user-data/outputs", "/mnt/data")
 MEM_FIELDS = (("customer_id", "Customer ID"), ("type", "Business type"), ("brand_terms", "Brand words"),
               ("target_cpa", "Target cost per result"), ("target_roas", "Target return on ad spend"),
               ("budget", "Monthly budget"), ("currency", "Currency"), ("label", "A result is"),
-              ("website", "Website"), ("area", "Service area"), ("margin", "Gross margin"), ("vat", "VAT in the value"))
+              ("website", "Website"), ("area", "Service area"), ("margin", "Gross margin"), ("vat", "VAT in the value"),
+              ("targets", "Targets per service"))
 
 
 # Country words and well-known places, for a currency the model left unsaved (bench rerun 4: Codex will not save a
@@ -273,8 +274,11 @@ def chat_autosave(root=".", account=None, facts=None, findings=None, job="check"
             # Facts from a script's flags may be the agent's working values, not the owner's word (AX run, 7 Dec 2026:
             # a working target was saved as if confirmed). Shown as "(not confirmed)" until account.py set.
             prof["confirmed"] = False
+        owner_set = prof.get("confirmed", True) is not False
         for k, v in (facts or {}).items():
-            if v not in (None, "", []):
+            # A script's flags never overwrite what the owner confirmed with account.py set; they only fill gaps
+            # (AX run 3, 7 Dec: a Monday check overwrote the service area the agent had just saved).
+            if v not in (None, "", []) and not (owner_set and prof.get(k) not in (None, "", [])):
                 prof[k] = v
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -298,7 +302,9 @@ def chat_autosave(root=".", account=None, facts=None, findings=None, job="check"
     me = f'python3 "{pathlib.Path(__file__).resolve()}"'
     if not chat:
         print(f"\n=== MEMORY ===\nSaved the account picture for {name} in {root.resolve() / '.ppcio'}."
-              " The next job in this folder reads it and does not ask again.")
+              " The next job in this folder reads it and does not ask again."
+              + ("" if owner_set else " These are WORKING values, marked 'not confirmed' until the owner says so;"
+                 " the next job shows them that way. Nothing to undo."))
         if missing:
             print(f"Still missing: {', '.join(missing)}. Use working values in this answer and label them. Save only what"
                   f" the owner told you or confirms: {me} set \"{name}\""
@@ -526,6 +532,12 @@ def flags_for(a, script):
         add("--target-cpa", money(f.get("target_cpa")))
         add("--brand", brand)
         add("--currency", f.get("currency"))
+    elif script == "shop_profit":
+        add("--margin", f.get("margin"))
+        add("--vat", f.get("vat"))
+        add("--brand", brand)
+        add("--target-roas", money(f.get("target_roas")))
+        add("--currency", f.get("currency"))
     elif script in ("weekly_triage", "audit_engine", "lag_check", "budget_plan", "st_miner"):
         # The Monday check, the audit, the lag check, the budget plan and the search terms miner (AX run, 7 Dec 2026:
         # agents asked for these and got build_facts's flags instead).
@@ -535,19 +547,21 @@ def flags_for(a, script):
             add("--target-cpa", money(f.get("target_cpa")))
             if script != "lag_check":
                 add("--target-roas", money(f.get("target_roas")))
-        if script in ("weekly_triage", "budget_plan"):
+        if script in ("weekly_triage", "budget_plan", "lag_check"):
             add("--currency", f.get("currency"))
         if script == "weekly_triage":
             add("--budget", money(f.get("budget")))
             add("--margin", f.get("margin"))
             add("--vat", f.get("vat"))
             add("--account", f.get("name"))
+            add("--targets", f.get("targets"))
         if script == "budget_plan":
             add("--monthly", money(f.get("budget")))
     elif script == "auto_audit":
         add("--brand-json", f.get("brand_json"))
     else:
-        raise SystemExit(f"No flag map for {script}. Known: build_facts, live_to_report, ops_engine, auto_audit.")
+        raise SystemExit(f"No flag map for {script}. Known: build_facts, live_to_report, ops_engine, auto_audit, weekly_triage,"
+                         " audit_engine, lag_check, budget_plan, st_miner, shop_profit.")
     return " ".join(shlex.quote(x) for x in out)
 
 
@@ -566,6 +580,8 @@ def describe(a):
         facts.append(f"target {cur}{show_money(f['target_cpa'])} per {singular(f.get('label'))}")
     if f.get("target_roas"):
         facts.append(f"target {money(f['target_roas'])}x return on ad spend")
+    if f.get("targets"):
+        facts.append(f"per-service targets {f['targets']} (pass --targets)")
     if f.get("budget"):
         facts.append(f"budget {cur}{show_money(f['budget'])} a month")
     if facts:
@@ -612,6 +628,8 @@ def main():
     pset.add_argument("--website", default=None)
     pset.add_argument("--area", default=None, help="Where they sell or serve, e.g. Bath and the Cotswolds")
     pset.add_argument("--margin", type=float, default=None, help="Gross margin as a share, e.g. 0.4 (shops)")
+    pset.add_argument("--targets", default=None, help="Targets per service when the owner gives more than one,"
+                      " e.g. 'Implants=250, Emergency=90'. A campaign whose name holds the word uses that target.")
     pset.add_argument("--vat", type=float, default=None, help="VAT inside the conversion value, e.g. 0.2; 0 if none")
     pf = sub.add_parser("flags")
     pf.add_argument("account")
@@ -672,7 +690,8 @@ def main():
                      ("currency", args.currency), ("label", args.label),
                      ("customer_id", clean_cid(args.customer_id) if args.customer_id else None),
                      ("brand_json", str(pathlib.Path(args.brand_json).resolve()) if args.brand_json else None),
-                     ("website", args.website), ("area", args.area), ("margin", args.margin), ("vat", args.vat)):
+                     ("website", args.website), ("area", args.area), ("margin", args.margin), ("vat", args.vat),
+                     ("targets", args.targets)):
             if v is not None:
                 prof[k] = v
         if existing and not existing["confirmed"]:

@@ -35,6 +35,7 @@ import re
 import statistics
 import sys
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # sibling imports work under python3 -I too
 from gads_io import load_table, num, share, parse_date, guess_dayfirst, currency_of
 
 DAILY = {

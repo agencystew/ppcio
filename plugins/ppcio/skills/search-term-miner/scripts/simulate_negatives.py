@@ -33,6 +33,7 @@ import collections
 import re
 import sys
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # sibling imports work under python3 -I too
 from st_miner import load, words_of, same_word, read_list, short
 from gads_io import currency_of, load_table
 

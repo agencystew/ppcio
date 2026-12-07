@@ -89,6 +89,7 @@ def main():
     ap.add_argument("--currency", default=None, help="the account's money sign (default: the saved account picture, then"
                     " the sign in the Cost column, then none)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--out", help="Also write the plan and its undo lines to this file for the owner (no notes for the agent)")
     a = ap.parse_args()
     cur = money_sign(a.currency, a.campaigns)
 
@@ -144,31 +145,43 @@ def main():
         print(json.dumps(res, indent=2))
         return
 
+    buyer = []
+
+    def say(line="", agent=False):
+        print(line)
+        if not agent:
+            buyer.append(line)
+
     w = max(len(c["campaign"]) for c in camps)
-    print(f"{'Campaign':<{w}}  {'Now':>9}  {'New':>9}  {'Change':>9}")
+    say(f"{'Campaign':<{w}}  {'Now':>9}  {'New':>9}  {'Change':>9}")
     for c in camps:
         ch = f"{c['change']:+,.2f}" if c["change"] else ""
-        print(f"{c['campaign']:<{w}}  {c['now']:>9,.2f}  {c['new']:>9,.2f}  {ch:>9}")
-    print(f"{'Total a day':<{w}}  {now:>9,.2f}  {new:>9,.2f}  {new - now:>+9,.2f}")
-    print(f"{'A month (x30.4)':<{w}}  {now * DAYS:>9,.2f}  {new * DAYS:>9,.2f}")
+        say(f"{c['campaign']:<{w}}  {c['now']:>9,.2f}  {c['new']:>9,.2f}  {ch:>9}")
+    say(f"{'Total a day':<{w}}  {now:>9,.2f}  {new:>9,.2f}  {new - now:>+9,.2f}")
+    say(f"{'A month (x30.4)':<{w}}  {now * DAYS:>9,.2f}  {new * DAYS:>9,.2f}")
     if res["spent_a_day"]:
-        print(f"Actually spent: {cur}{res['spent_a_day']:,.2f} a day over the export's {load.days} days "
+        say(f"Actually spent: {cur}{res['spent_a_day']:,.2f} a day over the export's {load.days} days "
               f"({cur}{res['spent_a_day'] * DAYS:,.2f} a month). Budgets are a ceiling, not spend.")
         if a.monthly and res["spent_a_day"] * DAYS < a.monthly * 0.85:
-            print(f"UNDERSPEND: at that rate the month spends {cur}{res['spent_a_day'] * DAYS:,.2f} of {cur}{a.monthly:,.2f}"
+            say(f"UNDERSPEND (a note for you; it stays out of --out): at that rate the month spends {cur}{res['spent_a_day'] * DAYS:,.2f} of {cur}{a.monthly:,.2f}"
                   f" ({res['spent_a_day'] * DAYS / a.monthly:.0%}). Say so in the answer, and say which campaign could take"
-                  " more at or above target, or that none can.")
+                  " more at or above target, or that none can.", agent=True)
     if a.monthly:
         gap = a.monthly - new * DAYS
         verdict = "inside" if gap >= 0 else "OVER"
-        print(f"\nMonthly budget {cur}{a.monthly:,.2f}: the new plan is {verdict} it by {cur}{abs(gap):,.2f}.")
+        say(f"\nMonthly budget {cur}{a.monthly:,.2f}: the new plan is {verdict} it by {cur}{abs(gap):,.2f}.")
         if gap < 0:
-            print(f"To fit, take {cur}{abs(gap) / DAYS:,.2f} a day off somewhere.")
+            say(f"To fit, take {cur}{abs(gap) / DAYS:,.2f} a day off somewhere.")
     if res["undo"]:
-        print("\nUndo:")
+        say("\nUndo:")
         for u in res["undo"]:
-            print("  - " + u)
+            say("  - " + u)
 
+    if a.out:
+        # The file the owner gets holds the plan and its undo, never a note meant for the agent (AX run 3, 7 Dec
+        # 2026: a saved budget plan still said "Say so in the answer").
+        Path(a.out).write_text("\n".join(buyer).replace("\n\n", "\n\n") + "\n", encoding="utf-8")
+        print(f"\nWrote {a.out} for the owner (the plan and its undo lines).")
 
 if __name__ == "__main__":
     main()
