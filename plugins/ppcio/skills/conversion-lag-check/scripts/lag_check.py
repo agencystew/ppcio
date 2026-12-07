@@ -454,10 +454,6 @@ def main():
             if line:
                 print(f"  {camp[:44]:<44} {line}")
 
-    print("\nHOW TO OPEN YOUR ANSWER: line 1 says whether something broke, with the lag-adjusted count against a"
-          " normal week and the dates. Line 2 is the one real loss above (if any) and its first move, with the money."
-          " Then at most 3 short points. One screen, under 300 words: the lag needs two sentences, not a lesson."
-          " Use the figures printed here; work out nothing by hand that this output already gives.")
     print("\nNotes: z beyond +/-1.96 means a change this big would happen by chance about 1 time in 20 or less. "
           "Lag-adjusted numbers are estimates from this account's own history, not Google's figures.")
 

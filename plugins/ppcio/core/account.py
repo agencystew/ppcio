@@ -247,7 +247,12 @@ def remembered_facts(root=".", account=None):
 
 def _first_sentence(text, cap=280):
     """The finding's first sentence, whole. Cut only past cap, and then at a word, never mid-word (bench, 6 Dec)."""
-    t = re.split(r"(?<=[a-z0-9%)])\. ", str(text).strip(), maxsplit=1)[0].rstrip(".")
+    # The owner reads this file: a check's code name (ADS_COUNTS_MORE_THAN_CRM:) or a [TAG] is for scripts, not
+    # people (buyer run on claude.ai, 7 Dec 2026), so it goes, and a code word left inside becomes plain words.
+    t = re.sub(r"^\s*(\[[A-Z _-]+\]\s*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+:\s*|[A-Z]{4,}:\s*)+", "", str(text))
+    t = re.sub(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b", lambda m: m.group(0).replace("_", " ").lower(), t)
+    t = re.split(r"(?<=[a-z0-9%)])\. ", t.strip(), maxsplit=1)[0].rstrip(".")
+    t = t[:1].upper() + t[1:]
     return t if len(t) <= cap else t[:cap].rsplit(" ", 1)[0] + " ..."
 
 
@@ -701,7 +706,7 @@ def main():
         if not accts:
             print("NO ACCOUNTS: this folder has no account picture yet. Do not stop to ask. Work the facts out from the"
                   " exports (brand words from the brand campaign's search terms, currency from the cost column, a working"
-                  " target from the best non-brand campaign's own cost per result), label them as assumptions in the"
+                  " target from the account's own non-brand cost per result), label them as assumptions in the"
                   " answer, and ask at most 3 questions at the end. When the owner confirms a fact, save it with:"
                   " account.py set \"<account>\" --brand ... --target-cpa ...")
             return 0

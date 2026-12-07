@@ -3,7 +3,7 @@
 
 Usage:
   python report_check.py draft.md --numbers numbers.txt
-         [--term bookings] [--max-words 200] [--allow 2026 --allow 30]
+         [--term bookings] [--allow 2026 --allow 30]
 
   draft.md     the email: first line "Subject: ...", then the body.
   numbers.txt  the saved output of weekly_numbers.py for the same week.
@@ -15,7 +15,7 @@ Usage:
 What it checks:
   1. Every number in the draft is in the script output, after rounding.
      "about 130" matches 129.7. "£3,487" matches 3,487.31. Dates are skipped.
-  2. The body is under --max-words words.
+  2. With --max-words (only when the client asked for a length), the body is under it.
   3. No ad jargon from references/plain-words.md is left in.
   4. If the script says conversions are still to arrive, the draft says so.
   5. If brand and non-brand moved in opposite directions, the draft names both.
@@ -48,7 +48,6 @@ JARGON = {
 }
 STILL_ARRIVING = ("still coming in", "still to come", "still arriving", "still being counted",
                   "still come in", "still landing", "not all counted", "arrive late", "come in late")
-SECTIONS = ("what happened", "what we're doing", "what we need from you")
 
 
 def numbers_in(text):
@@ -114,7 +113,7 @@ def main():
     ap.add_argument("draft")
     ap.add_argument("--numbers", required=True, help="saved output of weekly_numbers.py")
     ap.add_argument("--term", action="append", default=[], help="a word the client uses, e.g. conversions")
-    ap.add_argument("--max-words", type=int, default=200)
+    ap.add_argument("--max-words", type=int, default=None, help="only if the client asked for a length")
     ap.add_argument("--allow", action="append", default=[], help="a number allowed without a source")
     a = ap.parse_args()
 
@@ -149,7 +148,8 @@ def main():
 
     # 2. Length
     words = len(re.findall(r"\b[\w'£$%.,-]+\b", body))
-    report("FAIL" if words > a.max_words else "PASS", f"{words} words in the body (limit {a.max_words})")
+    if a.max_words:
+        report("FAIL" if words > a.max_words else "PASS", f"{words} words in the body (limit {a.max_words})")
     if subject:
         n = len(subject.split(":", 2)[-1].split())
         if not 4 <= n <= 12:
@@ -182,11 +182,6 @@ def main():
         else:
             report("FAIL", f"brand moved {moves[0]:+d}% and non-brand {moves[1]:+d}%; "
                            "a flat total hides this, so say both in the first lines")
-
-    # 6. Sections
-    gone = [s for s in SECTIONS if s not in low.replace("’", "'")]
-    if gone:
-        report("WARN", "missing template sections: " + ", ".join(gone))
 
     print(f"\n{'FAIL' if fails else 'PASS'}: {fails} fail, {warns} warn")
     sys.exit(1 if fails else 0)

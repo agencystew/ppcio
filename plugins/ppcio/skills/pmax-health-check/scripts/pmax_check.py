@@ -225,6 +225,7 @@ def main():
                     help="PMax conversions from real lead actions only (forms, calls over 60s), from Segment > Conversions > Conversion action")
     ap.add_argument("--channels", help="PMax Channel performance CSV (Channel, Cost, Conversions)")
     ap.add_argument("--days", type=float, default=None, help="Days in the export, for the monthly volume check")
+    ap.add_argument("--currency", default="$", help="Currency sign for the printout (£, €, A$)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -273,6 +274,14 @@ def main():
                 nb_terms_matched.append(term)
         if pmax_cost == 0:
             pmax_cost, pmax_conv, pmax_val = st_total_cost, st_total_conv, st_total_val
+        elif st_total_cost > pmax_cost * 1.05:
+            # The search terms cover more days than the campaigns file (90-day terms, 30-day campaigns): mixing
+            # them printed a brand share of 187.5% (AX run 12). Use the terms' own totals so both sides match.
+            print(f"NOTE: the search terms ({st_total_cost:,.2f}) cover more than the campaigns file's PMax cost"
+                  f" ({pmax_cost:,.2f}), so they span more days. Using the search terms' totals for every line below;"
+                  " pass a campaigns file for the same dates to compare with it.")
+            pmax_cost, pmax_conv, pmax_val = st_total_cost, st_total_conv, st_total_val
+            total_account_cost = 0.0  # the account total is for other dates: no spend share
 
     if pmax_cost == 0:
         print("ERROR: No PMax spend found in provided CSV(s).", file=sys.stderr)
@@ -298,32 +307,33 @@ def main():
         print(json.dumps(res, indent=2))
         return
 
+    CUR = args.currency
     rep, br, inc = res["reported"], res["brand_portion"], res["incremental_non_brand"]
     fmt_r = lambda v: f"{v:.2f}x" if v is not None else "N/A"
-    fmt_c = lambda v: f"${v:,.2f}" if v is not None else "N/A"
+    fmt_c = lambda v: f"{CUR}{v:,.2f}" if v is not None else "N/A"
     print(f"=== PMAX INCREMENTAL HEALTH VERDICT: {res['verdict']} ===")
     if rep["conv_value"] > 0:
-        print(f"Reported PMax        : Cost ${rep['cost']:,.2f} | Conv {rep['conversions']} | Val ${rep['conv_value']:,.2f} | ROAS {fmt_r(rep['roas'])} | CPA {fmt_c(rep['cpa'])}")
-        print(f"Stripped Brand Share : Cost ${br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%) | Val ${br['conv_value']:,.2f} ({br['value_share_pct']}%)")
-        print(f"True Non-Brand PMax  : Cost ${inc['cost']:,.2f} | Conv {inc['conversions']} | Val ${inc['conv_value']:,.2f} | ROAS {fmt_r(inc['roas'])} | CPA {fmt_c(inc['cpa'])}")
+        print(f"Reported PMax        : Cost {CUR}{rep['cost']:,.2f} | Conv {rep['conversions']} | Val {CUR}{rep['conv_value']:,.2f} | ROAS {fmt_r(rep['roas'])} | CPA {fmt_c(rep['cpa'])}")
+        print(f"Stripped Brand Share : Cost {CUR}{br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%) | Val {CUR}{br['conv_value']:,.2f} ({br['value_share_pct']}%)")
+        print(f"True Non-Brand PMax  : Cost {CUR}{inc['cost']:,.2f} | Conv {inc['conversions']} | Val {CUR}{inc['conv_value']:,.2f} | ROAS {fmt_r(inc['roas'])} | CPA {fmt_c(inc['cpa'])}")
     else:
-        print(f"Reported PMax        : Cost ${rep['cost']:,.2f} | Conv {rep['conversions']} | CPA {fmt_c(rep['cpa'])}")
-        print(f"Stripped Brand Share : Cost ${br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%)")
-        print(f"True Non-Brand PMax  : Cost ${inc['cost']:,.2f} | Conv {inc['conversions']} | CPA {fmt_c(inc['cpa'])}")
+        print(f"Reported PMax        : Cost {CUR}{rep['cost']:,.2f} | Conv {rep['conversions']} | CPA {fmt_c(rep['cpa'])}")
+        print(f"Stripped Brand Share : Cost {CUR}{br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%)")
+        print(f"True Non-Brand PMax  : Cost {CUR}{inc['cost']:,.2f} | Conv {inc['conversions']} | CPA {fmt_c(inc['cpa'])}")
     if res["pmax_spend_share_pct"] is not None:
         print(f"PMax Account Share   : {res['pmax_spend_share_pct']}% of total spend")
     if res["pnl"]:
         p = res["pnl"]
-        print(f"CFO P&L ({p['gross_margin_pct']}% GM)   : Reported Net ${p['reported_net_contribution']:+,.2f} | True Non-Brand Net ${p['non_brand_net_contribution']:+,.2f} (POAS {p['non_brand_poas']:.2f}x)")
+        print(f"CFO P&L ({p['gross_margin_pct']}% GM)   : Reported Net {CUR}{p['reported_net_contribution']:+,.2f} | True Non-Brand Net {CUR}{p['non_brand_net_contribution']:+,.2f} (POAS {p['non_brand_poas']:.2f}x)")
     if res.get("real_leads"):
         rl = res["real_leads"]
         print(f"Real leads only      : {rl['lead_conversions']} of {rep['conversions']} conversions | CPA {fmt_c(rl['cpa_all_real_leads'])} | best-case non-brand CPA {fmt_c(rl['best_case_non_brand_cpa'])}")
     for c in res.get("channels", []):
-        print(f"Channel {c['channel']:<13}: Cost ${c['cost']:,.2f} ({c['cost_share_pct']}%) | Conv {c['conversions']} | CPA {fmt_c(c['cpa'])}")
+        print(f"Channel {c['channel']:<13}: Cost {CUR}{c['cost']:,.2f} ({c['cost_share_pct']}%) | Conv {c['conversions']} | CPA {fmt_c(c['cpa'])}")
     if res["flags"]:
         print("\nFlags:")
         for f in res["flags"]:
-            print(f"  - {f}")
+            print("  - " + (f.replace("$", CUR) if CUR != "$" else f))
 
 
 if __name__ == "__main__":

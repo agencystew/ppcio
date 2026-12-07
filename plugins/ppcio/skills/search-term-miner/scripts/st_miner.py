@@ -442,11 +442,9 @@ def main():
             f.write("# Draft only. Read every line, cut what the business sells, then run simulate_negatives.py.\n")
             f.write("\n".join(lines) + "\n")
         print(f"Wrote a draft of {len(lines)} negatives to {a.negatives_out}")
-    print("\nANSWER ORDER: negatives come LAST. First the Monday check's faults (a conversion counting fault, brand"
-          " hiding the true cost, the winner held back by budget, a negative blocking a live campaign), then the"
-          " negatives as one item with the file. Each change gets its check day and its undo step. A negative that"
-          " depends on what only the owner knows (a service they may sell, a town they may cover) stays out of the"
-          " file: list it as 'add only if', with its cost.")
+    print("\nWorth knowing: a fault in the Monday check (conversion counting, brand hiding the true cost, a winner"
+          " held back by budget) usually costs more than these searches. A negative that depends on what only the"
+          " owner knows (a service they may sell, a town they may cover) is safer left out of the file and asked about.")
     print("\nNext: write the negatives you want into negatives.txt and run simulate_negatives.py to see exactly "
           "what they block (Google negatives do not match plurals or close variants).")
 
