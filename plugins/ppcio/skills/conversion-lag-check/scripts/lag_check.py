@@ -199,6 +199,12 @@ def main():
         acct = curves["__account__"]
         print("\n== Lag curve (share of final conversions reported after N days)")
         print("  account: " + "  ".join(f"day{n}:{completeness(acct, n):.0%}" for n in (0, 1, 2, 3, 6, 13, 29)))
+        # Said in words, so no answer describes the curve's shape by eye (AX run 8, 7 Dec 2026: "about half arrive
+        # more than 6 days after the click" capped a drop check at 6; it was about 30%).
+        print(f"  IN WORDS (quote this, never describe the curve yourself): {completeness(acct, 0):.0%} of the account's"
+              f" conversions are reported on the click day, {completeness(acct, 3):.0%} within 3 days,"
+              f" {completeness(acct, 6):.0%} within 6 days, so {1 - completeness(acct, 6):.0%} arrives 7 or more days"
+              " after the click.")
         for camp in sorted({r["camp"] for r in data}):
             c = curves.get(camp)
             if c and sum(c.values()) >= 30:

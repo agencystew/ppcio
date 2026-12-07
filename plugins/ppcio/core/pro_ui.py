@@ -101,7 +101,7 @@ b,strong{font-weight:600}
 .keys h2{margin-bottom:28px}
 .plates{display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .plate{border-radius:0;padding:0;background:none;border:0}
-.plate h3{font-family:var(--f-body);font-size:13px;font-weight:600;color:var(--mut);padding:0 0 12px;border-bottom:1px solid var(--edge);letter-spacing:.02em}
+.plate h3{font-family:var(--f-head);font-size:20px;font-weight:500;color:var(--ink);padding:0 0 12px;border-bottom:1px solid var(--edge);letter-spacing:0}
 .kl{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--edge);font-size:16px;line-height:1.55;color:#3A352D}
 .plate h3+.kl{border-top:0}
 .kl .n{font-family:var(--f-head);font-size:22px;line-height:1.1;font-weight:500;color:var(--a-ink);background:none;width:auto;height:auto;display:block;border-radius:0}
@@ -560,8 +560,8 @@ def demo(brand=None):
     b += section("Enquiries by month", '<div class="card"><div class="legend"><span><i></i>This year</span><span><i class="prev"></i>Last year</span></div>'
                  + line_chart(["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], [22, 28, 25, 31, 32, 41], prev=[18, 20, 24, 22, 27, 30]) + "</div>")
     b += section("Budget", pacing("£1,920", "£1,950", 98, 100, "£1,920", "Budget-limited", "warn"))
-    b += keys("What happened", "To fix", ["Budget is the limit. 40% of searches got no ad after 3 pm.", "Boiler repair costs £87 an enquiry. More than twice the rest."],
-              "Working", ["Drain unblocking: 12 enquiries at £31 each, the cheapest.", "The new landing page converts 14% of clicks."])
+    b += keys("What happened", "What to fix", ["Budget is the limit. 40% of searches got no ad after 3 pm.", "Boiler repair costs £87 an enquiry. More than twice the rest."],
+              "What is working", ["Drain unblocking: 12 enquiries at £31 each, the cheapest.", "The new landing page converts 14% of clicks."])
     b += section("Where the money went", breakdown([("Emergency plumber", "£940", 49), ("Boiler repair", "£610", 32), ("Drain unblocking", "£370", 19)]))
     b += section("By campaign", table(["Campaign", "Spend", "Enquiries", "Cost per enquiry"], [["Emergency plumber", "£940", "22", "£42.73"], ["Boiler repair", "£610", "7", "£87.14"], ["Drain unblocking", "£370", "12", "£30.83"]], numeric=[1, 2, 3]))
     b += close("Next month", items=["Raise the budget: £64 to £90 a day for 4 weeks. We need your go-ahead.", "Cut boiler repair bids: 20% lower until cost per enquiry is under £60."])
