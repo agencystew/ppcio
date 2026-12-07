@@ -111,6 +111,12 @@ def conflicts(neg, keywords):
 
 
 def main():
+    try:  # record every printed figure in the folder's ledger (core/facts.py): answers quote only these
+        import importlib.util as _ilu, os as _os
+        _sp = _ilu.spec_from_file_location("ppcio_facts", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "core", "facts.py"))
+        _fx = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_fx); _fx.capture(__file__)
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
     ap.add_argument("negatives")

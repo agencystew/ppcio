@@ -9,6 +9,10 @@ Newest first. How to update:
 
 In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
+## 0.10.30 (07 Dec 2026)
+
+- Every figure in an answer comes from your data by code and is checked before you see it; one command runs each job; a new check shows what a change did to your results
+
 ## 0.10.29 (07 Dec 2026)
 
 - Clearer Monday checks, audits and reports: every figure names its dates, leaks are ranked by money, and the skills' rules agree with each other
