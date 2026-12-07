@@ -28,7 +28,7 @@ const BUY = 'Get it at https://ppc.io/pro. After you pay, say "link this machine
 
 function check(key) {
   const m = String(key || '').trim().match(/^PPCIO-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
-  if (!m) return { ok: false, why: 'This is not a PPC.io key. It starts with PPCIO-.' };
+  if (!m) return { ok: false, why: 'That is not a whole PPC.io key. A key starts with PPCIO- and has a dot in the middle. Copy the whole key from your PPC.io email.' };
   const pub = crypto.createPublicKey({ key: Buffer.from(PUB, 'base64'), format: 'der', type: 'spki' });
   if (!crypto.verify(null, Buffer.from(m[1]), pub, Buffer.from(m[2], 'base64url'))) return { ok: false, why: 'This key did not pass the check. Copy it again from your PPC.io email.' };
   let d; try { d = JSON.parse(Buffer.from(m[1], 'base64url').toString()); } catch (e) { return { ok: false, why: 'This key is damaged. Copy it again from your PPC.io email.' }; }

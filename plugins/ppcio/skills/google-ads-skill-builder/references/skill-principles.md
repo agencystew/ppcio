@@ -1,7 +1,7 @@
 # What makes a skill work
 
-Twelve principles, taken from the best public skills. Apply all of them to
-every skill you build. Each has a source you can open.
+Twelve principles, taken from the best public skills, then a thirteenth from
+PPC.io's own prompt work. Apply all of them to every skill you build.
 
 ## Contents
 1. The description is the trigger
@@ -16,6 +16,7 @@ every skill you build. Each has a source you can open.
 10. Show good and bad examples, name the defaults
 11. Test it like Google does: evals and a baseline
 12. Nothing that goes stale
+13. When a skill underperforms
 
 ## 1. The description is the trigger
 An AI agent picks a skill from its name and description alone, so the
@@ -152,3 +153,33 @@ Do: every built skill ships evals.md with 3 prompts and what good looks like.
   latest API version at the start of each run.
 Do: no "as of this month" claims in built skills. Put limits that can
 change in one reference file with the source link, so they are easy to update.
+
+## 13. When a skill underperforms
+
+Learned building PPC.io's own agents, where each lesson cost real runs:
+
+- **Check the input before the prompt.** When the output is thin on a topic, read
+  what the model actually received. If the fact is not in the input (a form's
+  fields, a conversion action's category, a rival's price), no instruction can
+  produce it; the model will only guess more confidently. Add the input.
+- **Feed new data in, not new rules.** Adding about 60 lines of "how to use this
+  new data" to two agent prompts made every test output more generic, even where
+  the data was not used. Put the data into the brief the skill already reads.
+- **Ask if it needs a model at all.** If a lookup table or a script can decide it,
+  it is a script. Give each model step one job you can say in under ten words.
+- **Restructure, don't patch.** When the core of a skill is wrong, eleven small
+  refinements on the same frame change nothing. Change the frame, then diff the
+  outputs (length, sections, what was flagged). Under about 10% change means the
+  fix did not land.
+- **No taxonomies of niches or page types.** Rules that first sort the input into
+  categories make the model fill templates. Write principles the model applies to
+  the facts in front of it.
+- **Cut what does not change behaviour.** In an ablation pass over twelve agents,
+  motivational lines, unused industry stats, numeric confidence scores and "no
+  exception" tags never changed an output; duplicated guardrails competed with
+  each other and caused six contradictions. Delete them.
+- **Test on a few runs, then judge.** About four realistic runs, including a
+  trap and a healthy account, tell you more per pound than twenty.
+Do: before changing a skill's words, write down which run failed, what the model
+saw, and what the change must make different.
+

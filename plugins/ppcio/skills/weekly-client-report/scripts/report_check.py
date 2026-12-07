@@ -74,9 +74,12 @@ def is_date(text, start, raw):
 
 
 def matches(value, decimals, kind, hedged, source):
-    """Money matches only money and a percent only a percent, so 21.8 bookings never backs "£22"."""
+    """Money matches only money and a percent only a percent, so 21.8 bookings never backs "£22".
+    When the numbers file printed no money at all (no currency in the export), money may match
+    a plain figure: otherwise every price in the draft fails."""
+    no_money = not any(k == "money" for _, k in source)
     for s, s_kind in source:
-        if kind != "plain" and s_kind != kind:
+        if kind != "plain" and s_kind != kind and not (kind == "money" and no_money and s_kind == "plain"):
             continue
         s = abs(s)
         if round(s, decimals) == value:

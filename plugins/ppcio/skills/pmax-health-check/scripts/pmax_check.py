@@ -113,8 +113,8 @@ def evaluate_pmax(
         )
     if brand_conv_share >= 40.0 or brand_val_share >= 40.0:
         flags.append(
-            f"SEVERE_BRAND_CANNIBALIZATION: Brand accounts for {brand_conv_share:.1f}% of PMax conversions "
-            f"({brand_val_share:.1f}% of value). Reported numbers are heavily padded."
+            f"SEVERE_BRAND_CANNIBALIZATION: Brand accounts for {brand_conv_share:.1f}% of PMax conversions"
+            + (f" ({brand_val_share:.1f}% of value)" if pmax_val > 0 else "") + ". Reported numbers are heavily padded."
         )
     elif brand_conv_share >= 20.0:
         flags.append(f"MODERATE_BRAND_BLEED: Brand accounts for {brand_conv_share:.1f}% of PMax conversions. Add Brand Exclusions.")
@@ -175,6 +175,38 @@ def evaluate_pmax(
     }
 
 
+def add_lead_and_channel_checks(res, lead_conv, channels, target_cpa, days):
+    """5 Dec, a test run: a lead-gen PMax counted 278 conversions, 210 of them taps on a call button. Brand was
+    stripped and the rest still looked like $52 a lead. Judge PMax on real leads, and show where its money goes."""
+    rep, inc = res["reported"], res["incremental_non_brand"]
+    if lead_conv is not None:
+        best_nb = min(lead_conv, inc["conversions"])
+        res["real_leads"] = {
+            "lead_conversions": lead_conv,
+            "not_leads": round(max(0.0, rep["conversions"] - lead_conv), 2),
+            "cpa_all_real_leads": round(rep["cost"] / lead_conv, 2) if lead_conv else None,
+            "best_case_non_brand_cpa": round(inc["cost"] / best_nb, 2) if best_nb else None,
+        }
+        rl = res["real_leads"]
+        if rl["not_leads"] > 0:
+            res["flags"].append(
+                f"CONVERSIONS_NOT_ALL_LEADS: {rl['not_leads']:.1f} of {rep['conversions']:.1f} PMax conversions are not real leads. "
+                f"On real leads only PMax costs {rl['cpa_all_real_leads']} each, and outside brand at least {rl['best_case_non_brand_cpa']} "
+                "(best case: assumes every real lead came from a non-brand search).")
+        if target_cpa and rl["best_case_non_brand_cpa"] and rl["best_case_non_brand_cpa"] > target_cpa:
+            res["verdict"] = "FIX_OR_PAUSE"
+        if days and lead_conv * 30.0 / days < 30:
+            res["flags"].append(f"BELOW_LEAD_VOLUME_FLOOR: {lead_conv * 30.0 / days:.1f} real leads a month (under about 30, PMax has too little to learn from).")
+    if channels:
+        tot = sum(c["cost"] for c in channels) or 1.0
+        res["channels"] = [dict(c, cost_share_pct=round(c["cost"] / tot * 100, 1),
+                                cpa=round(c["cost"] / c["conversions"], 2) if c["conversions"] else None) for c in channels]
+        off_search = sum(c["cost"] for c in channels if re.search(r"display|youtube|video|discover|gmail", c["channel"], re.I))
+        if off_search / tot >= 0.3:
+            res["flags"].append(f"OFF_SEARCH_SPEND: {off_search / tot * 100:.0f}% of PMax spend ({off_search:,.2f}) went to Display, YouTube and similar, "
+                                "where junk form fills and accidental taps are common. Check lead quality from those before trusting the conversions.")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Performance Max Incremental ROAS, P&L & Brand-Cannibalization Calculator")
     ap.add_argument("--campaigns", help="Campaigns CSV containing PMax row(s)")
@@ -183,6 +215,10 @@ def main():
     ap.add_argument("--break-even-roas", type=float, default=None)
     ap.add_argument("--gross-margin", type=float, default=None, help="Gross margin as decimal (0.40) or percent (40)")
     ap.add_argument("--target-cpa", type=float, default=None)
+    ap.add_argument("--lead-conversions", type=float, default=None,
+                    help="PMax conversions from real lead actions only (forms, calls over 60s), from Segment > Conversions > Conversion action")
+    ap.add_argument("--channels", help="PMax Channel performance CSV (Channel, Cost, Conversions)")
+    ap.add_argument("--days", type=float, default=None, help="Days in the export, for the monthly volume check")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -236,6 +272,14 @@ def main():
         print("ERROR: No PMax spend found in provided CSV(s).", file=sys.stderr)
         sys.exit(1)
 
+    channels = []
+    if args.channels:
+        for r in load_csv(args.channels):
+            ch = col(r, ["Channel", "Network"])
+            if ch:
+                channels.append({"channel": ch, "cost": parse_num(col(r, ["Cost", "Spend"])),
+                                 "conversions": parse_num(col(r, ["Conversions", "Conv."]))})
+
     res = evaluate_pmax(
         pmax_cost, pmax_conv, pmax_val,
         brand_cost, brand_conv, brand_val,
@@ -243,6 +287,7 @@ def main():
         args.gross_margin, total_account_cost, uncapped_bidding,
         missing_st_cost, brand_terms_matched, nb_terms_matched,
     )
+    add_lead_and_channel_checks(res, args.lead_conversions, channels, args.target_cpa, args.days)
     if args.json:
         print(json.dumps(res, indent=2))
         return
@@ -251,14 +296,24 @@ def main():
     fmt_r = lambda v: f"{v:.2f}x" if v is not None else "N/A"
     fmt_c = lambda v: f"${v:,.2f}" if v is not None else "N/A"
     print(f"=== PMAX INCREMENTAL HEALTH VERDICT: {res['verdict']} ===")
-    print(f"Reported PMax        : Cost ${rep['cost']:,.2f} | Conv {rep['conversions']} | Val ${rep['conv_value']:,.2f} | ROAS {fmt_r(rep['roas'])} | CPA {fmt_c(rep['cpa'])}")
-    print(f"Stripped Brand Share : Cost ${br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%) | Val ${br['conv_value']:,.2f} ({br['value_share_pct']}%)")
-    print(f"True Non-Brand PMax  : Cost ${inc['cost']:,.2f} | Conv {inc['conversions']} | Val ${inc['conv_value']:,.2f} | ROAS {fmt_r(inc['roas'])} | CPA {fmt_c(inc['cpa'])}")
+    if rep["conv_value"] > 0:
+        print(f"Reported PMax        : Cost ${rep['cost']:,.2f} | Conv {rep['conversions']} | Val ${rep['conv_value']:,.2f} | ROAS {fmt_r(rep['roas'])} | CPA {fmt_c(rep['cpa'])}")
+        print(f"Stripped Brand Share : Cost ${br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%) | Val ${br['conv_value']:,.2f} ({br['value_share_pct']}%)")
+        print(f"True Non-Brand PMax  : Cost ${inc['cost']:,.2f} | Conv {inc['conversions']} | Val ${inc['conv_value']:,.2f} | ROAS {fmt_r(inc['roas'])} | CPA {fmt_c(inc['cpa'])}")
+    else:
+        print(f"Reported PMax        : Cost ${rep['cost']:,.2f} | Conv {rep['conversions']} | CPA {fmt_c(rep['cpa'])}")
+        print(f"Stripped Brand Share : Cost ${br['cost']:,.2f} ({br['cost_share_pct']}%) | Conv {br['conversions']} ({br['conv_share_pct']}%)")
+        print(f"True Non-Brand PMax  : Cost ${inc['cost']:,.2f} | Conv {inc['conversions']} | CPA {fmt_c(inc['cpa'])}")
     if res["pmax_spend_share_pct"] is not None:
         print(f"PMax Account Share   : {res['pmax_spend_share_pct']}% of total spend")
     if res["pnl"]:
         p = res["pnl"]
         print(f"CFO P&L ({p['gross_margin_pct']}% GM)   : Reported Net ${p['reported_net_contribution']:+,.2f} | True Non-Brand Net ${p['non_brand_net_contribution']:+,.2f} (POAS {p['non_brand_poas']:.2f}x)")
+    if res.get("real_leads"):
+        rl = res["real_leads"]
+        print(f"Real leads only      : {rl['lead_conversions']} of {rep['conversions']} conversions | CPA {fmt_c(rl['cpa_all_real_leads'])} | best-case non-brand CPA {fmt_c(rl['best_case_non_brand_cpa'])}")
+    for c in res.get("channels", []):
+        print(f"Channel {c['channel']:<13}: Cost ${c['cost']:,.2f} ({c['cost_share_pct']}%) | Conv {c['conversions']} | CPA {fmt_c(c['cpa'])}")
     if res["flags"]:
         print("\nFlags:")
         for f in res["flags"]:

@@ -72,7 +72,17 @@ async function runBrowserCheck(htmlPath, shotsDir) {
   if (!pw) {
     return { ran: false, note: 'Playwright not installed in environment; static checks only.', js_errors: [], desktop_overflow_px: 0, phone_overflow_px: 0, broken_images: 0, faults: [] };
   }
-  const browser = await pw.chromium.launch();
+  // Playwright is often installed without its own browser: fall back to a Chrome on the machine.
+  let browser;
+  try { browser = await pw.chromium.launch(); } catch (first) {
+    const paths = [process.env.PPCIO_CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
+    for (const p of paths) {
+      if (!browser && p && fs.existsSync(p)) { try { browser = await pw.chromium.launch({ executablePath: p }); } catch (_) {} }
+    }
+    if (!browser) { try { browser = await pw.chromium.launch({ channel: 'chrome' }); } catch (_) {} }
+    if (!browser) throw first;
+  }
   const faults = [];
   const jsErrors = [];
   let desktopOverflow = 0;

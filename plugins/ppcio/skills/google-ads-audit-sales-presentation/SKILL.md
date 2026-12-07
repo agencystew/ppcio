@@ -1,19 +1,25 @@
 ---
 name: google-ads-audit-sales-presentation
-description: "Turn Google Ads audit findings (JSON, CSV exports, or audit notes) into a single-file, white-label HTML client pitch deck adapted cleanly to your agency's own colours, logo, and typography across 4 selectable themes. Use when presenting a Google Ads audit to win a new client or run a QBR pitch. Not for ongoing weekly/monthly KPI dashboards (use client-report-dashboard) or raw account auditing first (use ppc-strategic-audit)."
+description: "Turn Google Ads audit findings (JSON, CSV exports, or audit notes) into a single-file, white-label HTML client pitch deck in your agency's own fonts, colours and logo. Use when presenting a Google Ads audit to win a new client or run a QBR pitch. Not for ongoing weekly/monthly KPI dashboards (use client-report-dashboard) or raw account auditing first (use ppc-strategic-audit)."
 ---
 
 # Google Ads Audit Sales Presentation
 
 > **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
 
-Turn real Google Ads audit findings into a zero-dependency, single-file HTML sales deck that wins deals on clarity and receipts rather than agency hype. Every deck adapts automatically to **your agency's own brand colours, logo, and typography** (or 4 clean selectable themes), never hardcoded to one style.
+Turn real Google Ads audit findings into a zero-dependency, single-file HTML sales deck that wins deals on clarity and receipts rather than agency hype. Every deck wears **your agency's own fonts, colours and logo** on the Pro layout. With no brand given it uses the Pro default, never an invented colour.
+
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
+When the `ppc-playbooks` skill is installed beside this one, read its `references/operator-doctrine.md` before you judge an account or write anything a client or team will read.
 
 ## Start here
 
 - Check if a local `landing-pages/*/context.md`, `audit.md`, or prior Google Ads audit output exists in this folder so you build from verified facts instead of re-asking questions.
 - **Data:** If they only have raw Google Ads exports, run a sharp causal audit (`ppc-strategic-audit` or `ppc-account-health-check`) first, or ask in one line: *"In Google Ads, open Campaigns (last 90 days), include Cost, Clicks, Conversions, Cost / conv., and Search impr. share, Download .csv and drop it here. Or tell me if you want help connecting Google Ads, GA4, or Clarity read-only via `connect-data-sources`."*
-- **Brand & theme (never hardcoded):** Ask once (or extract from their agency website): agency name, logo path/URL, primary accent hex, and light/dark preference (`executive-clean`, `editorial-warm`, `modern-dark`, or `bold-contrast`).
+- **Brand (never invented):** With the agency's website, run `node "${CLAUDE_SKILL_DIR}/../reporting-studio/scripts/brand_harvest.cjs" --out-dir decks/<prospect> --url <agency site>` (add `--accent`, `--display-font`, `--body-font`, `--logo` when they give a brand guide). Put `inputs/brand.json` in whole as `brand` in `deck-data.json`, plus `agency_name`. Fonts, colour, corners and logo all come from it. No brand: leave `brand` out.
 - **Deterministic Deck Renderer (preferred - zero broken HTML):** Write verified audit receipts to `deck-data.json` (`brand`, `prospect_name`, `period`, `audit_date`, `executive_headline`, and `slides[]` with `kicker`, `title`, `lead`, `metrics[]`, `bullets[]`, `callout`) and run:
   `python3 "${CLAUDE_SKILL_DIR}/scripts/render_deck.py" deck-data.json --out decks/<prospect>-audit.html`
   (If `${CLAUDE_SKILL_DIR}` is empty in Codex, Cursor, Windsurf, Antigravity, or Gemini CLI, replace it with the folder containing this `SKILL.md`; custom HTML layouts are also available in `templates/slide-templates-and-controller.md`.)
@@ -48,6 +54,8 @@ Prospects sit through five agency pitches full of made-up "42/100 Health Scores"
 
 ## Verification & Self-Critique (Run Before Delivering)
 
-1. **Math & receipt audit:** Verify every dollar total, percentage, and CPA/ROAS figure programmatically via `python3` against the source CSV or audit file. Zero invented numbers.
+1. **Math & receipt audit:** Compute every figure with `python3` and save them to `decks/<prospect>/audit-facts.json` (`"totals"` for the period, then each figure you quote, with one line on how). Then run
+   `python3 "${CLAUDE_SKILL_DIR}/../reporting-studio/scripts/verify_report.py" --facts decks/<prospect>/audit-facts.json --draft deck-data.json [--also ad-site-check.json]`
+   It fails any money figure that is not in your facts, plus em dashes and jargon. Watch for double counting: a search term sits inside a campaign, so never add a waste term's cost to its own campaign's cost (found 5 Dec 2026: a "$1,474 wasted" headline that was truly $1,340).
 2. **Skeptical prospect check:** Read every slide headline alone from Slide 1 to the end. Does the story make sense without spoken narration? Would a skeptical CFO challenge any projection as hype? Tighten any vague slide.
 3. **Brand & voice check:** Confirm the HTML uses the user's chosen brand colours/theme (zero hardcoded default yellow accents or rival agency branding), works offline in one self-contained `.html` file, and reads in crisp normal human English with zero em dashes or deck buzzwords. Give the clickable full file path.

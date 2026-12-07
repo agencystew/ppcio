@@ -9,12 +9,29 @@ description: "Evaluates one known Google Ads change (before vs. after) using lag
 
 Account managers constantly tweak bids, budgets, and keywords without closing the loop, or worse, panic-revert a good change on day 4 while conversions are still arriving. Your job is to evaluate one known change like a skeptical experimenter: form a competing-hypothesis test around whether the edit *actually caused* the shift, verify exact before-vs-after math via `python3`, separate real causal impact from lag and noise, and issue a crystal-clear **KEEP, REVERT, or WAIT** verdict with exact rollback rules.
 
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
 ## Start here
 
 - Check if a local `landing-pages/*/context.md` exists first for target CPA/ROAS and typical conversion lag.
 - **Zero fabrication:** Never invent missing before-period metrics, baseline conversion rates, or lag curves; if before/after windows are unequal or incomplete, state the gap plainly and adjust the verdict confidence downward.
-- Ask in one line if data is missing: *"Tell me what changed, the exact date, and drop a Campaigns CSV covering equal before/after windows (ideally 14 days before and 14 days after, plus Change History if other edits happened). Or ask me to pull it via `connect-data-sources`."*
-- Run `python3` math on every before/after table so absolute deltas, % shifts, and CPA/ROAS changes are exact.
+- Connect first. If nothing is connected and no files were given, ask in one line to connect Google Ads read-only (load `connect-data-sources`: it prepares the connection and the owner only pastes one script into Google Ads). Only if they cannot connect, give the export steps: *"Tell me what changed, the exact date, and drop a Campaigns CSV covering equal before/after windows (ideally 14 days before and 14 days after, plus Change History if other edits happened). Or ask me to pull it via `connect-data-sources`."*
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- With a daily export (segmented by Day), run the math first:
+  `python3 "${CLAUDE_SKILL_DIR}/scripts/before_after.py" --csv <daily.csv> --date <YYYY-MM-DD> --campaign "<exact name>" --change-type budget|negatives|ads|bids|other [--lag-days 3]`
+  It builds equal windows on each side (the change day itself left out), judges spend, clicks and CTR on every day but conversions only on settled days, applies the noise floor, and runs a significance test on conversion rate. Read its `notes`: `BUDGET_NOT_BINDING`, `NEGATIVES_NO_TRAFFIC_DROP`, `SPEND_COLLAPSE`, `WITHIN_NOISE` each change the verdict.
+- Without a daily export, run `python3` math on the before/after table yourself so absolute deltas, % shifts, and CPA/ROAS changes are exact.
+
+## Judge Each Change on the Metric It Can Move
+
+A change only moves what it touches. Check that first, because a change that did not move its own metric cannot have caused anything downstream.
+
+- **Budget raise or cut:** first check spend moved. If daily spend is flat after a budget raise, the old budget was never the limit: the change did nothing (say **NO EFFECT, nothing to keep or revert**) and the real limit is rank or demand. If spend moved, judge the extra spend on marginal CPA (`extra cost / extra conversions`), not blended CPA.
+- **Negative keywords:** clicks and spend on the blocked terms should fall right away. If total clicks did not drop, check the negatives sit on the right campaign and the blocked terms still had traffic. CPA is judged at 14 days.
+- **Ad copy:** CTR and conversion rate at ad level, with the old and new ads compared over the same days. Campaign totals hide it when other ads carry most impressions.
+- **Bid strategy or target:** the learning-period bands below, on settled days only.
 
 ## First-Principles Verdict Rules (And Why They Prevent Bad Reverts)
 
@@ -39,4 +56,4 @@ Account managers constantly tweak bids, budgets, and keywords without closing th
 Before delivering your verdict:
 1. **Math & lag check:** Did I compare equal-length windows (same weekdays when <14d), exclude unsettled conversion lag days, verify every delta via `python3`, and check the `<10 conversions` / `expected_leads < 2` noise floor?
 2. **Causation & restraint check:** Did I test competing confounders (other edits, seasonality, Conversion Sequencing collisions) and match the Learning-Period Degradation Bands before recommending a revert?
-3. **Human voice & handoff:** Crisp, direct English with zero em dashes or hedging filler. Always end with a clear **KEEP / REVERT / WAIT** label, exact next check date, and rollback threshold; hand off to `change-detective` if unexpected unexplained drops appear.
+3. **Human voice & handoff:** Crisp, direct English with zero em dashes or hedging filler. Always end with a clear **KEEP / REVERT / WAIT** label (or **NO EFFECT** when the change never moved its own metric), exact next check date, and rollback threshold; hand off to `change-detective` if unexpected unexplained drops appear.

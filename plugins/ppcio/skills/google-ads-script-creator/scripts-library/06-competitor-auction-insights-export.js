@@ -16,6 +16,10 @@
  *
  * USE CASE: "Analyze my competitive position and flag any threats."
  *
+ * NOTE: Google can refuse auction insight fields for some accounts. When it
+ * does, the script says so in the log and the Summary tab. Then download the
+ * report instead: Insights and reports > Auction insights > Download.
+ *
  * OUTPUTS:
  * - 1. Summary: Your position and AI prompts
  * - 2. Competitor Overview: All competitors with metrics
@@ -126,6 +130,7 @@ function collectAuctionInsights(startTime) {
 
   // Get current period auction insights
   var currentData = getAuctionInsightsData(CONFIG.DATE_RANGE, startTime);
+  results.unavailable = !!currentData.unavailable;
 
   // Get previous period for comparison
   var previousData = getAuctionInsightsData(getPreviousPeriod(), startTime);
@@ -146,7 +151,7 @@ function getAuctionInsightsData(dateRange, startTime) {
   var query = "SELECT " +
     "campaign.name, " +
     "campaign.id, " +
-    "auction_insight.domain, " +
+    "segments.auction_insight_domain, " +
     "metrics.auction_insight_search_impression_share, " +
     "metrics.auction_insight_search_overlap_rate, " +
     "metrics.auction_insight_search_position_above_rate, " +
@@ -168,7 +173,7 @@ function getAuctionInsightsData(dateRange, startTime) {
     while (rows.hasNext()) {
       var row = rows.next();
       var campaignName = row['campaign.name'];
-      var domain = row['auction_insight.domain'];
+      var domain = row['segments.auction_insight_domain'];
 
       // Apply campaign filters
       if (CONFIG.CAMPAIGN_NAME_CONTAINS &&
@@ -234,7 +239,8 @@ function getAuctionInsightsData(dateRange, startTime) {
 }
 
 function collectAuctionInsightsFallback(data, dateRange, startTime) {
-  log('INFO', 'Using fallback method for auction insights');
+  log('WARN', 'Google did not return auction insights for this account. Competitor figures below are blank, not zero. Download them from Insights and reports > Auction insights.');
+  data.unavailable = true;
 
   // Use campaign stats and estimate competitive position
   var campaigns = AdsApp.campaigns()
@@ -490,6 +496,7 @@ function writeSummarySheet(ss, results) {
     ['Account: ' + AdsApp.currentAccount().getName(), ''],
     ['Date Range: ' + CONFIG.DATE_RANGE, ''],
     ['Export Date: ' + new Date().toISOString(), ''],
+    [results.unavailable ? 'Google did not return auction insights for this account. The competitor figures are blank, not zero. Download them from Insights and reports > Auction insights.' : '', ''],
     ['', ''],
     ['═══════════════════════════════════════════════════════════════', ''],
     ['YOUR POSITION', ''],

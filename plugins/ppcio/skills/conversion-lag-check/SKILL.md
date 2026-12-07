@@ -13,6 +13,10 @@ metadata:
 
 Google dates a conversion by the **day of the click**, not the day the lead or sale actually happened. So the newest 2 to 5 days always look artificially worse than they will end up. People pause profitable campaigns, slash bids, and send panicked client emails over conversions that simply have not arrived yet. Your job is to form a disciplined hypothesis before anyone touches a setting: measure this account's real arrival lag first, test whether a quiet stretch is normal variance or tracking breakage, and only then pinpoint which campaign and lever actually moved.
 
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
 ## Start here
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
@@ -21,7 +25,7 @@ Google dates a conversion by the **day of the click**, not the day the lead or s
 
 ## Inputs (CSV or Live MCP)
 
-Ask for these two exports if not attached (or see [references/mcp-queries.md](references/mcp-queries.md) / `connect-data-sources` for live Google Ads MCP data):
+Use these two exports when they are in the folder; ask for them only when neither they nor live data exist (or see [references/mcp-queries.md](references/mcp-queries.md) / `connect-data-sources` for live Google Ads MCP data):
 1. **Daily campaign report:** Campaigns > Segment > Time > Day (last 60 to 90 days up to yesterday). Columns: `Campaign`, `Campaign state`, `Impr.`, `Clicks`, `Cost`, `Conversions`, `Conv. value`, `Search impr. share`, `Search lost IS (budget)`, `Search lost IS (rank)`.
 2. **Days to conversion report:** Campaigns > Segment > Conversions > Days to conversion (90 days ending at least 30 days ago so conversion history is complete; `--` in Clicks/Cost is normal).
 
@@ -39,7 +43,8 @@ Missing-data guardrails (zero fabrication):
 3. **Check the Settled Week + Poisson Quiet-Day Sanity Test:**
    - Read the settled line (newest week >=90% complete). If the settled week is flat and only the last 2 to 4 days dipped, it is lag, not a crisis.
    - **Conversion Time vs. Click Time + Poisson Check:** On low-volume accounts (<1 to 2 leads/day), before claiming "tracking broke", check the last lead by **conversion time** (not click time) and sanity-check quiet-day probability (`P(0 leads in d days) = e^(-lambda * d)` via `python3`, e.g., at 0.7 leads/day, 2 zero-lead days happen ~25% of the time by pure chance!).
-4. **Diagnose Only Real Movers:** Follow [references/diagnosis-tree.md](references/diagnosis-tree.md) for campaigns flagged `CONVERSIONS LIKELY REAL`, `TRAFFIC DOWN/UP`, `CPA OVER TARGET`, or `NO SPEND`. If a drop looks real or a high-click day shows zero conversions, read [references/field-notes.md](references/field-notes.md) before naming a cause (a broken tag or stopped micro-action looks like a real drop, and editing bids makes it worse).
+4. **A flat result can hide an older drop.** The baseline is the 28 days before the recent window. If a campaign broke two or three weeks ago, the baseline already holds the bad days and the change reads as noise. When a campaign is far over target but its change reads as noise, look at its daily conversion rate across the whole file before calling it stable, and hand the date it broke to change-detective.
+5. **Diagnose Only Real Movers:** Follow [references/diagnosis-tree.md](references/diagnosis-tree.md) for campaigns flagged `CONVERSIONS LIKELY REAL`, `TRAFFIC DOWN/UP`, `CPA OVER TARGET`, or `NO SPEND`. If a drop looks real or a high-click day shows zero conversions, read [references/field-notes.md](references/field-notes.md) before naming a cause (a broken tag or stopped micro-action looks like a real drop, and editing bids makes it worse).
 
 ### Weak 5/10 vs. 10/10 Lag Verdict
 
@@ -52,4 +57,4 @@ Missing-data guardrails (zero fabrication):
 - **Self-critique before sending:**
   1. **Math & totals check:** Does the script's totals check report OK (or is any mismatch explained)? Did I report the 90% lag-adjusted range (never a false-precision single number) and state whether lag was measured or assumed?
   2. **Competing-hypothesis check:** Did I rule out Brand distortion, small-sample Poisson noise, and tag breakage (`conversion-tracking-planner`) before blaming campaign performance?
-  3. **Voice & handoff:** Deliver the verdict cleanly in plain human English (no em dashes, no panic) with max 3 next checks and clear routing to `change-detective` (if real drop) or `weekly-client-report` (for client comms).
+  3. **Voice & handoff:** Deliver the verdict cleanly in plain human English (no em dashes, no panic) with max 3 next checks, each in plain words (find the change behind a real drop; write the client update), never by a skill name.

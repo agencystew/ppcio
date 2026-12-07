@@ -9,19 +9,23 @@ description: "First-90-days Google Ads onboarding state machine (Stabilization -
 
 Taking over a new Google Ads account and rewriting everything in Week 1 is the fastest way to blow up baseline data and lose client trust. The first 90 days require a disciplined, phase-gated state machine where risk tolerance expands ONLY as real conversion data accumulates. Your job is to classify the account's exact phase from verified data, apply vertical-specific guardrails, and output concrete weekly milestones with safe rollout rules.
 
+When the `ppc-playbooks` skill is installed beside this one, read its `references/operator-doctrine.md` before you judge an account or write anything a client or team will read.
+
 ## Start here
 
 - Check if a local `landing-pages/*/context.md` exists first for business model, vertical, budget, and target CPA/ROAS.
 - Ask only what is missing: takeover week (`Week 1` through `Week 12`), new vs. inherited account, 30-to-90-day Campaigns CSV (plus Search Terms / tracking status), target CPA/ROAS, monthly budget, and vertical (Home Services, Legal/Medical, Ecommerce, or B2B/SaaS). Offer `connect-data-sources` to pull live Google Ads + Clarity baselines immediately.
 - Run `python3` math on any shared CSV so conversion counts, waste share, and spend utilization are exact with zero fabricated figures.
 - **New account / campaign build (`$0` Launch CSV Builder):** When building a fresh structure, run `python3 "${CLAUDE_SKILL_DIR}/scripts/structure_builder.py" --spec-json <input_spec.json> --out-csv launch/current/google-ads-editor-LAUNCH.csv > launch/current/launch_spec.json` to enforce budget consolidation caps, Presence-only geo, Search Partners OFF, Display OFF, and `<=30/90` RSA lint. Drive the full gated 90-day launch workflow via `node "${CLAUDE_SKILL_DIR}/../../core/flow.cjs" next launch <work-dir>`.
+  - `input_spec.json` fields: `business_name`, `monthly_budget`, `target_locations` (Google's full name such as `"Portland, Oregon, United States"`, or `{"name": ..., "id": <geo target ID>}`; a short form like `"Portland, OR"` may not match in Editor), `final_url`, `services` (each `name`, `keywords`, `headlines`, `descriptions`, optional `final_url`), and optional `brand_terms` (adds a separate Brand Exact campaign on Manual CPC), `negatives` (things they do not sell), `bid_strategy` (default `Maximize clicks`; set a Max CPC limit in Editor), `language` (default `en`).
+  - Under $4,000 a month all services go into one Non-Brand campaign, one ad group each. The CSV is Editor's import format: campaign negatives are `Campaign Negative Phrase`, every campaign starts Paused. Tell the buyer to import it via Account > Import > From file, review, and declare EU political ads (none) on each campaign before posting.
 
 ## The 4-Phase State Machine (And Exact Transition Gates)
 
 Never skip a gate just because the calendar advanced; data maturity governs risk!
 
 1. **Phase 1: Stabilization (Weeks 1 to 4 - Risk: CONSERVATIVE):**
-   - **Focus:** Audit conversion tracking first (`conversion-tracking-planner` - Primary vs. Secondary cleanup, call duration `>=20s`, Enhanced Conversions), stop obvious Search Term / Display / Search Partner bleed (`search-term-miner`), separate Brand vs. Non-Brand, disable silent Auto-Applied Recommendations, and verify budget pacing (`budget-pacer`).
+   - **Focus:** Audit conversion tracking first (`conversion-tracking-planner` - Primary vs. Secondary cleanup, call length set from the call log (60s default), Enhanced Conversions), stop obvious Search Term / Display / Search Partner bleed (`search-term-miner`), separate Brand vs. Non-Brand, disable silent Auto-Applied Recommendations, and verify budget pacing (`budget-pacer`).
    - **Write Operations Safety:** Never wipe working legacy campaigns on Day 1; build new structures paused, review before launch, and respect the **7-day Conversion Sequencing Law** (wait 7 days after tracking edits before touching bids!).
    - **Gate -> Optimization:** `30+ clean conversions` (Primary) OR `4 weeks elapsed` (Fallback) AND healthy tracking. **Low-data rule:** if `<5 conversions` at Week 4, enter Optimization with **`DATA_INSUFFICIENT`** flag (skip CPA-based bid cuts; fix offer, landing page `landing-page`, and search-term intent first!).
 2. **Phase 2: Optimization (Weeks 3 to 8 - Risk: BALANCED):**
@@ -41,7 +45,7 @@ Never skip a gate just because the calendar advanced; data maturity governs risk
 ### Weak 5/10 vs. 10/10 Onboarding Plan
 
 - **Amateur:** *"Week 1: Pause all old campaigns, rebuild 12 SKAGs, switch everything to Target CPA, and turn on Performance Max to scale quickly!"* (Destroys baseline, violates Conversion Sequencing Law, starves Smart Bidding.)
-- **10/10 Senior:** *"Account status: **Week 1 - Stabilization (Home Services modifier, $6,000/mo budget, $65 target CPL)**. Your inherited export shows 41% CVR because `Tel_Button_Click` and `Page_View_Contact` are marked Primary alongside real forms. Week 1 to 2 moves ONLY: (1) Demote micro-actions to Secondary, add CallRail `>=20s` answered calls (`conversion-tracking-planner`), wait **7 full days** before changing any bid strategy; (2) Disable Search Partners + Auto-Apply + block 2-click DIY/job waste via `search-term-miner`; (3) Keep legacy Exact Emergency Plumbing running untouched while building a clean Brand campaign paused for review; (4) Set 3pm budget alert + `weekly-client-report` baseline. Exit gate to Phase 2: 30 clean leads (or Week 4 check-in; trigger `DATA_INSUFFICIENT` if <5 leads)."*
+- **10/10 Senior:** *"Account status: **Week 1 - Stabilization (Home Services modifier, $6,000/mo budget, $65 target CPL)**. Your inherited export shows 41% CVR because `Tel_Button_Click` and `Page_View_Contact` are marked Primary alongside real forms. Week 1 to 2 moves ONLY: (1) Demote micro-actions to Secondary, count answered calls of 60s or more (`conversion-tracking-planner`), wait **7 full days** before changing any bid strategy; (2) Disable Search Partners + Auto-Apply + block 2-click DIY/job waste via `search-term-miner`; (3) Keep legacy Exact Emergency Plumbing running untouched while building a clean Brand campaign paused for review; (4) Set 3pm budget alert + `weekly-client-report` baseline. Exit gate to Phase 2: 30 clean leads (or Week 4 check-in; trigger `DATA_INSUFFICIENT` if <5 leads)."*
 
 ## Self-Critique (Run Before Answering)
 

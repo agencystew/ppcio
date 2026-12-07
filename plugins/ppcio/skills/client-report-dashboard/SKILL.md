@@ -1,6 +1,6 @@
 ---
 name: client-report-dashboard
-description: "Internal only: a quick unbranded HTML dashboard template of Google Ads KPIs, for when the user asks for a plain template by name. For any report a client or boss will see, use the reporting-studio skill instead. Comes with PPC.io Pro."
+description: "A quick one-page HTML dashboard of Google Ads results in the agency's or client's own brand (fonts, colour, logo), from CSV exports or a live Google Ads pull, plus a static portal for many clients. Use when the user asks for a dashboard or a quick KPI page by name. For a full client report with diagnosis and a judge loop, use reporting-studio. Comes with PPC.io Pro."
 ---
 <!-- ppcio-pro-stub -->
 # client-report-dashboard (PPC.io Pro)

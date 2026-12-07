@@ -119,12 +119,19 @@ def main():
     a = ap.parse_args()
     keywords = load_keywords(a.keywords) if a.keywords else []
     meta, cm, raw, totals, rows = load(a.csv)
+    all_rows = list(rows)
     cur = currency_of(raw, [cm["cost"]])
     if a.exclude_campaign:
         rows = [r for r in rows if not re.search(a.exclude_campaign, r["campaign"], re.I)]
     protect = read_list(a.protect)
     negs = [parse_neg(l.rstrip("\n")) for l in open(a.negatives, encoding="utf-8") if l.strip() and not l.startswith("#")]
     total_cost = sum(r["cost"] for r in rows)
+
+    def applies(m, campaign):
+        """Does negative m reach this campaign? Unscoped lists cover only the analysed (not excluded) campaigns."""
+        if m["scope"]:
+            return m["scope"] in campaign.lower()
+        return not (a.exclude_campaign and re.search(a.exclude_campaign, campaign, re.I))
 
     def hits_of(n):
         return [i for i, r in enumerate(rows)
@@ -133,6 +140,7 @@ def main():
     for n in negs:
         blocked_by_list |= set(hits_of(n))
     blocked_any = set()
+    routed_all = set()
     stop = 0
     print(f"Search terms checked: {len(rows)} ({cur}{total_cost:,.2f})\n")
     for n in negs:
@@ -148,6 +156,21 @@ def main():
                 misses.append(i)
         cost = sum(rows[i]["cost"] for i in hits)
         conv = sum(rows[i]["conv"] for i in hits)
+        # 5 Dec, a test run: an [exact] negative in the weaker campaign is how the skill moves a search bought twice
+        # to the campaign that converts it. It blocks conversions there on purpose, so it is not a STOP when another
+        # campaign outside its scope still buys that search and converts it at least as well.
+        routed = {}
+        if n["scope"] and n["mt"] == "exact":
+            for i in hits:
+                t = rows[i]["term"]
+                keep = [r for r in all_rows if r["term"] == t and r["conv"] > 0 and not any(
+                    applies(m, r["campaign"]) and blocks(m, words_of(t)) for m in negs)]
+                if keep:
+                    best = max(keep, key=lambda r: r["conv"])
+                    if best["conv"] / max(best["cost"], 0.01) >= rows[i]["conv"] / max(rows[i]["cost"], 0.01):
+                        routed[i] = best
+            if routed and len(routed) == len(hits):
+                conv = 0
         where = f"campaign contains '{n['scope']}'" if n["scope"] else (n["list"] or "all analysed campaigns")
         print(f"{n['raw']}  [{n['mt']}]  scope: {where}")
         if bad:
@@ -157,17 +180,21 @@ def main():
         for i in hits[:6]:
             r = rows[i]
             flag = ""
-            if r["conv"] > 0:
+            if i in routed:
+                b = routed[i]
+                flag = (f"  ROUTED: still bought by {short(b['campaign'])} ({cur}{b['cost']:,.2f}, {b['conv']:.0f} conv); "
+                        f"the {r['conv']:.0f} conv here move there")
+            elif r["conv"] > 0:
                 flag = f"  STOP: {r['conv']:.0f} conversions"
             hitp = [p for p in protect if re.search(rf"\b{re.escape(p)}\b", r["term"]) and p in n["kw"]]
-            if hitp:
+            if hitp and i not in routed:
                 flag += f"  STOP: negative contains protected '{hitp[0]}'"
             print(f"     - {r['term']}  {cur}{r['cost']:,.2f}  {short(r['campaign'])}{flag}")
         if len(hits) > 6:
             print(f"     ... and {len(hits) - 6} more")
         if conv > 0:
             stop += 1
-        if any(p in n["kw"].split() or p == n["kw"] for p in protect):
+        if any(p in n["kw"].split() or p == n["kw"] for p in protect) and not (routed and len(routed) == len(hits)):
             print(f"   STOP: the negative itself contains a protected term")
             stop += 1
         own = conflicts(n, keywords)
@@ -177,6 +204,29 @@ def main():
             print(f"   STOP: ... and {len(own) - 4} more of your own keywords")
         if own:
             stop += 1
+        # 5 Dec blind test: "supply" and "store" as one-word negatives blocked the waste in the data, but a
+        # judge pointed out they would also block a future "water supply line repair" job. A one-word negative
+        # blocks every search that will ever contain it, so offer the narrowest phrase that blocks the same waste.
+        nw = words_of(n["kw"])
+        if len(nw) == 1 and n["mt"] != "exact" and hits:
+            w = nw[0]
+            best = None
+            for size in (2, 3):
+                cands = None
+                for i in hits:
+                    qw = words_of(rows[i]["term"])
+                    grams = {tuple(qw[j:j + size]) for j in range(len(qw) - size + 1) if w in qw[j:j + size]}
+                    cands = grams if cands is None else cands & grams
+                if cands:
+                    # "supply store" reads better than "store near": prefer the word last, as a noun phrase.
+                    best = " ".join(sorted(cands, key=lambda g: (g[-1] != w, g))[0])
+                    break
+            if best:
+                print(f"   ONE WORD: '{w}' blocks every future search with that word, wanted or not. "
+                      f"\"{best}\" (phrase) blocks the same {len(hits)} search term(s); use it unless you are sure.")
+            else:
+                print(f"   ONE WORD: '{w}' blocks every future search with that word, wanted or not. "
+                      f"Add the waste searches as phrases instead unless you are sure.")
         for i in misses:
             r = rows[i]
             print(f"   NOT BLOCKED (plural/variant): {r['term']}  {cur}{r['cost']:,.2f}, {r['conv']:.0f} conv "
@@ -184,11 +234,17 @@ def main():
         if any(len(words_of(rows[i]["term"])) > 16 for i in hits):
             print("   Note: some searches are over 16 words; Google may still show ads if the negative follows word 16.")
         blocked_any |= set(hits)
+        routed_all |= set(routed)
         print()
-    wc = sum(rows[i]["cost"] for i in blocked_any)
-    wconv = sum(rows[i]["conv"] for i in blocked_any)
-    print(f"TOTAL blocked (each search term counted once): {len(blocked_any)} terms, {cur}{wc:,.2f} "
+    waste = blocked_any - routed_all
+    wc = sum(rows[i]["cost"] for i in waste)
+    wconv = sum(rows[i]["conv"] for i in waste)
+    print(f"TOTAL blocked (each search term counted once): {len(waste)} terms, {cur}{wc:,.2f} "
           f"({wc / total_cost:.1%} of analysed spend), {wconv:.0f} conversions")
+    if routed_all:
+        rc = sum(rows[i]["cost"] for i in routed_all)
+        print(f"Moved to a better campaign, not counted as waste: {len(routed_all)} terms, {cur}{rc:,.2f}, "
+              f"{sum(rows[i]['conv'] for i in routed_all):.0f} conversions")
     if not a.keywords:
         print("Not checked: your own keywords. Pass --keywords keywords.csv to catch a negative that blocks one.")
     print(f"Checks: {'PASS' if stop == 0 else f'{stop} STOP issue(s): fix before anyone adds these'}")
@@ -206,6 +262,9 @@ def main():
         print(f"{k}")
         for x in v:
             print(f"  {x}")
+    if stop:
+        print("\n(Exit code 1 means a STOP above: a negative that would block searches that bring results. It is not"
+              " a crash. Drop or narrow each STOP line, or keep it only with the reason in the answer, then run again.)")
     sys.exit(1 if stop else 0)
 
 

@@ -103,7 +103,7 @@ function fetchAdPerformance(startTime) {
     'ad_group_ad.ad.responsive_search_ad.descriptions, ' +
     'ad_group_ad.ad.final_urls, ' +
     'ad_group_ad.status, ' +
-    'ad_group_ad.ad.strength, ' +
+    'ad_group_ad.ad_strength, ' +
     'metrics.impressions, ' +
     'metrics.clicks, ' +
     'metrics.cost_micros, ' +
@@ -162,7 +162,7 @@ function fetchAdPerformance(startTime) {
         adGroup: row['ad_group.name'],
         adId: row['ad_group_ad.ad.id'],
         status: row['ad_group_ad.status'],
-        strength: row['ad_group_ad.ad.strength'] || 'UNKNOWN',
+        strength: row['ad_group_ad.ad_strength'] || 'UNKNOWN',
         finalUrl: row['ad_group_ad.ad.final_urls'] || '',
         impressions: impressions,
         clicks: clicks,

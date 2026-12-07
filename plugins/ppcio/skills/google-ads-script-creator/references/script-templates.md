@@ -1,6 +1,6 @@
 # Google Ads Script Reference Templates (White-Label, GAQL-First)
 
-Use these tested building blocks when writing or adapting a custom Google Ads Script (always check `scripts-library/README.md` first to see if one of the 21 built-in production scripts already solves the problem!).
+Use these tested building blocks when writing or adapting a custom Google Ads Script (always check `scripts-library/README.md` first to see if one of the 22 built-in production scripts already solves the problem!).
 
 Replace `[AGENCY_NAME]` with the user's own agency or company name (white-label by default).
 
@@ -226,4 +226,4 @@ function sendErrorNotification(error) {
 | Search terms | `search_term_view` | `search_term_view.search_term` |
 | Negatives | `campaign_criterion` / `ad_group_criterion` | `negative = TRUE` |
 | RSAs | `ad_group_ad` | `ad_group_ad.ad.responsive_search_ad` |
-| Date ranges | `LAST_7_DAYS`, `LAST_14_DAYS`, `LAST_30_DAYS`, `LAST_90_DAYS`, `THIS_MONTH`, `LAST_MONTH`, or `BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'` | Use account timezone |
+| Date ranges | `DURING` takes only `LAST_7_DAYS`, `LAST_14_DAYS`, `LAST_30_DAYS`, `THIS_MONTH`, `LAST_MONTH` (and similar). There is no `LAST_90_DAYS`: for 90 days or any other span use `BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'` | Use account timezone |

@@ -40,5 +40,5 @@ Google's skill does not define "high". Use the user's target:
   budget is a candidate (draft only).
 - Lost IS (rank) up by 10 points or more versus baseline: look for a bid
   or target change.
-Confirm these with the user the first time; save their numbers in the
-account profile.
+Use these as working thresholds and say so; when the owner gives their
+own numbers, save them in the account profile.

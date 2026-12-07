@@ -7,7 +7,8 @@ Usage:
 
 ad.csv, either format:
   long:  type,text,pin        type = headline | description | path | sitelink_text |
-                              sitelink_description | callout | snippet_value
+                              sitelink_description | callout | snippet_value |
+                              copy (no length limit: page, image or video lines)
                               pin  = H1 | H2 | H3 | D1 | D2 (blank = not pinned)
   wide:  Headline 1..15, Headline 1 position.., Description 1..4,
          Description 1 position.., Path 1, Path 2   (Editor-style export)
@@ -39,13 +40,31 @@ import re
 import sys
 import unicodedata
 
-from gads_io import read_text
+from gads_io import load_table, num, read_text
 
 LIMITS = {"headline": 30, "description": 90, "path": 15, "sitelink_text": 25,
-          "sitelink_description": 35, "callout": 25, "snippet_value": 25}
+          "sitelink_description": 35, "callout": 25, "snippet_value": 25,
+          # Any other copy (a page headline, an image ad line, a video line): fact and claim checks only.
+          "copy": 1000}
 CLAIM_WORDS = ["best", "leading", "award", "award-winning", "guarantee", "guaranteed", "#1", "number one",
                "no.1", "top-rated", "top rated", "cheapest", "lowest price", "pain-free", "painless",
-               "world-class", "unbeatable", "free"]
+               "world-class", "unbeatable", "free", "warranty", "insured", "certified", "accredited",
+               "same-day", "same day", "money-back", "money back", "refund", "no call-out", "no callout",
+               "no call out", "no hidden", "most trusted", "most popular"]
+# A number in an ad must keep the meaning it has in the facts: "1,140 reviews" in the facts
+# does not back "1,140 customers", and "60 minutes" does not back "60 years".
+UNITS = {
+    "star": "rating", "stars": "rating", "rating": "rating", "rated": "rating",
+    "review": "reviews", "reviews": "reviews",
+    "year": "years", "years": "years", "yr": "years", "yrs": "years",
+    "minute": "minutes", "minutes": "minutes", "min": "minutes", "mins": "minutes",
+    "hour": "hours", "hours": "hours", "hr": "hours", "hrs": "hours",
+    "day": "days", "days": "days", "week": "weeks", "weeks": "weeks", "month": "months", "months": "months",
+    "customer": "people", "customers": "people", "client": "people", "clients": "people",
+    "patient": "people", "patients": "people", "homes": "people", "families": "people",
+    "households": "people", "businesses": "people", "users": "people", "members": "people",
+    "jobs": "jobs", "projects": "jobs", "installs": "jobs", "installations": "jobs",
+}
 GENERIC = ["unlock", "elevate", "discover the power", "your trusted partner", "solutions for all",
            "best-in-class", "look no further", "transform your", "take it to the next level",
            "in today's world", "seamless", "cutting-edge", "game-changer", "revolutionary"]
@@ -96,6 +115,31 @@ def numbers_in(text):
     return re.findall(r"[£$€]?\d[\d,]*(?:\.\d+)?\+?%?", text)
 
 
+def tokens(t):
+    return re.findall(r"[£$€]?\d[\d,]*(?:\.\d+)?\+?%?|[a-z]+", t.lower())
+
+
+def unit_after(toks, i):
+    """The unit a number in an ad is about: one of the next 3 words, stopping at the next number ('5-Star', '1,140 Google Reviews')."""
+    for w in toks[i + 1:i + 4]:
+        if w[0].isdigit() or w[0] in "£$€":
+            return None
+        if w in UNITS:
+            return UNITS[w]
+    return None
+
+
+def fact_units(facts_text):
+    """{number: set of units seen within 4 words of it in the facts file}."""
+    toks = tokens(facts_text)
+    found = {}
+    for i, w in enumerate(toks):
+        if w[0].isdigit() or w[0] in "£$€":
+            near = toks[max(0, i - 4):i] + toks[i + 1:i + 5]
+            found.setdefault(norm_num(w), set()).update(UNITS[x] for x in near if x in UNITS)
+    return found
+
+
 def content_words(t):
     return {w for w in re.findall(r"[a-z0-9£%']+", t.lower()) if w not in STOP}
 
@@ -111,12 +155,49 @@ def arrangements(heads):
     return n
 
 
+def term_in_headline(term, headline):
+    """Word for word, or, for a term too long for 30 characters, its best 3+ words in a row."""
+    h = " " + " ".join(re.findall(r"[a-z0-9]+", headline.lower())) + " "
+    words = re.findall(r"[a-z0-9]+", term.lower())
+    if f" {' '.join(words)} " in h:
+        return " ".join(words)
+    if g_len(term) <= 30:
+        return ""
+    for size in range(len(words) - 1, 2, -1):
+        for i in range(len(words) - size + 1):
+            part = words[i:i + size]
+            if not set(part) <= STOP and f" {' '.join(part)} " in h:
+                return " ".join(part)
+    return ""
+
+
+def search_term_check(path, heads, brand, out):
+    _, cols, rows, _ = load_table(path, ["term", "conv"], {
+        "term": ["Search term", "Search terms", "Query"], "conv": ["Conversions", "Conv."]})
+    terms = [(r[cols["term"]], num(r[cols["conv"]])) for r in rows]
+    terms = [t for t in terms if t[1] > 0 and not any(b in t[0].lower() for b in brand)]
+    top = sorted(terms, key=lambda t: -t[1])[:5]
+    print(f"   top converting non-brand search terms: {len(top)}")
+    carrying = set()
+    for term, conv in top:
+        hits = [(h["text"], term_in_headline(term, h["text"])) for h in heads]
+        hits = [x for x in hits if x[1]]
+        carrying.update(x[0] for x in hits)
+        shown = "; ".join(f"'{t}' holds '{p}'" for t, p in hits[:3]) or "in no headline"
+        print(f"   '{term}' ({conv:g} conv.): {shown}")
+    if top and len(carrying) < 2:
+        out("WARN", "fewer than 2 headlines hold a top converting search term word for word "
+                    "(or, for a term over 30 characters, 3 or more of its words in a row)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ad")
     ap.add_argument("--facts", required=True, help="proof points the ad may use, one per line")
     ap.add_argument("--keyword", action="append", default=[])
     ap.add_argument("--banned")
+    ap.add_argument("--search-terms", help="search terms export; checks the top converting terms are in the headlines")
+    ap.add_argument("--brand", default="", help="brand words, comma separated; brand searches are left out of the search term check")
     ap.add_argument("--acronyms", default="NHS,GDC,UK,LS1,3D,ROI,CPA,FAQ,SEO,PPC,USA,US,EU,TV,CEO")
     a = ap.parse_args()
     items = load(a.ad)
@@ -124,6 +205,7 @@ def main():
     fact_nums = {norm_num(n) for n in numbers_in(facts_text)}
     # Qualifier rules, written in facts.md as:  Rule: "finance" needs "subject to status"
     rules = re.findall(r'rule:\s*"([^"]+)"\s+needs\s+"([^"]+)"', facts_text)
+    units_in_facts = fact_units(facts_text)
     banned = [l.strip().lower() for l in open(a.banned, encoding="utf-8")] if a.banned else []
     banned = [b for b in banned if b and not b.startswith("#")]
     acr = {x.strip().upper() for x in a.acronyms.split(",")}
@@ -157,14 +239,24 @@ def main():
         for num in numbers_in(t):
             if norm_num(num) not in fact_nums:
                 out("FAIL", f"'{num}' is not in the facts file (prices, ratings, counts and years must come from it)")
+        toks = tokens(t)
+        for i, w in enumerate(toks):
+            # Prices and percentages are what they are; counts, ratings and times carry a unit.
+            if not w[0].isdigit() or w.endswith("%") or norm_num(w) not in fact_nums:
+                continue
+            unit = unit_after(toks, i)
+            if unit and unit not in units_in_facts.get(norm_num(w), set()):
+                out("FAIL", f"'{w} {unit}': the facts file has {w}, but not as {unit}. A number must keep "
+                            f"the meaning the facts give it")
         for w in CLAIM_WORDS:
-            if re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", tl) and w not in facts_text:
+            if re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", tl) and w not in facts_text \
+                    and w.replace("-", " ") not in facts_text and w.replace(" ", "-") not in facts_text:
                 out("FAIL", f"claim word '{w}' has no matching fact")
         for b in banned:
             if re.search(rf"(?<![\w-]){re.escape(b)}(?![\w-])", tl):
                 out("FAIL", f"banned word or claim '{b}'")
         for trig, need in rules:
-            if trig in tl and need not in tl:
+            if re.search(rf"(?<![\w£$€]){re.escape(trig)}(?![\w])", tl) and need not in tl:
                 out("FAIL", f"mentions '{trig}' without '{need}' (rule in facts file). Put it where the "
                             f"qualifier fits, usually a description")
         if re.search(r"([!?.,])\1", t):
@@ -206,6 +298,8 @@ def main():
             out("WARN", f"'{kw}' is in fewer than 2 headlines (PPC.io default: 2-3, so the keyword can show wherever Google places it)")
         if g_len(kw) > 30:
             out("WARN", f"'{kw}' is over 30 characters; Google advises keeping a keyword intact within a single headline")
+    if a.search_terms:
+        search_term_check(a.search_terms, heads, [b.strip().lower() for b in a.brand.split(",") if b.strip()], out)
     for pos in ("H1", "H2", "H3", "D1", "D2"):
         pinned = [i for i in items if i["pin"] == pos]
         if not pinned:

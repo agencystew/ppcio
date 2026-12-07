@@ -79,17 +79,84 @@ BOARD_CSS = """
 """
 
 
-def shell_html(title, system_badge, subtitle, body_html, brand=None, extra_js=""):
-    """Every board uses the shared Pro system (pro_ui.py): light canvas, one dark hero, white cards."""
-    org = (brand or {}).get("name") or "PPC.io"
-    accent = (brand or {}).get("accent")
-    body = pro_ui.hero(title, esc(subtitle)) + body_html + f'<p class="made-for">{esc(system_badge)} for {esc(org)}</p>'
+def shell_html(title, system_badge, subtitle, body_html, brand=None, extra_js="", verdict=""):
+    """Every board uses the shared Pro system (pro_ui.py): light canvas, one dark hero, white cards.
+    The hero gives the verdict in plain words when the data has one; the subtitle is the fallback."""
+    named = (brand or {}).get("name") or (brand or {}).get("org")
+    org = named or "PPC.io"
+    # Headings end in the accent full stop, like every other Pro page.
+    body_html = re.sub(r"<h2([^>]*)>([^<]+)</h2>",
+                       lambda m: f"<h2{m.group(1)}>{pro_ui.dot_title(html.unescape(m.group(2)))}</h2>", body_html)
+    say = verdict or esc(subtitle)
+    foot = f'<p class="made-for">{esc(system_badge)} for {esc(named)}</p>' if named else ""
+    body = pro_ui.hero(title, say) + body_html + foot
     js = """<script>
 function copyText(txt){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
 var t=document.getElementById("toast");if(t){t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1400)}}
 document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){copyText(b.getAttribute("data-copy")||"")})});
 """ + extra_js + "\n</script>"
-    return pro_ui.page(f"{title} | {org}", body, accent=accent, brand_name=org, extra_js=js, extra_css=BOARD_CSS)
+    return pro_ui.page(f"{title} | {org}", body, brand=brand, brand_name=named or "", extra_js=js, extra_css=BOARD_CSS)
+
+
+# Plain words for the engines' verdict codes. A code with no entry is shown with its underscores removed.
+VERDICT_WORDS = {
+    "PROFITABLE_OFFER": "Profitable", "THIN_MARGIN_WARNING": "Thin margin", "MARGIN_BREACH": "Loses money",
+    "SCALE_SAFELY_WITHIN_MER_GUARDRAIL": "Safe to spend more", "STOP_BLEEDING_CASH": "Losing money: cut spend",
+    "HOLD_AND_FIX_ATTRIBUTION": "Fix the double counting first", "NEEDS_REAL_REVENUE_AND_MARGIN": "Needs real sales and margin",
+    "READY_FOR_GEO_HOLDOUT": "Ready to test", "WEAK_REGION_CORRELATION": "Regions too different", "NOT_RUN": "Not run yet",
+    "INSUFFICIENT_VOLUME_FOR_GEO_HOLDOUT": "Too few sales to test", "TEST_TOO_SHORT_FOR_TARGET_LIFT": "Test needs longer",
+    "NOT_TESTABLE_WITHOUT_VARIANCE": "Not testable yet", "NOT_STATISTICALLY_SIGNIFICANT": "No clear answer yet",
+    "NO_INCREMENTAL_LIFT": "Ads added no extra sales", "INCREMENTAL_PROFIT_PROVEN": "Ads add real profit",
+    "BELOW_BREAK_EVEN_MARGIN": "Extra sales, but below break-even",
+}
+
+
+def verdict_words(code):
+    code = str(code or "")
+    return VERDICT_WORDS.get(code, code.replace("_", " ").capitalize())
+
+
+def md_to_html(md):
+    """Simple markdown (headings, bullets, bold, tables) as safe HTML, so a brief never shows # or ** marks."""
+    out, in_list = [], False
+    def inline(t):
+        t = esc(t)
+        t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+        t = re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<i>\1</i>", t)
+        return re.sub(r"`([^`]+)`", r"\1", t)
+    for raw in (md or "").splitlines():
+        ln = raw.strip()
+        if re.match(r"^\|?\s*:?-{3,}", ln):
+            continue
+        is_item = bool(re.match(r"^([-*+]|\d+[.)])\s+", ln))
+        if in_list and not is_item:
+            out.append("</ul>"); in_list = False
+        if not ln:
+            continue
+        m = re.match(r"^#{1,6}\s+(.+)$", ln)
+        if m:
+            out.append(f"<h3 style='margin-top:12px;'>{inline(m.group(1))}</h3>")
+        elif is_item:
+            if not in_list:
+                out.append("<ul style='margin:6px 0 0 18px;'>"); in_list = True
+            item = re.sub(r'^([-*+]|\d+[.)])\s+', '', ln)  # outside the f-string: Python 3.9 (macOS) refuses a backslash there
+            out.append(f"<li>{inline(item)}</li>")
+        elif ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip("|").split("|")]
+            if out and out[-1].endswith("</table></div>"):
+                out[-1] = out[-1][:-len("</table></div>")] + "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in cells) + "</tr></table></div>"
+            else:
+                out.append("<div class='tscroll'><table><tr>" + "".join(f"<th>{inline(c)}</th>" for c in cells) + "</tr></table></div>")
+        else:
+            out.append(f"<p style='margin-top:6px;'>{inline(ln)}</p>")
+    if in_list:
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+def md_plain(t):
+    """One line of markdown as plain text: no ** or # marks."""
+    return re.sub(r"^#+\s*|\*\*|__|`", "", str(t or "")).strip()
 
 
 def parse_md_sections(md_text):
@@ -133,18 +200,18 @@ def render_offer_board(work_dir):
       <div class="card">
         <div class="top-row">
           <span class="badge good">Tier {i+1}</span>
-          <button class="btn" data-copy="{esc(body)}">Copy Offer Copy</button>
+          <button class="btn" data-copy="{esc(md_plain(body))}">Copy offer</button>
         </div>
-        <h3>{esc(heading)}</h3>
-        <p style="margin-top:6px;white-space:pre-line;">{esc(body)}</p>
+        <h3>{esc(md_plain(heading))}</h3>
+        <div style="margin-top:6px;">{md_to_html(body)}</div>
       </div>
-    """ for i, (heading, body) in enumerate(offer_secs[:4]))
+    """ for i, (heading, body) in enumerate(offer_secs[:3]))
 
     body = f"""
     <div class="grid g4">
       <div class="card">
         <div class="kpi-lbl">Is the offer profitable?</div>
-        <div style="margin-top:8px;"><span class="badge {v_cls}">{esc(verdict.replace('_', ' ').capitalize())}</span></div>
+        <div style="margin-top:8px;"><span class="badge {v_cls}">{esc(verdict_words(verdict))}</span></div>
         <div class="kpi-sub">{esc(math.get('plain_advice', 'Unit economics validated before writing copy.'))}</div>
       </div>
       <div class="card">
@@ -156,12 +223,12 @@ def render_offer_board(work_dir):
       <div class="card">
         <div class="kpi-lbl">Most you can pay for a customer</div>
         <div class="kpi-val">{esc(fmt_money(ue.get('max_allowable_cac_first_order', 0), cur))}</div>
-        <div class="kpi-sub">LTV ceiling: {esc(fmt_money(ue.get('max_allowable_cac_ltv', 0), cur))}</div>
+        <div class="kpi-sub">Over a customer's lifetime: {esc(fmt_money(ue.get('max_allowable_cac_ltv', 0), cur))}</div>
       </div>
       <div class="card">
         <div class="kpi-lbl">Most you can pay for a lead</div>
         <div class="kpi-val">{esc(fmt_money(ue.get('allowable_cpl_first_order', 0), cur))}</div>
-        <div class="kpi-sub">Break-even ROAS: {esc(ue.get('break_even_roas', 0))}x</div>
+        <div class="kpi-sub">Breaks even at {esc(ue.get('break_even_roas', 0))}x return on ad spend</div>
       </div>
     </div>
 
@@ -172,11 +239,18 @@ def render_offer_board(work_dir):
 
     <div class="sec card">
       <h2>What competitors offer</h2>
-      <p style="white-space:pre-line;margin-top:6px;">{esc(matrix_md or 'No competitor matrix recorded yet.')}</p>
+      <div style="margin-top:6px;">{md_to_html(matrix_md) if matrix_md.strip() else '<p>No competitor comparison saved yet.</p>'}</div>
     </div>
     """
     out_p = W / "offer-board.html"
-    out_p.write_text(shell_html("Offer comparison", "Offer comparison", "Unit-economics verified offers compared side by side against local competitors.", body, brand), encoding="utf-8")
+    cpl = fmt_money(ue.get('allowable_cpl_first_order', 0), cur)
+    if verdict == "PROFITABLE_OFFER":
+        say = f"<b>The offer makes money.</b> Each first sale leaves {esc(fmt_money(gp, cur))}, so you can pay up to {esc(cpl)} for a lead."
+    elif verdict == "THIN_MARGIN_WARNING":
+        say = f"<b>The margin is thin.</b> Each first sale leaves {esc(fmt_money(gp, cur))}; keep the cost of a lead under {esc(cpl)}."
+    else:
+        say = "<b>This offer loses money on the first sale.</b> Fix the price or the offer cost before you spend on ads."
+    out_p.write_text(shell_html("Offer comparison", "Offer comparison", "Three offers your margins can pay for, next to what local competitors offer.", body, brand, verdict=say), encoding="utf-8")
     return str(out_p)
 
 
@@ -196,9 +270,9 @@ def render_creative_board(work_dir):
     for item in fatiguing:
         radar_rows.append(("warn", "Replace in 4-5 days", item.get("ad", ""), item.get("plain_note", f"Freq {item.get('recent_frequency')} | CTR drop {item.get('ctr_drop_pct')}%")))
     for item in winners:
-        radar_rows.append(("good", "Scale winner", item.get("ad", ""), f"CPA {fmt_money(item.get('recent_cpa', 0))} | Freq {item.get('recent_frequency')}"))
+        radar_rows.append(("good", "Scale winner", item.get("ad", ""), f"Cost per result {fmt_money(item.get('recent_cpa', 0))}, each person saw it {item.get('recent_frequency')} times on average"))
     for item in learning:
-        radar_rows.append(("info", "Protect while it learns", item.get("ad", ""), "Under 4 days or 1x CPA floor - leave untouched."))
+        radar_rows.append(("info", "Protect while it learns", item.get("ad", ""), "Too new to judge: under 4 days old, or it has not yet spent one target cost per result. Leave it alone."))
     for item in dead:
         radar_rows.append(("bad", "Cut bleeder", item.get("ad", ""), f"Spent {fmt_money(item.get('spend', 0))} with 0 conversions."))
 
@@ -218,8 +292,8 @@ def render_creative_board(work_dir):
     for h, b in secs:
         hl = h.lower()
         if "static" in hl or "image" in hl or "visual" in hl:
-            for idx, ln in enumerate([x.strip("-* ").strip() for x in b.splitlines() if x.strip()][:6], 1):
-                static_cards.append((f"Static Concept #{idx}", ln))
+            for idx, ln in enumerate([x.strip("-* ").strip() for x in b.splitlines() if x.strip()][:12], 1):
+                static_cards.append((f"Image idea {idx}", ln))
         elif "video" in hl or "ugc" in hl or "script" in hl:
             video_cards.append((h, b))
         elif "rsa" in hl or "google" in hl or "headline" in hl:
@@ -234,22 +308,23 @@ def render_creative_board(work_dir):
 
     static_html = "".join(f"""
       <div class="ad-frame">
-        <div class="top-row"><span class="badge info">{esc(t)}</span><button class="btn" data-copy="{esc(txt)}">Copy</button></div>
-        <div class="ad-visual">{esc(txt)}</div>
+        <div class="top-row"><span class="badge info">{esc(t)}</span><button class="btn" data-copy="{esc(md_plain(txt))}">Copy</button></div>
+        <div class="ad-visual">{esc(md_plain(txt))}</div>
       </div>
-    """ for t, txt in static_cards[:6])
+    """ for t, txt in static_cards[:12])
 
+    strip_marks = lambda t: re.sub(r'\*\*|__|`', '', t)  # outside the f-string for Python 3.9
     video_html = "".join(f"""
       <div class="card">
-        <div class="top-row"><span class="badge">Video Storyboard</span><button class="btn" data-copy="{esc(b)}">Copy Script</button></div>
-        <h3>{esc(h)}</h3>
-        <p style="white-space:pre-line;margin-top:6px;">{esc(b)}</p>
+        <div class="top-row"><span class="badge">Video</span><button class="btn" data-copy="{esc(strip_marks(b))}">Copy script</button></div>
+        <h3>{esc(md_plain(h))}</h3>
+        <div style="margin-top:6px;">{md_to_html(b)}</div>
       </div>
-    """ for h, b in video_cards[:4])
+    """ for h, b in video_cards[:8])
 
     rsa_html = "".join(f"""
       <div class="subcard" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <span>{esc(ln)}</span>
+        <span>{esc(md_plain(ln))}</span>
         <span class="badge {'good' if len(ln) <= 30 else ('info' if len(ln) <= 90 else 'bad')}">{len(ln)} chars</span>
       </div>
     """ for ln in rsa_lines[:10])
@@ -259,7 +334,7 @@ def render_creative_board(work_dir):
       <div class="card"><div class="kpi-lbl">Winners wearing out</div><div class="kpi-val">{len(fatiguing)}</div><div class="kpi-sub">Ads showing CTR or CPA decay</div></div>
       <div class="card"><div class="kpi-lbl">Winners to scale</div><div class="kpi-val">{len(winners)}</div><div class="kpi-sub">Healthy CPA &amp; low frequency</div></div>
       <div class="card"><div class="kpi-lbl">New ads still learning</div><div class="kpi-val">{len(learning)}</div><div class="kpi-sub">Never cut early</div></div>
-      <div class="card"><div class="kpi-lbl">New ad ideas</div><div class="kpi-val">{len(static_cards) + len(video_cards)}</div><div class="kpi-sub">Anti-slop &amp; proof-checked</div></div>
+      <div class="card"><div class="kpi-lbl">New ad ideas</div><div class="kpi-val">{len(static_cards) + len(video_cards)}</div><div class="kpi-sub">Each one backed by a real review or fact</div></div>
     </div>
 
     <div class="sec card">
@@ -281,11 +356,11 @@ def render_creative_board(work_dir):
 
     <div class="sec card">
       <h2>What customers say</h2>
-      <p style="white-space:pre-line;margin-top:6px;">{esc(voice_md or 'Grounded in saved business reviews and site facts.')}</p>
+      <div style="margin-top:6px;">{md_to_html(voice_md) if voice_md.strip() else '<p>Built from the business own reviews and site facts.</p>'}</div>
     </div>
     """
     out_p = W / "creative-board.html"
-    out_p.write_text(shell_html("Ad creative", "Ad creative", "Early fatigue diagnostics, static ad mockups, and 0-3s hook video scripts grounded in real customer words.", body, brand), encoding="utf-8")
+    out_p.write_text(shell_html("Ad creative", "Ad creative", "Which ads are wearing out, and new image, video and search ads written from what customers say.", body, brand), encoding="utf-8")
     return str(out_p)
 
 
@@ -369,7 +444,7 @@ def render_ecommerce_board(work_dir):
       });
     """
     out_p = W / "ecom-board.html"
-    out_p.write_text(shell_html("Shopping feed", "Shopping feed", "Real SKU margin tiers and before/after Merchant Center title edits.", body, brand, extra_js), encoding="utf-8")
+    out_p.write_text(shell_html("Shopping feed", "Shopping feed", "Which products make money, and better product titles for Merchant Center.", body, brand, extra_js), encoding="utf-8")
     return str(out_p)
 
 
@@ -436,7 +511,7 @@ def render_signals_board(work_dir):
     </div>''' if camp_rows else ''}
     """
     out_p = W / "signals-board.html"
-    out_p.write_text(shell_html("Lead quality", "Lead quality", "Separating real paying buyers from spam leads and duplicate conversion tags.", body, brand), encoding="utf-8")
+    out_p.write_text(shell_html("Lead quality", "Lead quality", "Which leads become paying customers, and the tracking fixes that stop junk leads counting.", body, brand), encoding="utf-8")
     return str(out_p)
 
 
@@ -506,7 +581,7 @@ def render_launch_board(work_dir):
     </div>
     """
     out_p = W / "launch-board.html"
-    out_p.write_text(shell_html(f"Launch plan: {spec.get('business_name', 'New Account')}", "Launch plan", "Budget-sized Google Ads structure with locked safety defaults and ready-to-import Editor CSV.", body, brand), encoding="utf-8")
+    out_p.write_text(shell_html(f"Launch plan: {spec.get('business_name', 'New Account')}", "Launch plan", "A campaign plan sized to the budget, with the Google Ads Editor file to import it.", body, brand), encoding="utf-8")
     return str(out_p)
 
 
@@ -531,6 +606,12 @@ def render_cfo_board(work_dir):
     claimed_w = int(round((claimed / mx) * 100))
     actual_w = int(round((actual / mx) * 100))
 
+    if overclaim > 0:
+        claim_tile = f'<div class="card"><div class="kpi-lbl">Sales the platforms over-claim</div><div class="kpi-val" style="color:var(--bad);">{esc(fmt_money(overclaim))}</div><div class="kpi-sub">Sales Google and Meta both count, or that never reached the bank</div></div>'
+    elif overclaim < 0:
+        claim_tile = f'<div class="card"><div class="kpi-lbl">Sales the platforms did not count</div><div class="kpi-val">{esc(fmt_money(-overclaim))}</div><div class="kpi-sub">The bank took more than Google and Meta claim: some sales came from elsewhere, or tracking misses them</div></div>'
+    else:
+        claim_tile = '<div class="card"><div class="kpi-lbl">Platform claims vs the bank</div><div class="kpi-val">Match</div><div class="kpi-sub">Google and Meta claim what the bank took</div></div>'
     h_verdict = hold.get("verdict") or "NOT_RUN"
     h_cls = "good" if h_verdict == "READY_FOR_GEO_HOLDOUT" else "warn"
 
@@ -538,23 +619,23 @@ def render_cfo_board(work_dir):
     <div class="grid g4">
       <div class="card">
         <div class="kpi-lbl">Where to put the money</div>
-        <div style="margin-top:8px;"><span class="badge {v_cls}">{esc(verdict.replace('_', ' ').capitalize())}</span></div>
-        <div class="kpi-sub">Reconciled against bank-account revenue</div>
+        <div style="margin-top:8px;"><span class="badge {v_cls}">{esc(verdict_words(verdict))}</span></div>
+        <div class="kpi-sub">Checked against the money in the bank</div>
       </div>
-      <div class="card"><div class="kpi-lbl">Revenue ÷ ad spend, all channels</div><div class="kpi-val">{esc(bt.get('blended_mer', 0))}x</div><div class="kpi-sub">Break-even MER: {esc(bt.get('break_even_mer', 0))}x | aMER: {esc(bt.get('acquisition_mer_amer', 0))}x</div></div>
-      <div class="card"><div class="kpi-lbl">Sales the platforms over-claim</div><div class="kpi-val" style="color:var(--bad);">{esc(fmt_money(overclaim))}</div><div class="kpi-sub">Phantom double-counted ad claims</div></div>
-      <div class="card"><div class="kpi-lbl">Brand searches from Meta ads</div><div class="kpi-val">r = {esc(halo_r)}</div><div class="kpi-sub">{'Halo detected - do not blindly pause Meta' if halo.get('halo_detected') else 'No strong brand halo detected'}</div></div>
+      <div class="card"><div class="kpi-lbl">Revenue ÷ ad spend, all channels</div><div class="kpi-val">{esc(bt.get('blended_mer', 0))}x</div><div class="kpi-sub">Breaks even at {esc(bt.get('break_even_mer', 0))}x</div></div>
+      {claim_tile}
+      <div class="card"><div class="kpi-lbl">Does Meta drive brand searches?</div><div class="kpi-val">{'Yes' if halo.get('halo_detected') else 'Not clearly'}</div><div class="kpi-sub">{'Brand searches rise and fall with Meta spend, so pausing Meta would likely cut them' if halo.get('halo_detected') else 'Brand searches do not follow Meta spend closely'} (correlation {esc(halo_r)})</div></div>
     </div>
 
     <div class="sec grid g2">
       <div class="card">
         <h2>Platform claims vs real revenue</h2>
         <div style="margin-top:14px;">
-          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;"><span>Google + Meta Claimed Revenue</span><span>{esc(fmt_money(claimed))}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;"><span>Google and Meta say they made</span><span>{esc(fmt_money(claimed))}</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:{claimed_w}%;background:var(--bad);"></div></div>
         </div>
         <div style="margin-top:14px;">
-          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;"><span>Actual Shopify / Stripe Revenue</span><span>{esc(fmt_money(actual))}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;"><span>Shopify and Stripe actually took</span><span>{esc(fmt_money(actual))}</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:{actual_w}%;background:var(--win);"></div></div>
         </div>
       </div>
@@ -562,20 +643,28 @@ def render_cfo_board(work_dir):
       <div class="card">
         <div class="top-row">
           <h2>Test: regions with ads off</h2>
-          <span class="badge {h_cls}">{esc(h_verdict.replace('_', ' '))}</span>
+          <span class="badge {h_cls}">{esc(verdict_words(h_verdict))}</span>
         </div>
         <p style="margin-top:6px;">{esc(hold.get('plain_advice', 'Run holdout_planner.py on daily regional revenue to check statistical test power.'))}</p>
-        {f"<div class='pill-row' style='margin-top:10px;'><span class='badge good'>Test: {esc(', '.join(hold.get('test_regions', [])))}</span><span class='badge info'>Control: {esc(', '.join(hold.get('control_regions', [])))}</span><span class='badge'>r = {esc(hold.get('historical_correlation_r', 0))}</span></div>" if hold.get('test_regions') else ''}
+        {f"<div class='pill-row' style='margin-top:10px;'><span class='badge good'>Test: {esc(', '.join(hold.get('test_regions', [])))}</span><span class='badge info'>Control: {esc(', '.join(hold.get('control_regions', [])))}</span><span class='badge'>Regions match {esc(int(round(float(hold.get('historical_correlation_r', 0) or 0) * 100)))}%</span></div>" if hold.get('test_regions') else ''}
       </div>
     </div>
 
     <div class="sec card">
       <h2>One-page profit summary</h2>
-      <p style="white-space:pre-line;margin-top:6px;">{esc(brief_md or 'Reconcile Google + Meta against real revenue after margins before approving budget increases.')}</p>
+      <div style="margin-top:6px;">{md_to_html(brief_md) if brief_md.strip() else '<p>Check what Google and Meta claim against the money in the bank, after margins, before you raise any budget.</p>'}</div>
     </div>
     """
     out_p = W / "cfo-board.html"
-    out_p.write_text(shell_html("Profit check", "Profit check", "Bank-account profit truth, Meta-to-Brand halo protection, and honest incrementality testing.", body, brand), encoding="utf-8")
+    if overclaim > 0 and claimed:
+        say = (f"<b>Google and Meta claim {esc(fmt_money(claimed))}; the bank shows {esc(fmt_money(actual))}.</b> "
+               f"{esc(fmt_money(overclaim))} of the claimed sales never happened, so budget decisions start from {esc(fmt_money(actual))}.")
+    elif overclaim < 0 and claimed:
+        say = (f"<b>The bank took {esc(fmt_money(actual))}; Google and Meta claim only {esc(fmt_money(claimed))}.</b> "
+               f"{esc(fmt_money(-overclaim))} of sales were not counted by the ads, so check tracking before you judge any campaign on platform numbers.")
+    else:
+        say = "<b>What the ads claim matches the money in the bank.</b> Budget decisions can start from the platform numbers."
+    out_p.write_text(shell_html("Profit check", "Profit check", "What the ads really made, checked against the money in the bank.", body, brand, verdict=say), encoding="utf-8")
     return str(out_p)
 
 

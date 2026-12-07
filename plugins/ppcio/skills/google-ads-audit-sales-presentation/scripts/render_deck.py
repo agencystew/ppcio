@@ -52,10 +52,15 @@ def render_deck(data):
     brand = data.get("brand") or {}
     theme_key = brand.get("theme") if brand.get("theme") in THEMES else "executive-clean"
     t = dict(THEMES[theme_key])
-    if brand.get("accent"):
-        t["accent"] = str(brand["accent"]).strip()
+    # A flat brand ({"accent": ...}) or a harvested profile (inputs/brand.json, colors.accent).
+    # Found 5 Dec 2026: a harvested profile's colour was ignored and the deck went theme blue.
+    acc = brand.get("accent") or (brand.get("colors") or {}).get("accent")
+    if acc:
+        t["accent"] = str(acc).strip()
+    elif not brand.get("theme"):
+        t["accent"] = pro_ui.DEFAULT_ACCENT  # no brand: the Pro default, never the theme's stock blue
 
-    agency = brand.get("agency_name") or "Paid Search Audit"
+    agency = brand.get("agency_name") or brand.get("org") or "Paid Search Audit"
     logo_url = brand.get("logo_url") or ""
     prospect = data.get("prospect_name") or "Client Account"
     period = data.get("period") or ""
@@ -63,7 +68,8 @@ def render_deck(data):
     slides = data.get("slides") or []
 
     logo_html = (
-        f'<img src="{esc(logo_url)}" alt="{esc(agency)}" style="height:34px;max-width:180px;object-fit:contain;">'
+        # On a white plate: most logos are dark ink and vanish on the dark cover.
+        f'<span style="display:inline-flex;background:#fff;border-radius:10px;padding:8px 12px"><img src="{esc(logo_url)}" alt="{esc(agency)}" style="height:30px;max-width:180px;object-fit:contain;display:block"></span>'
         if logo_url else f'<span class="brand-word">{esc(agency)}</span>'
     )
 
@@ -175,7 +181,7 @@ def render_deck(data):
     .deck {{ display: block; padding: 0; }}
     .slide {{ display: block !important; page-break-after: always; box-shadow: none; margin: 0 0 24px; }}
   }}
-{pro_ui.alias_css(t['accent'])}
+{pro_ui.alias_css(t['accent'], brand=brand)}
   .slide{{background:#fff;border:1px solid var(--edge);border-radius:24px;box-shadow:var(--sh);padding:56px 64px}}
   .slide.cover{{color:#fff;border:0;padding:72px 64px;background:radial-gradient(560px 340px at 92% 0%,color-mix(in srgb,color-mix(in srgb,var(--a) 70%,#fff) 30%,transparent),transparent 70%),linear-gradient(180deg,var(--dark),var(--dark2));box-shadow:0 30px 60px -30px rgba(12,10,18,.6)}}
   .cover .hero-title{{font-size:clamp(44px,6vw,72px);font-weight:800;letter-spacing:-.035em;line-height:1.02;color:#fff;margin:8px 0 20px}}
@@ -195,9 +201,9 @@ def render_deck(data):
   .bullet-list li::marker{{color:var(--a)}}
   .callout{{border:0;border-radius:16px;padding:20px 24px;background:linear-gradient(180deg,var(--dark),var(--dark2));color:#fff;font-size:18px;font-weight:600}}
   .nav-bar{{background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-top:1px solid var(--edge)}}
-  button{{background:#fff;border:1px solid var(--edge);border-radius:10px;font-weight:700}}
+  button{{background:#fff;border:1px solid var(--edge);border-radius:10px;font-weight:700;font-family:inherit;color:var(--ink)}}
   .progress{{background:color-mix(in srgb,var(--a) 12%,#eee)}}.counter{{font-size:14px}}
-  @media(max-width:700px){{.slide,.slide.cover{{padding:32px 22px}}.cover .hero-sub{{font-size:18px}}.m-val{{font-size:30px}}}}
+  @media(max-width:700px){{.deck{{padding:16px 12px 96px;align-items:flex-start}}.slide,.slide.cover{{padding:28px 20px}}.cover .hero-sub{{font-size:18px}}.metric-grid{{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}}.metric-card{{padding:12px}}.m-val{{font-size:24px}}.nav-bar{{padding:10px 12px}}.nav-btns{{gap:6px}}.nav-btns button{{padding:8px 10px}}}}
 </style>
 </head>
 <body>

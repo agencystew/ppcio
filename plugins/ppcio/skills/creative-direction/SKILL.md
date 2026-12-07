@@ -1,6 +1,6 @@
 ---
 name: creative-direction
-description: "System 6 (Creative Direction, Meta Fatigue & Short-Form Video Scripts): catch fatiguing Meta, PMax, or YouTube winners 4 to 5 days before CPA spikes, mine real customer phrases from saved reviews and call notes, and produce 8 review-backed static ad concepts plus 5 shot-by-shot short-form UGC/video scripts checked by a blind Creative Director. Use whenever someone asks for Meta ads, YouTube or UGC video scripts, creative fatigue checks, PMax asset briefs, or fresh ad hooks. Comes with PPC.io Pro."
+description: "System 6 (Creative Direction, Meta Fatigue & Short-Form Video Scripts): catch fatiguing Meta, PMax, or YouTube winners 4 to 5 days before CPA spikes, mine real customer phrases from saved reviews and call notes, and produce 6 review-backed static ad concepts plus 4 shot-by-shot short-form UGC/video scripts checked by a blind Creative Director. Use whenever someone asks for Meta ads, YouTube or UGC video scripts, creative fatigue checks, PMax asset briefs, or fresh ad hooks. Comes with PPC.io Pro."
 ---
 <!-- ppcio-pro-stub -->
 # creative-direction (PPC.io Pro)

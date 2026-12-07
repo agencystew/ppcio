@@ -225,7 +225,12 @@ def lint_csv(csv_path, protected_terms=None):
     # Google Ads Editor CSV validation
     unknown_headers = [h for h in headers if h and h not in VALID_EDITOR_HEADERS]
     for uh in unknown_headers:
-        errors.append(f"Header '{uh}': UNRECOGNIZED_EDITOR_COLUMN (Google Ads Editor ignores or rejects non-standard headers).")
+        errors.append(f"Header '{uh}': UNRECOGNIZED_EDITOR_COLUMN (Google Ads Editor ignores or rejects non-standard headers)."
+                      + (" Keep Action and Reason in a separate review copy for plan_check; the import file holds only"
+                         " Editor columns." if uh in ("Action", "Reason", "List", "Target CPA") else ""))
+    if unknown_headers:
+        errors.append("Allowed columns: " + ", ".join(sorted(h for h in VALID_EDITOR_HEADERS
+                                                               if not h[-1].isdigit())) + ", Headline 1-15, Description 1-4, Path 1-2.")
 
     is_negative_file = any(k in p.name.lower() for k in ("negative", "excl", "cannibal"))
     # A schedule file is checked against the schedule live today when the
@@ -246,13 +251,14 @@ def lint_csv(csv_path, protected_terms=None):
         pl = (r.get("Placement") or "").strip()
 
         if ctype and ctype not in VALID_CRITERION_TYPES:
-            errors.append(f"Row {idx}: INVALID_CRITERION_TYPE '{ctype}'.")
+            errors.append(f"Row {idx}: INVALID_CRITERION_TYPE '{ctype}'. Use one of: {', '.join(sorted(VALID_CRITERION_TYPES))}.")
 
         # Campaign requirement on campaign-scoped rows
         if camp.lower() == "account":
             errors.append(f"Row {idx}: FABRICATED_ACCOUNT_CAMPAIGN ('Account' is not a real campaign name).")
         if ctype in ("Campaign Negative Location", "Campaign Negative Placement", "Negative Exact", "Negative Phrase", "Negative Broad") and not camp:
-            errors.append(f"Row {idx}: MISSING_CAMPAIGN on '{ctype}' row.")
+            errors.append(f"Row {idx}: MISSING_CAMPAIGN on '{ctype}' row. Give the campaign; words for a shared negative"
+                          " list go in the answer's paste list (Tools > Shared library), not in this file.")
 
         # Negative file accidentally using positive Phrase/Exact match type
         if is_negative_file and kw and ctype in ("Phrase", "Exact", "Broad"):
@@ -278,13 +284,20 @@ def lint_csv(csv_path, protected_terms=None):
                 )
                 if not matched:
                     continue
-                # Allow cross-campaign Negative Exact routing ONLY when another campaign has >=2 conversions on the exact term
-                if ctype == "Negative Exact" and camp and c_camp:
+                # A campaign negative only touches its own campaign. A term that converted
+                # in another campaign is not blocked by it (5 Dec, chat-app test: a brand
+                # split in a generic campaign was rejected as blocking the brand campaign).
+                shared = (not camp) or "shared" in camp.lower() or "library" in camp.lower()
+                if not shared and c_camp and c_camp.lower() != camp.lower():
+                    continue
+                # Routing: the term converts here, but another campaign wins it with 2 or
+                # more conversions. The negative sends the buyer there, so it is allowed.
+                if not shared and camp and c_camp:
                     other_winners = [
                         e for e in protected_terms
                         if isinstance(e, dict) and e["term"] == ct and e["campaign"] and e["campaign"].lower() != camp.lower() and e["conv"] >= 2
                     ]
-                    if other_winners and (c_camp.lower() != camp.lower() or entry["conv"] < max(w["conv"] for w in other_winners)):
+                    if other_winners and entry["conv"] <= max(w["conv"] for w in other_winners):
                         continue
                 errors.append(f"Row {idx} ({camp}): NEGATIVE_BLOCKS_CONVERTER ('{kw}' [{ctype}] would block converting search term '{ct}').")
                 break

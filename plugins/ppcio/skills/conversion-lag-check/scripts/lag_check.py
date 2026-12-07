@@ -123,7 +123,12 @@ def main():
     ap.add_argument("--recent", type=int, default=7)
     ap.add_argument("--baseline", type=int, default=28)
     ap.add_argument("--as-of", help="last complete day in the data (default: newest day)")
-    ap.add_argument("--brand", help="regex for brand campaign names; brand is reported apart so it does not flatter CPA")
+    ap.add_argument("--brand", help="brand campaign names (a pattern like 'Brand') or the brand words; campaigns "
+                    "named Brand/Branded/TM are found by themselves, so this is optional")
+    ap.add_argument("--changes", help="change history export; found by itself when change_history*.csv sits beside --daily")
+    ap.add_argument("--campaigns", help="campaign report for the recent week with the lost impression share columns; "
+                    "found by itself when campaigns_7d*.csv sits beside --daily")
+    ap.add_argument("--today", help="today's date (default: the computer's date), for the data age warning")
     ap.add_argument("--min-complete", type=float, default=0.5,
                     help="days less complete than this are shown but marked too early")
     a = ap.parse_args()
@@ -159,6 +164,16 @@ def main():
     print(f"Rows: {len(data)}  Days: {first} to {max(r['day'] for r in data)}  As of: {as_of}")
     for line in check_totals(rows, totals, cm, ["clicks", "cost", "conv"]):
         print(f"Totals check: {line}")
+    today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+    newest = max(r["day"] for r in data)
+    if (today - newest).days > 2:
+        print(f"DATA AGE: the newest day in this export is {newest}, {(today - newest).days} days before today "
+              f"({today}). Everything below judges the week ending {as_of}. Say that date range in your answer; "
+              "if the owner means the days since, pull fresh data (or ask for a new export) before calling it.")
+    a.brand, brand_msg = resolve_brand(a.brand, sorted({r["camp"] for r in data}))
+    if brand_msg:
+        print(brand_msg)
+    side = side_files(a.daily, a.changes, a.campaigns)
     states = collections.Counter((r["camp"], r["state"]) for r in data)
     not_live = sorted({c for (c, s) in states if s and s.lower() not in ("enabled", "eligible", "")})
     if not_live:
@@ -186,7 +201,7 @@ def main():
             c = curves.get(camp)
             if c and sum(c.values()) >= 30:
                 curve_for[camp] = c
-                print(f"  {camp}: " + "  ".join(f"day{n}:{completeness(c, n):.0%}" for n in (0, 1, 2, 6, 13)))
+                print(f"  {camp} (own curve): " + "  ".join(f"day{n}:{completeness(c, n):.0%}" for n in (0, 1, 2, 6, 13)))
             else:
                 curve_for[camp] = acct
                 print(f"  {camp}: under 30 conversions in the lag file, using the account curve")
@@ -286,6 +301,18 @@ def main():
         print(f"Verdict on the shifted window: {p:+.0%} z={z:+.1f} -> {v}  "
               f"(newest {a.lag_days} days left out; lag not measured, so this is less certain)")
     print(why_line(R, B, scale, "lag-adjusted" if curves else "reported"))
+    # A broken tag shows as whole days of normal clicks with no conversion (field notes 1). Say it either way.
+    by_day = collections.defaultdict(lambda: [0.0, 0.0])
+    for r in data:
+        by_day[r["day"]][0] += r["clicks"]
+        by_day[r["day"]][1] += r["conv"]
+    base_clicks = sorted(v[0] for d, v in by_day.items() if b_start <= d <= b_end)
+    floor = base_clicks[len(base_clicks) // 4] if base_clicks else 0
+    dead = [d for d, (cl, cv) in sorted(by_day.items()) if r_start <= d <= r_end and cl >= max(floor, 20) and cv == 0
+            and comp("__x__", d) >= 0.2]
+    print("Tag check: " + (f"{len(dead)} day(s) with normal clicks and no conversion at all: "
+                           + ", ".join(str(d) for d in dead) + ". Check the conversion tag before anything else."
+                           if dead else "every recent day with normal clicks recorded conversions, so the tag is firing."))
     groups = [("All campaigns", None)]
     if a.brand:
         groups = [("Non-brand", lambda c: not re.search(a.brand, c, re.I)), ("Brand", lambda c: re.search(a.brand, c, re.I))]
@@ -330,28 +357,49 @@ def main():
         if state and state.lower() not in ("enabled", "eligible"):
             flags.append(f"now {state}, past spend kept in totals")
         if t and not is_brand and rw["clicks"]:
-            if cpa > t * 1.25:
-                flags.append(f"CPA OVER TARGET by {cpa / t - 1:.0%}")
+            if not rw["adj"] and rw["cost"] >= t:
+                flags.append(f"NO CONVERSIONS: {cur}{rw['cost']:,.2f} from {rw['clicks']:,.0f} clicks"
+                             + (" (none in the baseline either)" if not bw["adj"] else ""))
+            elif cpa > t * 1.25:
+                flags.append(f"CPA OVER TARGET by {cpa / t - 1:.0%}" + ("" if v.startswith("LIKELY") else
+                             " but its conversions are within normal noise: no bid or budget cut on this week; "
+                             "look at its weekly conversion rate across the whole file before calling it"))
         if abs(cz) >= 1.96 and rw["clicks"]:
             flags.append(f"TRAFFIC {'DOWN' if cz < 0 else 'UP'} (real, z={cz:+.1f})")
         if v.startswith("LIKELY"):
             flags.append(f"CONVERSIONS {v}")
         if rw["early_days"]:
             flags.append(f"{len(rw['early_days'])} newest day(s) too early to judge")
+        lib = side["lost_budget"].get(camp)
+        if lib is not None and lib >= 10:
+            under = t and not is_brand and rw["adj"] and cpa <= t
+            flags.append(f"LOST {lib:.0f}% OF SEARCHES TO BUDGET last week"
+                         + (f" while under target ({fm0(cur, cpa)} vs {fm0(cur, t)}): BUDGET-LIMITED WINNER, more budget "
+                            "is the candidate fix" if under else ""))
+        moved = any(f.startswith(("TRAFFIC", "CONVERSIONS", "NO SPEND", "LOST")) for f in flags)
+        for d, who, what in side["changes"].get(camp, []):
+            if b_start <= d <= r_end:
+                flags.append(f"CHANGE ON {d}: {what}" + (f" ({who})" if who else ""))
+        if moved:
+            for d, who, what in side["changes"].get("*", []):
+                if b_start <= d <= r_end:
+                    flags.append(f"ACCOUNT CHANGE ON {d}: {what}" + (f" ({who})" if who else ""))
         print(f"- {camp}{'  [brand]' if is_brand else ''}")
         print(f"    clicks {rw['clicks']:,.0f} ({pct(rw['clicks'], bw['clicks']*scale)})  cost {cur}{rw['cost']:,.2f} "
               f"({pct(rw['cost'], bw['cost']*scale)})  conv reported {rw['conv']:.1f} -> adjusted {rw['adj']:.1f} "
-              f"vs {bw['adj']*scale:.1f} ({p:+.0%}, z={z:+.1f})")
+              f"vs {bw['adj']*scale:.1f} (" + (f"{p:+.0%}, z={z:+.1f}" if bw["adj"] and p == p else "no baseline conversions") + ")")
         fm = lambda x: "n/a" if x == float("inf") else f"{cur}{x:,.2f}"
         print(f"    CPA adjusted {fm(cpa)} (baseline {fm(bcpa)})" + (f", target {cur}{t:,.2f}" if t and not is_brand else "")
               + (f"  conv. rate {rw['adj']/rw['clicks']:.1%} vs {bw['adj']/bw['clicks']:.1%}" if rw['clicks'] and bw['clicks'] else ""))
         print("    " + ("; ".join(flags) if flags else "no flags"))
         contrib.append((camp, rw["adj"] - bw["adj"] * scale))
     total_delta = R["adj"] - B["adj"] * scale
-    print(f"\nShare of the account change (lag-adjusted {total_delta:+.1f} conversions):")
+    # A share of a near-zero total reads as -227%; show shares only when the total really moved.
+    show_share = abs(total_delta) >= 3
+    print(f"\nShare of the account change (lag-adjusted {total_delta:+.1f} conversions"
+          + ("):" if show_share else "; the total barely moved, so campaigns that offset each other are listed without shares):"))
     for camp, dlt in sorted(contrib, key=lambda x: x[1]):
-        share_txt = f"{dlt / total_delta:.0%}" if total_delta else "-"
-        print(f"  {camp:<44} {dlt:+6.1f}  ({share_txt})")
+        print(f"  {camp:<44} {dlt:+6.1f}" + (f"  ({dlt / total_delta:.0%})" if show_share else ""))
 
     if cm["isb"] or cm["isr"]:
         print("\n== Search impression share, recent vs baseline (impression-weighted)")
@@ -362,6 +410,79 @@ def main():
 
     print("\nNotes: z beyond +/-1.96 means a change this big would happen by chance about 1 time in 20 or less. "
           "Lag-adjusted numbers are estimates from this account's own history, not Google's figures.")
+
+
+BRAND_MARK = re.compile(r"\b(brand(ed)?|trademark|tm|br)\b", re.I)
+NON_BRAND_MARK = re.compile(r"\b(non[\s_-]?brand(ed)?|generic)\b", re.I)
+
+
+def resolve_brand(pattern, camps):
+    """One meaning for --brand: the brand campaigns. Accepts a name pattern ("Brand") or the brand words the account
+    picture holds ("kestrel"). Words that match no campaign, or every campaign, fall back to the campaigns named
+    Brand/Branded/TM (AX run, 7 Dec 2026: account.py handed over brand words, the script wanted a name pattern)."""
+    marked = [c for c in camps if BRAND_MARK.search(c) and not NON_BRAND_MARK.search(c)]
+    alt = "|".join(re.escape(c) for c in marked) if marked else None
+    if not pattern:
+        return alt, (f"Brand campaigns (named brand): {', '.join(marked)}" if marked else "")
+    try:
+        hits = [c for c in camps if re.search(pattern, c, re.I)]
+    except re.error:
+        hits = []
+    if hits and len(hits) < len(camps):
+        return pattern, ""
+    why = "matches every campaign" if hits else "matches no campaign name"
+    return alt, (f"Brand: '{pattern}' {why}, so it was read as brand search words. "
+                 + (f"Using the campaigns named brand instead: {', '.join(marked)}." if marked
+                    else "No campaign is named brand, so brand is not split out."))
+
+
+def side_files(daily, changes, campaigns):
+    """The change history and the recent campaign report, from flags or beside the daily file. Each one turns a
+    "TRAFFIC DOWN" line into its cause (AX run, 7 Dec 2026: the agent joined them by hand every time)."""
+    import glob
+    import os
+    folder = os.path.dirname(os.path.abspath(daily))
+    pick = lambda given, pat: given or next(iter(sorted(glob.glob(os.path.join(folder, pat)))), None)
+    out = {"changes": collections.defaultdict(list), "lost_budget": {}}
+    ch, cp = pick(changes, "change_history*.csv"), pick(campaigns, "campaigns_7d*.csv")
+    used = []
+    if ch:
+        try:
+            _, cm, rows, _ = load_table(ch, ["campaign"], {"campaign": ["Campaign"], "day": ["Date & time", "Date", "Time"],
+                                                          "user": ["User", "Changed by"],
+                                                          "what": ["Changes", "Change", "Change description"]})
+            for r in rows:
+                d = parse_date((r.get(cm["day"]) or "").split(" ")[0] if re.match(r"^\d{4}-", r.get(cm["day"]) or "")
+                               else r.get(cm["day"]))
+                if not d:
+                    continue
+                camp = r.get(cm["campaign"]) or ""
+                key = "*" if (not camp or camp.startswith("(")) else camp
+                out["changes"][key].append((d, r.get(cm["user"]) or "", (r.get(cm["what"]) or "").strip()))
+            used.append(os.path.basename(ch))
+        except SystemExit as e:
+            print(f"Change history not read ({e}). Pass it with --changes if it is a different export.")
+    if cp:
+        try:
+            _, cm, rows, _ = load_table(cp, ["campaign", "isb"], {"campaign": ["Campaign"],
+                                                                   "isb": ["Search lost IS (budget)", "Lost IS (budget)"]})
+            for r in rows:
+                v, f = share(r.get(cm["isb"]))
+                if v is not None:
+                    out["lost_budget"][r[cm["campaign"]]] = v * 100
+            used.append(os.path.basename(cp))
+        except SystemExit:
+            pass
+    if used:
+        print("Also read: " + ", ".join(used) + " (changes and lost searches are matched to each campaign below)")
+    else:
+        print("No change history or recent campaign report beside the daily file. With them, each moved campaign "
+              "is matched to its change and its lost searches; pass --changes and --campaigns.")
+    return out
+
+
+def fm0(cur, x):
+    return f"{cur}{x:,.2f}"
 
 
 def is_line(data, camp, rs, re_, bs, be):

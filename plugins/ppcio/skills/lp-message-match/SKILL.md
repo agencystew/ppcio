@@ -12,6 +12,8 @@ Paid search clicks are expensive and impatient. When a visitor clicks an ad expe
 ## Start here
 
 - Check for a local `landing-pages/<site>/` folder first. If present, read `ads.md`, `context.md`, `facts.md`, `inputs/site-page-text.md`, `inputs/site-page-text-phone.md`, and the desktop/phone screenshots.
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- No folder but a URL: capture the page before you judge it, so you see what a phone visitor sees, not only the text: `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" setup`, then `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" capture <url> landing-pages/<site> --quick`. Read `inputs/live-phone-today.png` (the first phone screen), `inputs/live-page-today.png`, `inputs/site-page-text.md` and `inputs/site-facts.json` (its buttons with their height on the page, phone numbers and whether one is a tap-to-call link on the first phone screen). If the capture fails or the site blocks it, ask for a phone screenshot and the page text, and say which checks you could not make.
 - Reference `../landing-page/references/above-the-fold-and-message-match.md` when you need awareness-stage or mobile first-screen rules.
 - If they shared the landing page without real search terms or ad copy, tighten any obvious opening friction now, clearly label inferred intent as a hypothesis, and offer to pull real search terms and ad headlines via `connect-data-sources` (Google Ads or Meta Ads CSV or read-only connection) so the match check runs on real spend data instead of guesses.
 
@@ -40,12 +42,12 @@ Scale your output to what the user gave you because a single urgent search campa
 1. **Name the single biggest mismatch first** in plain English, quoting both sides verbatim (ad/search term vs. first-screen line). Never invent a review count, discount, or turnaround time to force a match; every figure must trace to verified source data.
 2. **Verify whether the fix belongs on the page, in the ad, or in campaign structure** (sometimes the landing page is fine and the ad is over-promising or buying off-intent queries; flag `rsa-asset-writer` or `search-term-miner` when the ad side is the real culprit).
 3. **Deliver the paste-ready first-screen fix:** **Headline**, **Supporting line**, **Verified proof line** (or name the exact proof missing), **Button label**, and **Next-step microcopy**, keeping every claim, price, and hedge 100% faithful to verified facts.
-4. **Add a guardrail:** Before editing live ads or pages, verify conversion tracking stays intact and plan to judge results on **cost per qualified lead/sale** after at least 14 days and enough clicks (`expected_leads >= 2`), never on 1-day CTR noise.
+4. **Add a guardrail:** Before editing live ads or pages, verify conversion tracking stays intact and plan to judge results on **cost per qualified lead/sale** after at least 14 days and enough clicks to expect at least 2 leads at the old conversion rate (more is better: under about 20 leads a side, a difference is usually noise), never on 1-day CTR noise.
 
 ## Self-Critique (Run Before Answering)
 
 Pressure-test your draft before sending:
-1. **Truth & quote audit:** Are both sides quoted word for word from real inputs? Did you invent any discount, speed claim, or review count to force a match? If so, cut it and state the exact fact needed.
+1. **Truth & quote audit:** Are both sides quoted word for word from real inputs? Did you invent any discount, speed claim, or review count to force a match? If so, cut it and state the exact fact needed. Check every paste-ready line with code before you answer: put each one in `lines.csv` (`type,text,pin`, type `copy`, or `headline`/`description` for ad lines) and run `python3 "${CLAUDE_SKILL_DIR}/../rsa-asset-writer/scripts/rsa_lint.py" lines.csv --facts <facts.md or inputs/site-page-text.md>`. It fails any number that is not in the source, a number used with a different meaning ("1,140 reviews" written as "1,140 customers"), and claim words such as free, guarantee, warranty, same-day or best that the source does not use. Fix until `0 FAIL`.
 2. **Mobile reality check:** Would a tired visitor on a 390px phone see the ad's promise AND the main action without scrolling?
 3. **Human voice check:** Strip any em dashes, poetic fragments, or marketing jargon ("friction", "funnel", "scent") from customer-facing copy.
 

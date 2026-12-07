@@ -22,7 +22,16 @@ LIMIT = re.compile(r"(\d[\d,]*)\s*(characters?|chars?|words?|sentences?|bullets?
 LINK = re.compile(r"https?://\S+")
 FILE = re.compile(r"\b[\w-]+\.(?:pdf|docx?|txt|csv|xlsx?|md|json|pptx?)\b", re.I)
 SECRETLIKE = re.compile(r"\b(sk-[A-Za-z0-9]{10,}|api[_ -]?key\s*[:=]\s*\S+)", re.I)
+ACTION = re.compile(r"\b(action|api|endpoint|webhook|zapier|openapi)\b", re.I)
+HIDE = re.compile(r"\b(do not|don't|never) (reveal|share|disclose|show)\b.*\b(instructions|prompt|knowledge|files?)\b", re.I)
+# Google Ads text limits, so a GPT rule of "under 30" can be checked against the real cap.
+GADS_LIMITS = {"headline": 30, "description": 90, "path": 15, "sitelink": 25, "callout": 25,
+               "long headline": 90, "business name": 25}
 IGNORED_CAPS = {"HTML", "JSON", "URL", "URLS", "PDF", "CSV", "SEO", "PPC", "ROAS", "CTA", "UTM", "GAQL", "API"}
+
+
+def mask(line):
+    return SECRETLIKE.sub("[key hidden]", line)
 
 
 def kind(line):
@@ -61,12 +70,18 @@ def main():
     print(f"{len(caps)} other all-caps words: {sorted(set(caps))[:15]}")
     for l in lines:
         if SHOUT.search(l):
-            print(f"  - {l[:140]}")
+            print(f"  - {mask(l)[:140]}")
 
     print("\n== Exact limits (each one needs a script check)")
     found = LIMIT.findall(text)
     for n, unit in found:
         print(f"  - {n} {unit}")
+    for l in lines:
+        for m in re.finditer(r"\b(headlines?|descriptions?|path|sitelinks?|callouts?|long headlines?|business name)\b[^.]*?\b(under|less than|below|fewer than)\s+(\d+)\s*char", l, re.I):
+            key = m.group(1).lower().rstrip("s")
+            cap = GADS_LIMITS.get(key)
+            if cap and int(m.group(3)) == cap:
+                print(f"  ! '{m.group(2)} {m.group(3)}' for {key}s reads as {cap - 1} or fewer. Google allows up to {cap}. Ask which they meant.")
     if not found:
         print("  none found")
 
@@ -83,8 +98,18 @@ def main():
     for l in lines:
         k = kind(l)
         counts[k] += 1
-        print(f"  [{k:7}] {l[:120]}")
+        print(f"  [{k:7}] {mask(l)[:120]}")
     print(f"\nTotals: {dict(counts)}")
+
+    acts = [l for l in lines if ACTION.search(l)]
+    print("\n== Actions and outside calls (these do not carry over)")
+    for l in acts:
+        print(f"  - {mask(l)[:120]}")
+    if not acts:
+        print("  none found")
+    for l in lines:
+        if HIDE.search(l):
+            print(f"  drop: '{l[:80]}'. A skill file is readable, so hiding it does nothing.")
 
     print("\n== Rules that may fight each other")
     pairs = [(r"\b(concise|brief|short)\b", r"\b(in detail|detailed|thorough|explain .* reasoning)\b"),
@@ -98,11 +123,11 @@ def main():
         print("  none found")
 
     missing = []
-    if not counts["example"]:
+    if not any(EXAMPLE.search(l) for l in lines):
         missing.append("no example of a good answer")
     if not re.search(r"\b(don't use|do not use|not for|outside (your|the) scope|refuse)\b", text, re.I):
         missing.append("no 'when not to use'")
-    if not counts["format"]:
+    if not any(FORMAT.search(l) for l in lines):
         missing.append("no output format")
     print("Missing: " + (", ".join(missing) if missing else "nothing obvious"))
 

@@ -12,7 +12,8 @@ Write search ads *before* copying competitor mediocrity. When someone launches a
 ## Start here
 
 - Check if a local `landing-pages/*/context.md` or `facts.md` exists first so you pull real prices, locations, reviews, and offers rather than guessing.
-- If they have not given you verified proof (reviews, years, pricing, turnaround time), ask for 2 or 3 real facts OR draft clearly marked verified angles now and flag the exact 1 or 2 real numbers that would make the proof headlines twice as strong. Never invent fake ratings, discounts, or guarantees!
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- If they have not given you verified proof (reviews, years, pricing, turnaround time), ask for 2 or 3 real facts, OR write the set now with no numbers or claims in it, and list under it the 1 or 2 real facts that would make the proof headlines stronger ("your Google rating and review count", "your starting price"). Never put a blank like `[X] reviews` in a line, and never invent a rating, discount or guarantee.
 - If they want strict automated CSV/facts-sheet linting on an existing account, point them to `rsa-asset-writer`.
 
 ## First-Principles Direct-Response RSA Rules (And Why They Win)
@@ -22,7 +23,7 @@ Write search ads *before* copying competitor mediocrity. When someone launches a
 3. **Mixed headline lengths:** Combine short punchy headlines (12 to 18 chars) with full-width lines (24 to 30 chars) so Google assembles clean pairs without awkward clipping.
 4. **Pre-qualify ruthlessly (CTR vs. CVR trade-off):** Putting a real starting price ("From $1,500") or buyer filter ("For B2B Teams 20+") often lowers vanity CTR while lifting conversion rate and lead quality. Why: filtering out bargain hunters before they click saves real ad spend.
 5. **Kill corporate filler:** Zero em dashes, zero buzzwords ("Premier", "Best-In-Class", "Trusted Excellence"), and zero generic slogans a competitor could copy unchanged.
-6. **Smart pinning & Ad Customizers:** Keep pins blank by default so Google can test combinations; pin 2 to 3 variants to H1 only for strict legal/compliance needs. Mention `{LOCATION(City)}` or `{=COUNTDOWN(...)}` only when genuinely useful.
+6. **Smart pinning & Ad Customizers:** Keep pins blank by default so Google can test combinations; pin 2 to 3 variants to H1 only for strict legal/compliance needs. Mention location insertion or a countdown (in the ad editor, type `{` and pick it from the list) only when it is genuinely useful, and a countdown only for an offer with a real end date.
 
 ### Weak 5/10 vs. 10/10 RSA Draft
 
@@ -31,7 +32,10 @@ Write search ads *before* copying competitor mediocrity. When someone launches a
 
 ## Verification & Self-Critique (Run Before Answering)
 
-Before sending your draft, run this 3-pass check and recommend testing against the existing control ad for 14+ days / 1,000+ impr before pausing winners (restraint + rollback guardrail):
-1. **Exact character count check via `python3` (never eyeball!):** Verify every headline is `<=30` characters and every description is `<=90` characters programmatically when shell access is available (or verify character-by-character).
+Show the answer as a table per angle: the line, its character count from the lint, and the fact it uses. Before sending your draft, run this 4-pass check and recommend testing against the existing control ad for 14+ days / 1,000+ impr before pausing winners (restraint + rollback guardrail):
+1. **Check every line with code, never by eye:** write what the person told you to `facts.md` (one fact per line, with its unit: "4.9 stars from 312 Google reviews", "from $85") and your lines to `ad.csv` (`type,text,pin`, type is `headline` or `description`), then run:
+   `python3 "${CLAUDE_SKILL_DIR}/../rsa-asset-writer/scripts/rsa_lint.py" ad.csv --facts facts.md --keyword "<main keyword>"`
+   It checks the 30/90 limits, that every number and claim word ("free", "guarantee", "same-day") is in what they told you with the same meaning, repeated punctuation and near-duplicate lines. Fix until it shows `0 FAIL`. Without a shell, count each line with `len()` in any Python you can run, and check each number against their message by hand.
 2. **Zero-fabrication & landing-page scent check:** Confirm zero invented claims, prices, or reviews, and verify every headline promise actually appears on the landing page's first screen (`lp-message-match`).
-3. **Random combination read-aloud:** Pair 3 headlines + 2 descriptions randomly. If any pair repeats the same fact or sounds like an AI brochure, rewrite it until it sounds like a sharp human ad. Offer to run `rsa-asset-writer` for formal CSV linting or `connect-data-sources` to pull winning search terms first.
+3. **Claims with no number:** the lint cannot see a promise with no number in it ("Calm Grooms for Nervous Dogs", "Same Crew Every Visit"). Cut each one they did not tell you, or list it as a question for them.
+4. **Random combination read-aloud:** Pair 3 headlines + 2 descriptions randomly. If any pair repeats the same fact or sounds like an AI brochure, rewrite it until it sounds like a sharp human ad. Offer to run `rsa-asset-writer` for formal CSV linting or `connect-data-sources` to pull winning search terms first.

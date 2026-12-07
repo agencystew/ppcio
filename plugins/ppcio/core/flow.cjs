@@ -524,9 +524,12 @@ function runOfferFlow(workDir, statusOnly) {
   // Ask for a guarantee only when the research shows the business offers one: a required
   // guarantee pushes the agent to invent it.
   const matrixTxt = readText(path.join(W, 'market-matrix.md'));
-  const ownGuarantee = /guarantee|warranty|refund|money[- ]back/i.test(matrixTxt);
-  if (ownGuarantee && !/guarantee|warranty|refund|money[- ]back/i.test(offersTxt)) oFaults.push('market-matrix.md shows the business offers a guarantee, warranty or refund, but offers.md does not use it.');
-  if (!ownGuarantee && /\b(guarantee[d]?|money[- ]back)\b/i.test(offersTxt)) oFaults.push('offers.md promises a guarantee that market-matrix.md does not show the business offers. Remove it or confirm it with the owner first.');
+  // Only the business's own line counts (You: ...). A competitor's "no warranty" must not
+  // let an invented guarantee through.
+  const ownLines = matrixTxt.split('\n').filter((l) => /^\s*[-*]?\s*(you|us|our business|this business)\s*[:(\u2013-]/i.test(l)).join('\n');
+  const ownGuarantee = /\b(guarantee[sd]?|warrant(y|ies)|refunds?|money[- ]back)\b/i.test(ownLines) && !/\bno (guarantee|warranty|refund)/i.test(ownLines);
+  if (ownGuarantee && !/guarantee|warranty|refund|money[- ]back/i.test(offersTxt)) oFaults.push("The business's own line in market-matrix.md (You: ...) shows a guarantee, warranty or refund, but offers.md does not use it.");
+  if (!ownGuarantee && /\b(guarantee[sd]?|warrant(y|ies)|money[- ]back)\b/i.test(offersTxt)) oFaults.push("offers.md promises a guarantee, warranty or refund that the business's own line in market-matrix.md (You: ...) does not show. Remove it, or confirm it with the owner and add it to that line.");
   h.runGate('offers', 'offers.md', 'build', 'Fix every voice or offer-structure fault above.', oFaults, false);
 
   const boardPath = path.join(W, 'offer-board.html');
@@ -560,7 +563,7 @@ function runCreativeFlow(workDir, statusOnly) {
   const packPath = path.join(W, 'creative-pack.md');
   if (!exists(packPath)) {
     h.say('build', 'write-creative-pack',
-      `Write "${packPath}" with 4 distinct angles covering: (1) Google RSA headlines (<=30 chars) & descriptions (<=90 chars), (2) Static image ad concepts (visual + headline + CTA), and (3) UGC/Founder video scripts with explicit 0-3s hook, body, and CTA.`,
+      `Write "${packPath}" following creative-direction/SKILL.md (6 static concepts across distinct buyer angles), covering: (1) Google RSA headlines (<=30 chars) & descriptions (<=90 chars), (2) Static image ad concepts (visual + headline + CTA), and (3) UGC/Founder video scripts with explicit 0-3s hook, body, and CTA.`,
       'Write how real customers talk. Zero AI slop, zero em dashes, zero unproven percentage claims.', { gate: 'creative-pack' });
   }
   const packTxt = readText(packPath);
