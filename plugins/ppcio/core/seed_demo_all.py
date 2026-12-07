@@ -72,6 +72,7 @@ def seed_all(root_dir, role="solo"):
         ], text=True)
         (d5 / "offer-math.json").write_text(om, encoding="utf-8")
         (d5 / "market-matrix.md").write_text(
+            "You: Upfront written quote, 2-hour arrival window, 10-year parts and labour warranty, $100 off if late.\n"
             "Competitor A: Free estimate only, 1-year warranty, 48-hour wait.\n"
             "Competitor B: $50 off coupon, no upfront written pricing.\n"
             "Competitor C: Charges $129 call-out fee before quoting.\n", encoding="utf-8"

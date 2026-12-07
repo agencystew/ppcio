@@ -116,7 +116,7 @@ const META_LINES = [
       const qEls = [...document.querySelectorAll('blockquote,q,[class*=quote]')].filter(shown); const midCut = /\S+(?:\s+\S+){2,}\s*(?:\.\.\.|…)\s*\S+(?:\s+\S+){2,}/;
       out.cutQuotes = [...new Set(qEls.filter(e => midCut.test(e.innerText || '') && !qEls.some(x => x !== e && e.contains(x) && midCut.test(x.innerText || ''))).map(e => (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 90)))];
       // 28 Nov (judge, run 15): one sentence that joins 2 review pieces with words of our own reads machine-made:
-      // <q>My A/C went out while I was out of town</q> and the team <q>quickly diagnosed and repaired my A/C unit</q>.
+      // <q>My A/C went out while I was out of town</q> and the firm <q>quickly diagnosed and repaired my A/C unit</q>.
       { const sent = t => t.split(/(?<=[.!?][”"’']?)\s+(?=[A-Z“"‘'])/); const seen = new Set(); out.woven = [];
         for (const e of document.querySelectorAll('p,li,figcaption,dd,td,blockquote,h2,h3')) { if (!shown(e)) continue; const t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t.length < 20 || seen.has(t)) continue;
           const qs = [...e.querySelectorAll('q')].map(q => (q.innerText || '').replace(/\s+/g, ' ').trim()).filter(x => x.length > 3);
@@ -135,10 +135,10 @@ const META_LINES = [
       // design, and the pixel seam check below covers a real line.)
       out.ids = [...document.querySelectorAll('[id],a[name]')].map(e => e.id || e.getAttribute('name'));
       out.hrefs = [...document.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href') || '', t: (a.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30) }));
-      // 1 Dec blind test (an HVAC test site): 2 of 3 pages had no form, so "Book now" left the page. A booking tool shown
+      // 1 Dec blind test (an HVAC site): 2 of 3 pages had no form, so "Book now" left the page. A booking tool shown
       // inside the page (an iframe) counts as a form.
       out.bookEmbed = [...document.querySelectorAll('iframe[src]')].some(f => vis(f) && f.getBoundingClientRect().height >= 300 && /calendly|acuity|servicetitan|housecall|jobber|schedul|booking|appointment|book/i.test(f.src));
-      // 1 Dec (the HVAC site, phone): a city line "Phoenix · Tucson · Las Vegas" wrapped and left a dot at the start
+      // 1 Dec (an HVAC site, phone): a city line "Phoenix · Tucson · Las Vegas" wrapped and left a dot at the start
       // of a line. A separator must never start or end a line.
       { const SEP = /^[·•|\/–]$/; const stray = []; const line = rc => Math.round(rc.top + rc.height / 2);
         const tw4 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -215,7 +215,7 @@ const META_LINES = [
       await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
       let bar = await barNow(); if (bar !== null) faults.push(`phone: a bottom bar ("${bar}") shows on the first screen and covers what is under it; show it only after the hero's main button has scrolled away`);
       // 29 Nov: one check with the form near the top missed a bar that covers the fields while the form
-      // comes into view from below (a roofing test site, kit 0.10.9). Sweep the page and test every scroll position.
+      // comes into view from below (a roofing test page, kit 0.10.9). Sweep the page and test every scroll position.
       const H = await p.evaluate(() => document.body.scrollHeight);
       for (let y = 0; y < H; y += 150) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(60);
         const hit = await p.evaluate(() => { const bars = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); if (!/fixed|sticky/.test(s.position) || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) return false; const rc = e.getBoundingClientRect(); return rc.width > innerWidth * 0.5 && rc.height > 20 && rc.bottom >= innerHeight - 2 && rc.top > innerHeight * 0.6; });
@@ -345,7 +345,7 @@ const META_LINES = [
       // (a) A form. A page for a business that takes enquiries needs a form (or a booking tool inside the page),
       // not only a phone number and a button to another page. Only a page that sells online may leave it out.
       if (!r.leadForms && !r.bookEmbed && !/^\W*no form:\s*(?:online shop|shop|checkout|e-?commerce|buy online)/im.test(planText)) faults.push('laptop: the page has no form. A buyer who will not call must be able to ask for a visit or a quote here, without leaving the page: add a short form (name, phone, what they need, and their zip or city when they serve several places) beside the strongest proof, near the top and again where a buyer decides. "Book online" may stay as a second way in. Only a page that sells online may leave the form out (plan.md: "No form: online shop")');
-      // (b) Their spelling. A US business writes "license", not "licence" (1 Dec, the HVAC site).
+      // (b) Their spelling. A US business writes "license", not "licence" (1 Dec, an HVAC site).
       const siteText = (() => { const rd = f => { try { return fs.readFileSync(path.join(SITE, f), 'utf8'); } catch (e) { return ''; } };
         let t = rd('inputs/site-page-text.md') + '\n' + rd('inputs/site-page-text-phone.md') + '\n' + rd('live-parts.json') + '\n' + rd('inputs/text-nodes.json') + '\n' + rd('inputs/live.html').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
         try { for (const f of fs.readdirSync(path.join(SITE, 'inputs', 'pages'))) t += '\n' + rd(path.join('inputs', 'pages', f)); } catch (e) {}
@@ -354,7 +354,7 @@ const META_LINES = [
       if (usSite) { const UK = { licence: 'license', licences: 'licenses', colour: 'color', colours: 'colors', favourite: 'favorite', centre: 'center', centres: 'centers', honour: 'honor', neighbour: 'neighbor', neighbours: 'neighbors', neighbourhood: 'neighborhood', labour: 'labor', organise: 'organize', organised: 'organized', metre: 'meter', metres: 'meters', programme: 'program', cheque: 'check', enquiry: 'inquiry', enquiries: 'inquiries', enquire: 'inquire', catalogue: 'catalog', mould: 'mold', aluminium: 'aluminum', storey: 'story', tyre: 'tire', tyres: 'tires', grey: 'gray', practise: 'practice', specialised: 'specialized', prioritise: 'prioritize', apologise: 'apologize', realise: 'realize', recognised: 'recognized', minimise: 'minimize', analyse: 'analyze', fibre: 'fiber', behaviour: 'behavior' };
         const hitsUK = [...new Set((r.bodyText.match(new RegExp(`\\b(?:${Object.keys(UK).join('|')})\\b`, 'gi')) || []).map(x => x.toLowerCase()))].filter(w => !new RegExp(`\\b${w}\\b`, 'i').test(siteText));
         if (hitsUK.length) faults.push(`laptop: British spelling on a US business's page: ${hitsUK.map(w => `"${w}" (write "${UK[w]}")`).join(', ')}. Use their spelling: US English`); }
-      // (c) Every rating comes from their own site. 1 Dec (a roofing test site): "4.8 from 748 reviews on GAF", 4 times,
+      // (c) Every rating comes from their own site. 1 Dec (a roofing test page): "4.8 from 748 reviews on GAF", 4 times,
       // and their site shows no rating at all. A rating found only off their site goes to the owner, not the page.
       { const rate = /(?:\b([1-5][.,]\d)\b(?=[^.\n]{0,40}(?:★|stars?\b|rating|rated|reviews?\b|google|yelp|bbb|facebook|out of 5))|(?:★+|stars?|rating|rated)\D{0,20}\b([1-5][.,]\d)\b)/gi;
         const found = new Map(); for (const m of r.bodyText.matchAll(rate)) { const v = (m[1] || m[2]).replace(',', '.'); if (!found.has(v)) found.set(v, r.bodyText.slice(Math.max(0, m.index - 30), m.index + 60).replace(/\s+/g, ' ').trim()); }

@@ -30,6 +30,7 @@ An n-gram whose queries are all covered by a bigger candidate already listed
 is hidden ("covered by"), so the list shows themes, not fragments.
 """
 import argparse
+import os
 import collections
 import csv
 import re
@@ -50,6 +51,25 @@ ALIASES = {
     "value": ["Conv. value", "Conversion value", "metrics.conversions_value"],
     "added": ["Added/Excluded", "search_term_view.status"],
 }
+# Words that mark a job seeker, a student or a do-it-yourselfer in any trade. A search holding one is the wrong
+# buyer at any spend (field notes 6), so it is listed even under the spend floor. Plurals are grouped.
+NON_BUYER = {"job", "jobs", "salary", "salaries", "career", "careers", "hiring", "apprentice", "apprenticeship",
+             "course", "courses", "class", "classes", "training", "certification", "school", "diy", "yourself",
+             "manual", "pdf", "youtube", "reddit", "wiki"}
+# A search holding one of these wants to do the job alone or learn how. The phrase outranks a service word in
+# the same search: "how to unclog a drain" is a do-it-yourselfer even where "unclog" is a service sold.
+INFO_PHRASES = ["how to", "how do i", "how do you", "how can i", "without a"]
+# Words for who or how a buyer hires, in any trade. Negating one alone blocks real buyers ("plumbing contractor").
+PROVIDER = {"contractor", "contractors", "company", "companies", "service", "services", "specialist", "specialists",
+            "expert", "experts", "professional", "professionals", "local", "licensed", "insured", "certified",
+            "nearby", "firm", "firms"}
+# Customer types that a commercial or business campaign serves. Inside such a campaign they are its buyers.
+BUSINESS_TYPES = {"restaurant", "restaurants", "office", "offices", "hotel", "hotels", "business", "businesses",
+                  "building", "buildings", "warehouse", "warehouses", "factory", "factories", "retail", "landlord",
+                  "landlords", "property", "properties", "apartment", "apartments", "facility", "facilities",
+                  "kitchen", "kitchens", "cafe", "cafes", "bar", "bars", "church", "churches", "hospital",
+                  "hospitals", "commercial", "industrial", "tenant", "tenants", "hoa", "condo", "condos"}
+COMMERCIAL_CAMPAIGN = re.compile(r"commercial|business|b2b|industrial|corporate", re.I)
 STOPWORDS = {"a", "an", "the", "to", "for", "of", "in", "on", "and", "or", "my", "me", "near", "is",
              "how", "with", "at", "by", "uk", "all", "are", "much", "what", "best", "do", "does", "can", "i"}
 
@@ -106,9 +126,29 @@ def load(path):
 
 
 def read_list(path):
+    """A file with one item per line, or an inline comma list ("drain cleaning, water heater").
+    A locations file keeps its "campaign: town, town" lines, so only a path that is not a file is split."""
     if not path:
         return []
+    if not os.path.isfile(path):
+        if "," in path or not os.path.splitext(path)[1]:
+            return [x.strip().lower() for x in path.split(",") if x.strip()]
+        sys.exit(f"File not found: {path}")
     return [l.strip().lower() for l in open(path, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
+def same_service_by_place(camps):
+    """True when the campaign names are one service split by place: the same text once the part that differs
+    (the first or last ' - ' segment) is taken out, e.g. 'Bondi - Implants' / 'Manly - Implants'."""
+    parts = [[x.strip().lower() for x in re.split(r"\s+[-|:]\s+", c)] for c in camps]
+    if any(len(p) < 2 for p in parts):
+        return False
+    generic = {"search", "pmax", "performance max", "shopping", "display", "video", "dsa", "uk", "us", "gb", "au",
+               "nb", "non-brand", "nonbrand", "generic"}
+    for common in ({tuple(p[1:]) for p in parts}, {tuple(p[:-1]) for p in parts}):
+        if len(common) == 1 and not set(next(iter(common))) <= generic:
+            return True
+    return False
 
 
 def main():
@@ -125,6 +165,7 @@ def main():
     ap.add_argument("--low-spend", type=float, default=0.0)
     ap.add_argument("--n", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--out")
+    ap.add_argument("--negatives-out", help="write a draft negatives.txt for simulate_negatives.py")
     a = ap.parse_args()
     if not a.target_cpa and not a.target_roas:
         sys.exit("Give --target-cpa or --target-roas. Waste is only waste against a target.")
@@ -140,6 +181,40 @@ def main():
     allcost = sum(r["cost"] for r in rows)
     print(f"Sum of listed search terms: {cur}{allcost:,.2f} ({len(rows)} rows). If an account total is higher, "
           "the gap is spend on terms Google does not list; it cannot be mined.")
+    # 5 Dec, a test run: one search bought in Emergency at $8.73 a click and in a broad Drain campaign at $19 a
+    # click went unseen. Check every campaign, brand included, before brand rows are set aside.
+    by_term = collections.defaultdict(list)
+    for r in rows:
+        by_term[r["term"]].append(r)
+    shared, draft = [], []
+    geo_split = set()
+    for t, rs in by_term.items():
+        camps = {r["campaign"] for r in rs}
+        if len(camps) < 2 or sum(r["cost"] for r in rs) <= 0:
+            continue
+        if same_service_by_place(camps):
+            # "Bondi - Implants" and "Manly - Implants": one service split by area. Each campaign serves its own
+            # area, so the same search in both is not a clash, and blocking it in all but one would switch off
+            # every other clinic (AX run, 7 Dec 2026, Brightwell). Only one ad per advertiser enters an auction.
+            geo_split.add(t)
+            continue
+        best = max(rs, key=lambda r: (r["conv"] / r["cost"]) if r["cost"] else 0)
+        shared.append((t, best, [r for r in rs if r is not best]))
+    if shared:
+        print("\n== Same search bought by 2+ campaigns: add it as an [exact] negative in the weaker campaign, never account-wide")
+        for t, best, others in sorted(shared, key=lambda x: -sum(r["cost"] for r in x[2])):
+            def cpc(r):
+                return f"{cur}{r['cost'] / r['clicks']:,.2f}/click" if r["clicks"] else "no clicks"
+            for o in others:
+                print(f"   {t:<36} keep in {short(best['campaign'])} ({cpc(best)}, {best['conv']:.0f} conv); "
+                      f"block in {short(o['campaign'])} ({cur}{o['cost']:,.2f}, {cpc(o)}, {o['conv']:.0f} conv)")
+                draft.append(f"campaign={o['campaign'].lower()} | [{t}]")
+
+    if geo_split:
+        print(f"\n(Not clashes: {len(geo_split)} searches are bought by campaigns that split one service by area, e.g. "
+              f"'{sorted(geo_split)[0]}'. Each serves its own area; leave them.)")
+
+    every_row = rows  # the wrong-buyer check below reads brand rows too: "<brand> careers" is a job seeker
     if a.exclude_campaign:
         before = len(rows)
         rows = [r for r in rows if not re.search(a.exclude_campaign, r["campaign"], re.I)]
@@ -194,7 +269,8 @@ def main():
         for n in a.n:
             for j in range(len(w) - n + 1):
                 g = " ".join(w[j:j + n])
-                if g in seen or (n == 1 and g in STOPWORDS) or all(x in STOPWORDS for x in g.split()):
+                if g in seen or (n == 1 and g in STOPWORDS) or \
+                        (all(x in STOPWORDS for x in g.split()) and g not in INFO_PHRASES):
                     continue
                 seen.add(g)
                 d = agg[g]
@@ -204,16 +280,46 @@ def main():
                 t = target_for(r) or 0
                 d["tcost"] += r["cost"] / t if t else 0     # cost / target = target-CPA units
 
-    def protected_reason(g):
+    conv_stems = {stem(w) for r in rows if r["conv"] > 0 for w in words_of(r["term"])}
+    sold_words = {w for sv in services for w in sv.split()}
+
+    def is_info(gw):
+        return any(contains_phrase(gw, p) for p in INFO_PHRASES)
+
+    def protected_reason(g, ids):
         gw = g.split()
         for p in protect:
             if contains_phrase(gw, p) or contains_phrase(p.split(), g):
                 return f"protected ({p})"
+        if is_info(gw):
+            return ""
+        if any(x in PROVIDER for x in gw):
+            return "names who they hire, not waste"
+        if all(COMMERCIAL_CAMPAIGN.search(rows[i]["campaign"] + " " + rows[i].get("adgroup", "")) for i in ids):
+            if any(x in BUSINESS_TYPES for x in gw):
+                return "a customer type this commercial campaign serves"
+            if all(set(words_of(rows[i]["term"])) & (BUSINESS_TYPES - {"commercial", "industrial"}) for i in ids):
+                return "a business buyer in the commercial campaign; judge it by hand"
+        names = {w for i in ids for w in words_of(rows[i]["campaign"] + " " + rows[i].get("adgroup", ""))}
+        rest = [x for x in gw if x not in STOPWORDS and not any(same_word(x, y) for y in sold_words | names)]
+        if len(gw) > 1 and rest and all(stem(x) in conv_stems for x in rest):
+            return "every other word in it converts in other searches"
         if all(any(contains_phrase([x], s) or contains_phrase(s.split(), x) for s in services) or x in STOPWORDS for x in gw):
             return "service word on its own"
         if any(contains_phrase(gw, t) for t in all_towns):
             return "contains a target town"
         return ""
+
+    def own_offer(g, ids):
+        """Every word of g names the campaign or ad group its searches ran in.
+        "commercial" in "Commercial Plumbing" is that campaign's own offer, not waste."""
+        gw = [x for x in g.split() if x not in STOPWORDS]
+        for i in ids:
+            names = words_of(rows[i]["campaign"] + " " + rows[i].get("adgroup", ""))
+            sold = [w for sv in services for w in sv.split()]
+            if not gw or not all(any(same_word(x, n) for n in names + sold) for x in gw):
+                return ""
+        return "names the campaign's own offer"
 
     cands = []
     for g, d in agg.items():
@@ -223,7 +329,7 @@ def main():
         tgt = d["cost"] / d["tcost"] if d["tcost"] else None
         if not tgt or d["cost"] < a.min_multiple * tgt:
             continue
-        reason = protected_reason(g)
+        reason = protected_reason(g, d["ids"]) or ("" if is_info(g.split()) else own_offer(g, d["ids"]))
         cands.append(dict(gram=g, n=len(g.split()), tgt=tgt, x=d["cost"] / tgt, reason=reason, **d))
     cands.sort(key=lambda c: (-c["cost"], c["n"]))
     shown, covered = [], {}
@@ -245,7 +351,7 @@ def main():
               f"{', '.join(camps)}  {note}")
         for i in sorted(c["ids"], key=lambda i: -rows[i]["cost"])[:4]:
             print(f"      - {rows[i]['term']}  ({cur}{rows[i]['cost']:,.2f}, {short(rows[i]['campaign'])})")
-    hidden = [c for c in cands if c["reason"]]
+    hidden = [c for c in cands if c["reason"] and not any(c["ids"] <= sh["ids"] for sh in shown)]
     if hidden:
         print("\nNot proposed (protected): " + "; ".join(f"{c['gram']} [{c['reason']}]" for c in hidden[:15])
               + (" ..." if len(hidden) > 15 else ""))
@@ -263,12 +369,40 @@ def main():
         for r in sorted(watch, key=lambda r: -r["cost"]):
             print(f"   {r['term']:<40} {cur}{r['cost']:>8,.2f}  {short(r['campaign'])}")
 
+    nb = collections.defaultdict(lambda: dict(cost=0.0, clicks=0.0, rows=[], forms=set()))
+    for r in every_row:
+        if r["conv"] > 0:
+            continue
+        for w in set(words_of(r["term"])):
+            if w in NON_BUYER:
+                key = stem(w) if stem(w) in NON_BUYER else w
+                d = nb[key]
+                d["cost"] += r["cost"]; d["clicks"] += r["clicks"]; d["rows"].append(r); d["forms"].add(w)
+                break
+    if nb:
+        conv_words = {w for r in rows if r["conv"] > 0 for w in words_of(r["term"])}
+        sold = {w for x in services + protect for w in words_of(x)}
+        print("\n== Usually the wrong buyer at any spend (jobs, training, DIY, manuals), 0 conversions. "
+              "Negate every form shown, unless the business sells it.")
+        for k, d in sorted(nb.items(), key=lambda kv: -kv[1]["cost"]):
+            warn = ("  CHECK: a converting search uses this word" if d["forms"] & conv_words else
+                    "  CHECK: in your services or protected words" if d["forms"] & sold else "")
+            print(f"   {' + '.join(sorted(d['forms'])):<24} {len(d['rows']):>3} searches {d['clicks']:>6,.0f} clicks "
+                  f"{cur}{d['cost']:>9,.2f}{warn}")
+            for r in sorted(d["rows"], key=lambda r: -r["cost"])[:4]:
+                print(f"      - {r['term']}  ({cur}{r['cost']:,.2f}, {short(r['campaign'])})")
+            if not warn:
+                draft.extend(sorted(d["forms"]))
+        tot = {id(r): r["cost"] for d in nb.values() for r in d["rows"]}
+        print(f"   Together: {cur}{sum(tot.values()):,.2f} (each search counted once)")
+
     if loc_flags:
         print("\n== Wrong location for the campaign (town targeted by another campaign): campaign-level negatives only")
         for i, town in loc_flags:
             r = rows[i]
             print(f"   {r['term']:<40} {cur}{r['cost']:>8,.2f}  {r['conv']:.0f} conv  in {short(r['campaign'])} -> "
                   f"'{town}' is not this campaign's area")
+            draft.append(f"campaign={r['campaign'].lower()} | \"{town}\"")
 
     print("\n== Converting words that look like waste (do NOT negate; listed so nobody does)")
     for w in ("free", "cheap", "cost", "price", "how much", "near me", "nhs", "jobs", "diy"):
@@ -290,6 +424,17 @@ def main():
                 w.writerow([c["gram"], len(c["ids"]), int(c["clicks"]), round(c["cost"], 2), round(c["x"], 2),
                             "; ".join(sorted({rows[i]["campaign"] for i in c["ids"]}))])
         print(f"\nWrote {a.out}")
+    if a.negatives_out:
+        for c in shown:
+            if c["cost"] >= a.low_spend:
+                for camp in sorted({rows[i]["campaign"] for i in c["ids"]}):
+                    draft.append(f"campaign={camp.lower()} | \"{c['gram']}\"")
+        seen = set()
+        lines = [x for x in draft if not (x in seen or seen.add(x))]
+        with open(a.negatives_out, "w") as f:
+            f.write("# Draft only. Read every line, cut what the business sells, then run simulate_negatives.py.\n")
+            f.write("\n".join(lines) + "\n")
+        print(f"Wrote a draft of {len(lines)} negatives to {a.negatives_out}")
     print("\nNext: write the negatives you want into negatives.txt and run simulate_negatives.py to see exactly "
           "what they block (Google negatives do not match plurals or close variants).")
 

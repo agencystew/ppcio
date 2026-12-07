@@ -9,7 +9,7 @@ metadata:
 
 # Google Ads Skill Builder (Karpathy-Style Elite Skill Architecture)
 
-> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+> **How you report.** The person gets a skill folder, so naming its own files (SKILL.md, scripts, evals.md) is fine. Never name this builder's own files or show a tool error. Talk about their task and their account, in their words.
 
 Generic PPC skills fail because they act like rigid fill-in-the-blank checklists stuffed with shouted rules (`NEVER`, `MUST`) that choke the model's judgment while guessing the things that actually matter: what counts as a real conversion, what "too expensive" means for this client, which terms must never be negated, and who approves edits. Your job is to interview the practitioner sharply, then build a **10/10 reasoning-first Agent Skill** backed by deterministic scripts and adversarial evals.
 
@@ -17,7 +17,7 @@ Generic PPC skills fail because they act like rigid fill-in-the-blank checklists
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
 - If a `landing-pages/*/context.md` file exists in this folder, read it first. It holds what they sell, where they work, what a win is and the searches their ads buy. Ask only what it does not answer.
-- Check existing chat files (exports, past reports, negative lists, brand guides) and whether Google Ads MCP tools (`search`, `list_accessible_customers`, `get_resource_metadata`) are connected (`connect-data-sources`). Say in one line what you found before starting.
+- Check existing chat files (exports, past reports, negative lists, brand guides) and whether Google Ads MCP tools (`search`, `list_accessible_customers`, `get_resource_metadata`) are connected (setting that up is `connect-data-sources`, part of PPC.io Pro). Say in one line what you found before starting.
 
 ## Step 1. Targeted Interview & Spec Playback
 
@@ -36,8 +36,8 @@ Read [references/skill-principles.md](references/skill-principles.md) and enforc
 1. **Layer Hierarchy (Data -> Deterministic Check -> Prose Last):** Anything requiring exact math, char limits, n-grams, pacing, or lag goes in a Python script (`scripts/`), NOT prose reminders!
 2. **High Reasoning-to-Guardrail Ratio (`R:G`):** Teach *first-principles causality and trade-offs* so the model's critical analysis thrives. Every guardrail MUST explain **why** it exists; kill bloated fill-in-the-blank forms, fake personas, em dashes, and unreasoned `ALWAYS/NEVER` walls!
 3. **Closed-Loop Self-Critique:** Every skill ends with an adversarial self-check (math/evidence verification, competing hypotheses, small-sample restraint, rollback guardrails) BEFORE final delivery.
-4. **Concise & Grounded:** Folder name = `name` field (lowercase-hyphens); `SKILL.md` cleanly under 240 lines; third-person `description` with explicit `"Use when"` and `"Not for"` triggers; zero invented Google Ads limits or targets (use real user numbers or mark unverified). Draft changes for human approval only (read-only default; propose-then-confirm if write MCP is used).
-5. **Adversarial `evals.md` (4 Scenario Archetypes):** Start from `templates/evals.template.md` and include 4 sharp test cases: (1) **The Trap** (lagged drop, Brand masking Non-Brand, or junk conversion), (2) **The Absence** (missing CSV/target), (3) **The Healthy Account** (tests restraint - model MUST recommend leaving winners untouched!), and (4) **The Contradiction / Non-Trigger** (out-of-scope request or conflicting edits).
+4. **Concise & Grounded:** Folder name = `name` field (lowercase-hyphens); `SKILL.md` body under 300 lines (aim under 150; the validator warns past 300); third-person `description` with explicit `"Use when"` and `"Not for"` triggers; zero invented Google Ads limits or targets (use real user numbers or mark unverified). Draft changes for human approval only (read-only default; propose-then-confirm if write MCP is used).
+5. **Adversarial `evals.md` (4 Scenario Archetypes):** Start from `templates/evals.template.md` (it has the 4 archetypes) and include 4 sharp test cases, each with a `Prompt:` line: (1) **The Trap** (lagged drop, Brand masking Non-Brand, or junk conversion), (2) **The Absence** (missing CSV/target), (3) **The Healthy Account** (tests restraint - model MUST recommend leaving winners untouched!), and (4) **The Contradiction / Non-Trigger** (out-of-scope request or conflicting edits).
 
 ### Weak 5/10 vs. 10/10 Skill Design
 

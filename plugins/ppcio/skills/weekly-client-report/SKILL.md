@@ -13,6 +13,11 @@ metadata:
 
 Clients read the first two lines and the one business number they care about. Most AI reports bury that under PPC jargon, expose internal platform excuses ("Google's learning phase"), or panic the client over a fake "drop" that is really just bookings still arriving. Reason from first principles like an ambitious Account Director: form a crisp hypothesis backed strictly by deterministic script math, protect client trust, and deliver a copy-ready, under-200-word human update they can paste straight into email.
 
+When the `ppc-playbooks` skill is installed beside this one, read its `references/operator-doctrine.md` before you judge an account or write anything a client or team will read.
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
 ## Start here
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
@@ -28,7 +33,8 @@ Clients read the first two lines and the one business number they care about. Mo
 ## Workflow & Agency-Safe Writing Rules
 
 1. **Run the deterministic numbers script first:**
-   `python3 "${CLAUDE_SKILL_DIR}/scripts/weekly_numbers.py" --daily <daily.csv> --lag <lag.csv> --changes <changes.csv> --budget <monthly> --brand "<brand pattern>" --target-cpa <CPA> [--campaign-target "Implants=90"]`
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/weekly_numbers.py" --daily <daily.csv> --lag <lag.csv> --changes <changes.csv> --budget <monthly> --brand "<brand terms, comma separated>" --currency "<$ or £>" --target-cpa <CPA> [--campaign-target "Implants=90"]`
+   `--brand` takes the profile's brand terms; a campaign named Brand counts too. If it prints a WARNING that nothing matched, brand and new-customer results are mixed: fix the terms before you write a word.
 2. **Lead with the One Business Number (Final Estimate vs. Final Estimate):** Always compare lag-adjusted final estimate vs. prior week's final estimate (never raw lagged counts). If Brand and Non-Brand moved in opposite directions, say so plainly in line 1: *"people searching for your name"* vs. *"new customers finding you"*.
 3. **Pick at Most 3 Evidence-Backed Drivers:** Only cite a cause backed by a number or change row; otherwise say plainly *"we're checking why"*. Never fabricate explanations or numbers.
 4. **Apply the Van-Driver Client Lens & Agency-Safe Comms:**

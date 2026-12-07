@@ -1,6 +1,6 @@
 ---
 name: agency-os-studio
-description: "Agency and in-house Google Ads operations: the Monday triage across many accounts (what broke, what to fix first, what to leave alone), true-or-false alert checks, tracking breaks that block other changes, Google Ads Editor CSVs with a rollback file, and a deep internal audit. Builds a working ops board in the agency's own brand, checked on laptop and phone. Use for multi-account or MCC triage, an internal audit, or an agency ops system. Not for reports a client sees (use reporting-studio). Comes with PPC.io Pro."
+description: "Agency and in-house Google Ads operations: the Monday triage across many accounts (what broke, what to fix first, what to leave alone), true-or-false alert checks, tracking breaks that block other changes, Google Ads Editor CSVs with a rollback file, and a deep internal audit. Builds a working ops board in the agency's own brand, checked on laptop and phone. Use for multi-account or MCC triage, an internal audit, or an agency ops system. Not for the Monday check of one account (use weekly-pulse) or reports a client sees (use reporting-studio). Comes with PPC.io Pro."
 ---
 <!-- ppcio-pro-stub -->
 # agency-os-studio (PPC.io Pro)

@@ -73,7 +73,7 @@ PLAUSIBLE = {
     "conversion settings": {"conv": 1, "cvr": 1},
     "other":       {"clicks": .3, "cost": .3, "conv": .3, "cpc": .3, "cvr": .3},
 }
-IMPORTANT = {"status", "budget", "bidding", "keywords", "auto-applied", "targeting", "conversion settings"}
+IMPORTANT = {"status", "budget", "bidding", "keywords", "auto-applied", "targeting", "conversion settings", "negatives"}
 
 
 def classify(text, user, client, rtype):
@@ -144,7 +144,8 @@ def mean_shift(series, min_side=5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--daily", required=True)
-    ap.add_argument("--changes", required=True)
+    ap.add_argument("--changes", default=None,
+                    help="change history download; without it the script shows when numbers moved, not why")
     ap.add_argument("--lag")
     ap.add_argument("--settle-days", type=int, default=None,
                     help="without --lag: conversions on the newest N days are ignored")
@@ -210,7 +211,12 @@ def main():
               f"{a.settle_days} days left out, lag not measured); clicks and cost use every day.")
 
     # Changes
-    _, cc, crow, _ = load_table(a.changes, ["when", "what"], CHANGES)
+    if a.changes:
+        _, cc, crow, _ = load_table(a.changes, ["when", "what"], CHANGES)
+    else:
+        cc, crow = {}, []
+        print("No change history given: this shows when the numbers moved, not why. Ask for Change history "
+              "(Tools > Change history, all users, same dates, Download) before naming a cause.")
     changes = []
     for r in crow:
         d, hour = parse_when(r[cc["when"]])
@@ -329,9 +335,20 @@ def main():
                 scores[key][2].append(sh["metric"])
         cands = sorted(scores.values(), key=lambda x: -x[0])
         if not cands:
+            first_shift = min(x["date"] for x in shs)
+            hist_start = min((c["first_day"] for c in changes), default=None)
+            need = first_shift - dt.timedelta(days=7)
+            if hist_start is None:
+                print(f"    Ask for change history from {need} onward before naming a cause.")
+            elif hist_start > need:
+                print(f"    The change history you have starts {hist_start}, too late to cover this shift "
+                      f"(from {first_shift}). Ask for change history from {need} onward before naming a cause.")
             print("    No change in the history lines up. Check: tracking (conversion action split), landing page, "
                   "season or news, competitors (Auction insights), Google-side changes, or changes made before "
                   "this history starts.")
+            later = [c for c in changes if c["first_day"] > first_shift and (not c["camp"] or c["camp"] == camp)]
+            for c in later:
+                print(f"    Made after the shift (a fix attempt, not the cause): {c['date']} [{c['kind']}] {c['text'][:90]}")
             continue
         top = cands[0][0]
         for sc, c, mets in cands[:4]:
@@ -411,12 +428,17 @@ def pc(a, b):
     return f"{(a - b) / b:+.0%}" if b else "n/a"
 
 
+def strength(t):
+    # A very steady series gives a huge number; past 50 it only means "very clear".
+    return f"{abs(t):.1f}" if abs(t) < 50 else "50+ (very clear)"
+
+
 def fmt_shift(s, cur):
     m = s["metric"]
     if m in ("isb", "isr"):
         name = "lost IS (budget)" if m == "isb" else "lost IS (rank)"
         return (f"{name} from {s['date']}: {s['before']:.0%} -> {s['after']:.0%} "
-                f"(strength {abs(s['t']):.1f}, {s['n_before']} days before / {s['n_after']} after)")
+                f"(strength {strength(s['t'])}, {s['n_before']} days before / {s['n_after']} after)")
     names = dict(clicks="clicks/day", cost="cost/day", cpc="CPC", cvr="conversion rate", conv="conversions/day")
     if m == "cvr":
         vals = f"{s['before']:.1%} -> {s['after']:.1%}"
@@ -424,7 +446,7 @@ def fmt_shift(s, cur):
         vals = f"{cur}{s['before']:,.2f} -> {cur}{s['after']:,.2f}"
     else:
         vals = f"{s['before']:.1f} -> {s['after']:.1f}"
-    return (f"{names[m]} from {s['date']}: {vals} ({s['pct']:+.0%}, strength {abs(s['t']):.1f}, "
+    return (f"{names[m]} from {s['date']}: {vals} ({s['pct']:+.0%}, strength {strength(s['t'])}, "
             f"{s['n_before']} days before / {s['n_after']} after)")
 
 

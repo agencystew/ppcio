@@ -21,13 +21,14 @@ Set these up once and run them every week. Every skill is plain text, so agencie
 - **A/B test variants** (Pro): Fork your finished page into 3 to 5 clean, single-lever split-test variations with a side-by-side comparison board.
 - **Quick CRO consulting**: Ask any fast paid-search CRO question (critique a headline, review a form, sharpen an offer, remove AI slop, plan a vertical page structure) backed by 6 built-in paid-search CRO playbooks.
 - **Connect your analytics & ad data** (Pro): Walk step by step through connecting Google Ads, Microsoft Clarity, Meta Ads or Google Search Console read-only (or a 30-second CSV export; GA4 works as a CSV export only) so audits, landing pages, and dashboards use real search terms, scroll drop-offs, rage-clicks, and conversion rates.
+- **Move off WordPress** (Pro): Rebuilds your site as fast static pages on GitHub and Netlify or Cloudflare Pages, carries over every old address with tested 301 redirects so rankings stay, and keeps your forms and tracking working.
 - **Many clients at once** (Pro): Agency mode audits and builds a list of client landing pages side by side with one summary board.
 
 ## Client reports, account checks and real profit
 
 - **One place to see the work** (Pro): Opens your landing pages, client reports, morning approval inbox, background loops, and account checks together in one local page.
 - **Checks while you sleep and the morning approval list** (Pro): Runs local daily checks across your accounts automatically while you sleep (at zero AI cost on quiet days), grades approved changes 14 days later, simulates budget increases before you spend, spots high-spend searches landing on generic pages, and puts only real decisions in a simple morning inbox tailored to solo owners, in-house marketers, or agencies.
-- **Connect Google Ads live (API or 60-second script bridge)** (Pro): Walks you through connecting the live Google Ads API (or pasting a 60-second daily bridge script while Google reviews your API access) plus Clarity, Meta, Shopify/Stripe or a CRM so you stop exporting CSVs by hand.
+- **Connect Google Ads live (API or script bridge)** (Pro): Walks you through connecting the Google Ads API (or pasting a daily bridge script if a Google Cloud project is too much today) plus Clarity, Meta, Shopify/Stripe or a CRM so you stop exporting CSVs by hand.
 - **Client reports** (Pro): Builds the report you send each client, in your brand or theirs, from their real Google Ads numbers. Every figure is checked against the data, and it says in plain words what limits results and what the client must decide.
 - **Agency and in-house account checks** (Pro): Reads one account or a whole MCC export and says what broke, why, and what to change first. It checks each change before upload so it never blocks searches that bring leads or pauses a campaign that works, and it gives you Google Ads Editor files to apply the changes and to undo them.
 - **Real profit from your ads** (Pro): Compares what Google Ads and Meta say they earned with the revenue in your Shopify, Stripe or CRM, so you see what the ads really made after costs. It asks for your margin instead of guessing it.
@@ -78,7 +79,7 @@ Set these up once and run them every week. Every skill is plain text, so agencie
 
 ## Google Ads Reports, Dashboards, Changes & Budgets
 
-- **Client Report Dashboard & Portal** (Pro) *(interactive HTML dashboard)*: Builds a self-contained, brand-adaptive HTML client performance dashboard (KPI sparklines, brand vs. non-brand split, budget pacing bar, sortable campaign table, bad-news-first executive narrative) in your own agency colours and 4 selectable themes - plus an optional multi-client static portal hub.
+- **Client Report Dashboard & Portal** (Pro) *(interactive HTML dashboard)*: Builds a self-contained, brand-adaptive HTML client performance dashboard (KPI sparklines, brand vs. non-brand split, budget pacing bar, sortable campaign table, bad-news-first executive narrative) in your own agency colours and 4 selectable themes, plus an optional multi-client static portal hub.
 - **Weekly Client Report** *(Monday client email)*: Lag-adjusted weekly email with bad news first, verified against your CSV numbers by script.
 - **Weekly Pulse** *(internal PPC manager triage)*: Compares this week vs. last week vs. 4-week rolling baseline, flagging >20% swings and tracking open actions.
 - **PPC Report Narrator** *(monthly / QBR summaries)*: Turns monthly or quarterly campaign tables into a plain-English executive narrative.
@@ -88,9 +89,9 @@ Set these up once and run them every week. Every skill is plain text, so agencie
 - **Budget Pacer**: Projects month-end spend and recommends exact budget shifts when campaigns are over- or under-pacing.
 - **PPC Experiment Finder**: Spots high-value Google Ads account experiments in your campaign data and ranks them by expected impact.
 
-## 21 Production Google Ads Scripts & New Clients
+## 22 Production Google Ads Scripts & New Clients
 
-- **Google Ads Script Creator + 21-Script Library**: Includes 21 ready-to-paste production Google Ads Scripts (PMax Insight Engine, Make Exact Match Exact, Wasted Spend Forensics, Ad-to-LP Mismatch Detector, Conversion Action Health Check, Quality Score Tracker, MCC Daily Monitor, AI-ready exports, and more) plus custom GAQL-first white-label script generation.
+- **Google Ads Script Creator + 22-Script Library**: Includes 22 ready-to-paste production Google Ads Scripts (PMax Insight Engine, Make Exact Match Exact, Wasted Spend Forensics, Ad-to-LP Mismatch Detector, Conversion Action Health Check, Quality Score Tracker, MCC Daily Monitor, AI-ready exports, and more) plus custom white-label scripts, each checked for errors and run against a test account before you paste it.
 - **New Client Onboarding**: Identifies which of 4 onboarding phases a new account is in and delivers 3-5 concrete actions for week one.
 - **PPC Business Profiler**: Builds a reusable business and buyer profile from any website URL.
 - **Sales Intelligence**: Takes one prospect URL, benchmarks 3 competitors, compares their landing pages, and writes 3 sharp sales-call openers.

@@ -207,9 +207,16 @@ def main():
             else:
                 tag = ""
             print(f"   {r['term']:<40} {r['cost']:>9,.2f}  {r['campaign']}{tag}")
-    unprotected = sum(d["cost"] for d in flagged if not d["protected"] and d["n"] == 1)
-    print(f"\nNote: n-grams overlap, so do not add their costs together across n.")
-    print(f"Single-word candidates (unprotected) cost: {unprotected:,.2f} of {total_cost:,.2f}")
+    # Several flagged words can sit in the same query ("free diy snake"), so
+    # count each query once: the spend a reviewer could stop, not a sum of n-grams.
+    covered = set()
+    for d in flagged:
+        if not d["protected"]:
+            covered |= d["ids"]
+    covered_cost = sum(rows[i]["cost"] for i in covered)
+    share = covered_cost / total_cost * 100 if total_cost else 0
+    print(f"\nNote: n-grams overlap, so do not add their costs together.")
+    print(f"Spend in queries holding an unprotected candidate: {covered_cost:,.2f} of {total_cost:,.2f} ({share:.0f}%), {len(covered)} queries")
 
     if a.out:
         with open(a.out, "w", newline="") as f:

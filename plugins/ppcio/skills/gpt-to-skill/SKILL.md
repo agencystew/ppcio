@@ -8,7 +8,7 @@ metadata:
 
 # GPT to Skill (Foundation Audit & Karpathy-Style Migration)
 
-> **How you report.** Write about their account, never about this skill. Never name a script, a file of this kit or a skill in the answer, and never show a tool error. When a script gets a figure wrong, use your own figure from their data and move on. Put the one change that matters most first, with the numbers that prove it.
+> **How you report.** The person gets a skill folder, so naming its own files (SKILL.md, scripts, evals.md) is fine. Never name this converter's own files or show a tool error. Talk about their GPT and their work, in their words.
 
 Copying a ChatGPT custom GPT verbatim into a `SKILL.md` produces an amateur, bloated skill. Most custom GPTs are one giant wall of shouted `ALL CAPS / MUST / NEVER` rules, rigid fill-in-the-blank templates, and prose trying (and failing) to enforce exact math or character limits. Your job is to perform a **Foundation Audit** and rebuild the GPT into a **lean, portable, reasoning-first Agent Skill** that outperforms the original GPT across every frontier model.
 
@@ -27,18 +27,18 @@ Then run a **Foundation Audit** on the GPT instructions to spot bloat before mig
 - **Deterministic checks hidden in prose:** Any exact character count, word count, list length, or math formula belongs in a Python script (`scripts/limits_check.py`), NOT a wishful prompt instruction.
 - **Template & persona bloat:** Strip robotic role-play walls and fill-in-the-blank questionnaires that stifle model critical thinking; preserve the GPT's genuine domain expertise, concrete examples, and voice!
 
-Share 3 to 5 crisp findings in plain English, then ask at most **3 quick questions (one at a time, skipping anything already clear)**: (1) top 3 real jobs it does (becomes triggers + evals), (2) when it must NOT be used, (3) which limits/numbers must be 100% exact.
+Share 3 to 5 crisp findings in plain English, then ask at most **3 quick questions (one at a time, skipping anything already clear)**: (1) top 3 real jobs it does (becomes triggers + evals), (2) when it must NOT be used, (3) which limits/numbers must be 100% exact. When the GPT says "under 30 characters" for headlines, ask whether it means Google's real cap of 30; the audit flags these.
 
 ## Step 2. Map Every Part Transparently (No Silent Drops)
 
-Read [references/migration-map.md](references/migration-map.md) and show a concise table (`GPT part | Skill destination | What changes & why`). Wait for approval. Never drop a rule silently; if you merge or delete bloat, name it and explain why. For any Custom GPT Action, specify the clean replacement (live MCP connector via `connect-data-sources`, local Python script, or CSV input step) and **never hardcode API keys or private credentials** into the skill. Keep private knowledge files strictly local unless the user confirms they can be bundled.
+Read [references/migration-map.md](references/migration-map.md) and show a concise table (`GPT part | Skill destination | What changes & why`). Wait for approval. Never drop a rule silently; if you merge or delete bloat, name it and explain why. For any Custom GPT Action, specify the clean replacement (a live connector, which PPC.io Pro sets up with `connect-data-sources`; a local Python script; or a CSV input step) and **never hardcode API keys or private credentials** into the skill. Keep private knowledge files strictly local unless the user confirms they can be bundled.
 
 ## Step 3. Build an Elite, Portable Agent Skill
 
-Folder name = lowercase-hyphen `name` field (target `45 to 240` lines in `SKILL.md`, moving >50-line reference tables to `references/` and exact counts/math to `scripts/`):
-- **`SKILL.md` (cleanly under 240 lines):** Front matter (`name`, third-person `description` with explicit `"Use when"` and `"Not for"` triggers), hypothesis-driven workflow, calm reasoned rules (with `why`), a concrete Weak-vs-10/10 output contrast (preserving the GPT's real voice!), guardrails, and a **Closed-Loop Self-Critique** step run before every answer.
+Folder name = lowercase-hyphen `name` field (aim for 45 to 150 lines in `SKILL.md`, never past 300, moving >50-line reference tables to `references/` and exact counts/math to `scripts/`):
+- **`SKILL.md` (body under 300 lines):** Front matter (`name`, third-person `description` with explicit `"Use when"` and `"Not for"` triggers), hypothesis-driven workflow, calm reasoned rules (with `why`), a concrete Weak-vs-10/10 output contrast (preserving the GPT's real voice!), guardrails, and a **Closed-Loop Self-Critique** step run before every answer.
 - **`references/`:** Convert uploaded knowledge files into focused topic Markdown files, each linked from `SKILL.md` with one line telling the agent *when* to read it.
-- **`scripts/`:** Add a deterministic check for every exact limit from Question 3 (starting from `scripts/limits_check.py`).
+- **`scripts/`:** Copy this skill's `scripts/limits_check.py` into the new folder and call it for every exact limit from Question 3.
 - **`evals.md`:** Include the 3 core jobs as test prompts PLUS at least 1 **Trap / Restraint** prompt and 1 **Non-Trigger** prompt that must NOT activate the skill, with clear pass/fail criteria.
 
 ### Weak 5/10 vs. 10/10 GPT Migration

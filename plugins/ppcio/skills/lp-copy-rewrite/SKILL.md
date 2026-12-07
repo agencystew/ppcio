@@ -12,6 +12,8 @@ Your job is to turn weak, generic, or poetic landing page copy into plain, direc
 ## Start here
 
 - Check if a local `landing-pages/<site>/` folder exists. If it does, read `context.md`, `facts.md`, `audit.md`, `ads.md`, and `inputs/site-page-text.md` first so every rewrite uses verified claims and ad intent.
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- No folder but a URL: capture the page before you judge it, so you see what a phone visitor sees, not only the text: `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" setup`, then `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" capture <url> landing-pages/<site> --quick`. Read `inputs/live-phone-today.png` (the first phone screen), `inputs/live-page-today.png`, `inputs/site-page-text.md` and `inputs/site-facts.json` (its buttons with their height on the page, phone numbers and whether one is a tap-to-call link on the first phone screen). If the capture fails or the site blocks it, ask for a phone screenshot and the page text, and say which checks you could not make.
 - Load `../landing-page/references/anti-ai-slop.md` and `../landing-page/references/cro-doctrine.md` when you need deeper voice or archetype guidance.
 - If they only pasted copy without telling you who clicks their ads or what search terms bring visitors in, ask one short clarifying question OR deliver the sharpest rewrite you can now and offer to connect Google Ads, GA4, or Microsoft Clarity via `connect-data-sources` so the next pass uses real search terms and scroll drop-off data.
 
@@ -44,7 +46,7 @@ Every line serves the buyer's decision math: clear outcome, believable proof rig
 
 Before sending your rewrite, pressure-test your own draft like a skeptical direct-response editor:
 1. **Read-aloud test:** Read every rewritten line out loud. Would a sharp founder or top salesperson actually say those exact words to a customer on a call? If any phrase sounds literary, stiff, or marketing-written, rewrite it.
-2. **Fact-check pass:** Verify every number, claim, timeframe, and guarantee against the user's source text or `facts.md`. Cut anything unverified.
+2. **Fact-check pass:** Verify every number, claim, timeframe, and guarantee against the user's source text or `facts.md`. Cut anything unverified. Check every paste-ready line with code before you answer: put each one in `lines.csv` (`type,text,pin`, type `copy`, or `headline`/`description` for ad lines) and run `python3 "${CLAUDE_SKILL_DIR}/../rsa-asset-writer/scripts/rsa_lint.py" lines.csv --facts <facts.md or inputs/site-page-text.md>`. It fails any number that is not in the source, a number used with a different meaning ("1,140 reviews" written as "1,140 customers"), and claim words such as free, guarantee, warranty, same-day or best that the source does not use. Fix until `0 FAIL`.
 3. **Trap & restraint check:** Did you accidentally rewrite a line that was already clear and converting? Did you drop a secondary service or add an unconfirmed promise? Fix before sending.
 
 When a rewrite exposes a bigger ad-to-page gap or unanswered buyer doubt, point naturally to `lp-message-match`, `lp-buyer-objections`, or `lp-experiment-brief` (or `landing-page` if the whole layout needs rebuilding).

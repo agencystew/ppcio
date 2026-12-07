@@ -49,14 +49,19 @@ def main():
     ap.add_argument("--changes")
     ap.add_argument("--budget", type=float, help="monthly Google Ads budget")
     ap.add_argument("--week-start", help="Monday of the week to report (default: last full Mon-Sun week)")
-    ap.add_argument("--brand")
+    ap.add_argument("--brand", help="brand terms from the profile, comma separated, or a pattern")
+    ap.add_argument("--currency", default="", help="symbol, e.g. $ or £. Default: read from the export")
     ap.add_argument("--target-cpa", type=float)
     ap.add_argument("--campaign-target", action="append", default=[])
     a = ap.parse_args()
 
     meta, cm, rows, totals = load_table(a.daily, ["day", "campaign", "clicks", "conv"], DAILY)
     df = guess_dayfirst([r[cm["day"]] for r in rows])
-    cur = currency_of(rows, [cm["cost"]])
+    codes = {"USD": "$", "GBP": "£", "EUR": "€", "AUD": "A$", "CAD": "C$", "NZD": "NZ$"}
+    code_col = next((k for k in (rows[0].keys() if rows else []) if k and k.lower() in ("currency code", "currency", "customer.currency_code")), None)
+    cur = a.currency or currency_of(rows, [cm["cost"]]) or (codes.get((rows[0].get(code_col) or "").strip().upper(), "") if code_col else "")
+    if not cur:
+        print("WARNING: the export shows no currency. Pass --currency so money figures print with their symbol.")
     data = []
     for r in rows:
         d = parse_date(r[cm["day"]], df)
@@ -112,7 +117,19 @@ def main():
                 o["adj"] += r["conv"] / max(comp(r["camp"], r["day"]), 0.2)
         return o
 
-    is_brand = (lambda c: bool(re.search(a.brand, c, re.I))) if a.brand else (lambda c: False)
+    # --brand takes the profile's list ("clearflow, clearflw") or a pattern ("Brand|BR_").
+    # A campaign the account names Brand counts too. Found 5 Dec 2026: a comma list matched
+    # nothing, so brand results were silently mixed into non-brand.
+    terms = [t.strip() for t in re.split(r"[,|]", a.brand or "") if t.strip()]
+
+    def is_brand(c):
+        low = c.lower()
+        if re.search(r"non[- _]?brand|\bnb\b|generic|competitor", low):
+            return False
+        return any(t.lower() in low for t in terms) or bool(re.search(r"\bbrand(ed)?\b", low))
+    if a.brand and not any(is_brand(r["camp"]) for r in data):
+        print(f"WARNING: no campaign matches the brand terms '{a.brand}'. Brand and non-brand are not split; "
+              "check the campaign names, or say in the report that brand searches are included.")
     groups = [("Account", lambda c: True)]
     if a.brand:
         groups += [("Non-brand", lambda c: not is_brand(c)), ("Brand", is_brand)]
@@ -158,9 +175,11 @@ def main():
 
     if curves:
         w = agg(ws, we)
+        late = w["adj"] - w["conv"]
+        tail = ("Say it plainly: 'bookings from the last few days are still coming in'." if late >= 0.5 else
+                "The week is settled: report the numbers as final, with no 'still coming in' caveat.")
         print(f"\nStill to arrive for the report week (estimate from this account's lag history): "
-              f"{w['adj'] - w['conv']:.1f} conversions. Say it plainly: 'bookings from the last few days are still "
-              f"coming in'.")
+              f"{late:.1f} conversions. {tail}")
     else:
         print("\nNo lag file: say that the most recent days' conversions may still rise.")
 

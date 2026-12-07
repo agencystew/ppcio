@@ -13,6 +13,11 @@ metadata:
 
 Most "why did performance drop?" answers are pure confirmation bias: someone remembers one bid edit and blames it while missing the auto-applied broad keywords or tracking edit made 48 hours earlier. Your job is to investigate like a forensic analyst: pinpoint the exact shift day via deterministic script, score every competing suspect (including Google's silent auto-applied recommendations and same-day tracking+bid collisions), and separate real evidence from coincidence.
 
+When the `ppc-playbooks` skill is installed beside this one, read its `references/operator-doctrine.md` before you judge an account or write anything a client or team will read.
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
 ## Start here
 
 - Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
@@ -30,6 +35,7 @@ Ask for what is missing (live API option in [references/mcp-queries.md](referenc
 
 1. **Run the deterministic forensic script first:**
    `python3 "${CLAUDE_SKILL_DIR}/scripts/change_detective.py" --daily <daily.csv> --changes <changes.csv> --lag <lag.csv> --target-cpa <CPA> [--campaign-target "Implants=90"]`
+   Without change history, leave out `--changes`: it still shows when the numbers moved. If it says the history starts too late for a shift, ask for the earlier dates before naming any cause. Changes it lists as made after the shift are someone's fix attempts: report whether they helped, never blame them.
    Add `--campaign "<text>"` to isolate one campaign. For small accounts, lower `--min-pct` / `--min-t` explicitly and state that you did so.
 2. **Match Shift Day to Metric Signature:** Read `"Where the numbers moved"` first (settled days only for conversion rate/CPA; clicks/cost have no lag). Read [references/change-types.md](references/change-types.md) to verify mechanism fit (e.g., rising `lost IS (rank)` points to a tighter bid/target, NOT an RSA copy edit!).
 3. **Check High-Risk Forensic Traps:**

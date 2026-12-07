@@ -12,6 +12,8 @@ Most landing pages fail not because the headline is slightly dull, but because a
 ## Start here
 
 - Check if a local `landing-pages/<site>/` folder exists. If so, read `context.md`, `facts.md`, `audit/buyers.json`, `audit/journey-*.json`, `audit/trust.json`, and `inputs/site-page-text.md` first.
+- Script path: if `${CLAUDE_SKILL_DIR}` is empty (Codex, Cursor, Windsurf, Antigravity, Gemini CLI), replace it with the folder containing this `SKILL.md`.
+- No folder but a URL: capture the page before you judge it, so you see what a phone visitor sees, not only the text: `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" setup`, then `bash "${CLAUDE_SKILL_DIR}/../landing-page/scripts/kit.sh" capture <url> landing-pages/<site> --quick`. Read `inputs/live-phone-today.png` (the first phone screen), `inputs/live-page-today.png`, `inputs/site-page-text.md` and `inputs/site-facts.json` (its buttons with their height on the page, phone numbers and whether one is a tap-to-call link on the first phone screen). If the capture fails or the site blocks it, ask for a phone screenshot and the page text, and say which checks you could not make.
 - Reference `../landing-page/references/offer-and-risk-reversal.md` and `../landing-page/references/cro-doctrine.md` when calibrating proof depth or guarantee patterns by ticket size.
 - If the user has Microsoft Clarity rage-click/scroll data, GA4 funnel drop-off, or sales call transcripts/CRM objection logs, use them first! If not, work sharply from the page now and offer to connect Clarity, GA4, or call-tracking exports via `connect-data-sources` so the next iteration runs on real buyer behavior rather than assumptions.
 
@@ -46,7 +48,7 @@ Check the **six core buyer doubts** and focus only on the 1 to 3 that actually c
 
 Before replying, run a fast skeptical check:
 1. **Trap check:** Am I listing 6 generic textbook objections instead of the 1 or 2 doubts that actually stop THIS specific buyer from paying THIS ticket size?
-2. **Honesty check:** Did I clearly separate verified facts already on the site from conditional suggestions the owner must confirm? Are modelled buyer reactions clearly labelled as hypotheses rather than real interviews?
+2. **Honesty check:** Did I clearly separate verified facts already on the site from conditional suggestions the owner must confirm? Are modelled buyer reactions clearly labelled as hypotheses rather than real interviews? Check every paste-ready line with code before you answer: put each one in `lines.csv` (`type,text,pin`, type `copy`, or `headline`/`description` for ad lines) and run `python3 "${CLAUDE_SKILL_DIR}/../rsa-asset-writer/scripts/rsa_lint.py" lines.csv --facts <facts.md or inputs/site-page-text.md>`. It fails any number that is not in the source, a number used with a different meaning ("1,140 reviews" written as "1,140 customers"), and claim words such as free, guarantee, warranty, same-day or best that the source does not use. Fix until `0 FAIL`. Lines that wait on the owner's yes (a guarantee they have not confirmed) go in a separate list marked as needing their confirmation, and are left out of this check.
 3. **Human voice check:** Cut any em dashes, marketing buzzwords, or stiff academic prose. Write paste-ready lines a real owner would stand behind out loud.
 
 Hand off naturally to `lp-copy-rewrite` for full section rewrites, `lp-experiment-brief` to hand the change cleanly to a developer/designer, or `lead-gen-quality` if low-intent leads are the bigger leak.

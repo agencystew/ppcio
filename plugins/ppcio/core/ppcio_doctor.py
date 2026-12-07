@@ -4,7 +4,7 @@
 Checks everything needed for a smooth local experience in plain English:
 - Python 3 & Node.js runtime versions
 - Headless Chromium / Playwright availability
-- Live Google Ads API / 60-second Script Bridge & extra connectors status
+- Live Google Ads API / script bridge & extra connectors status
 - Daily 6 AM LaunchAgent schedule status (macOS)
 - Local institutional memory & loops workspace hygiene
 - Installed PPC.io plugin version
@@ -75,7 +75,7 @@ def run_doctor(root="."):
     # 4. Live Google Ads connection
     api_cfg = read_json_safe(ppcio_home / "secrets" / "google-ads.json")
     br_cfg = read_json_safe(ppcio_home / "secrets" / "google-ads-bridge.json")
-    if api_cfg and api_cfg.get("refresh_token") and api_cfg.get("developer_token"):
+    if api_cfg and api_cfg.get("refresh_token") and api_cfg.get("client_id"):
         checks.append({
             "id": "google_ads",
             "name": "Live Google Ads Connection",
@@ -83,12 +83,12 @@ def run_doctor(root="."):
             "detail": f"Direct API connected ({len(api_cfg.get('customer_ids') or [])} account(s), {'read + guarded write' if api_cfg.get('write_enabled') else 'read-only'}).",
             "fix": "",
         })
-    elif br_cfg and (br_cfg.get("sheet_csv_url") or br_cfg.get("sync_folder")):
+    elif br_cfg and (br_cfg.get("sheet_url") or br_cfg.get("sheet_csv_url") or br_cfg.get("sync_folder")):
         checks.append({
             "id": "google_ads",
             "name": "Live Google Ads Connection",
             "status": "PASS",
-            "detail": "60-second daily Google Ads Script bridge connected.",
+            "detail": "Google Ads script bridge connected. It refreshes once a day.",
             "fix": "",
         })
     else:
@@ -97,7 +97,7 @@ def run_doctor(root="."):
             "name": "Live Google Ads Connection",
             "status": "WARN",
             "detail": "Not connected live yet (running in manual CSV mode).",
-            "fix": "Open the Live Connections tab to copy the 60-second daily script or run 1-click Google sign-in.",
+            "fix": "Open Connect & Tools: copy the script bridge into Google Ads, or set up the Google Ads API.",
         })
 
     # 5. Supporting connectors (Shopify / Stripe / Meta / Clarity / Calendar)
@@ -120,7 +120,7 @@ def run_doctor(root="."):
         "name": "Daily 6:00 AM Background Check",
         "status": "PASS" if sched_on else "INFO",
         "detail": "Scheduled on macOS (automatically catches up when your laptop opens)." if sched_on else "Not turned on yet (still runs anytime you ask).",
-        "fix": "" if sched_on else "Click 'Turn On Daily 6 AM Schedule' in the Loops & Autopilot tab when ready.",
+        "fix": "" if sched_on else "In the studio, open Morning inbox, then Overnight schedule & rules, and turn on the daily 6 AM schedule.",
     })
 
     # 7. Plugin version & local memory health

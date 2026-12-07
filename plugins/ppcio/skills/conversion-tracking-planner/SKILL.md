@@ -1,6 +1,6 @@
 ---
 name: conversion-tracking-planner
-description: "Google Ads measurement architect that audits and designs Primary vs. Secondary conversion actions, real-lead call duration thresholds (>=20s vs. over_120s), counting methods, attribution windows, Enhanced Conversions, and offline conversion imports (OCI). Use when setting up or fixing conversion tracking. Not for diagnosing reporting delay in existing conversion data (use conversion-lag-check). Comes with PPC.io Pro."
+description: "Google Ads measurement architect that audits and designs Primary vs. Secondary conversion actions, real-lead call length thresholds (60s default set from the call log, vs. over_120s), counting methods, attribution windows, Enhanced Conversions, and offline conversion imports (OCI). Use when setting up or fixing conversion tracking. Not for diagnosing reporting delay in existing conversion data (use conversion-lag-check). Comes with PPC.io Pro."
 ---
 <!-- ppcio-pro-stub -->
 # conversion-tracking-planner (PPC.io Pro)

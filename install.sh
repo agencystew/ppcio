@@ -7,13 +7,34 @@
 # Run it again to update. PPCIO_SRC=<folder> installs from a local copy, PPCIO_MARKET=<folder> adds
 # that marketplace in place of GitHub (tests).
 set -e
-# Windows: the kit's scripts need a Unix shell. Git Bash and Cygwin break the page checker, so send them to WSL.
-case "${PPCIO_OS:-$(uname -s)}" in MINGW*|MSYS*|CYGWIN*|Windows*)
-  echo "PPC.io runs on Windows through WSL (Windows Subsystem for Linux)."
-  echo "1. Open PowerShell as administrator and run: wsl --install"
-  echo "2. Restart, open the Ubuntu app, and run this install line again inside it."
-  echo "3. Open your AI tool from Ubuntu (for Claude Code: type claude there)."
-  exit 1;; esac
+# Windows. Claude Code on Windows runs commands in Git Bash, so the Google Ads jobs run there: they need only
+# Python. The landing page checker needs a Linux browser setup, so on Windows it waits for WSL (walkthrough,
+# 7 Dec: asking every Windows buyer for WSL, an admin window and a restart was a launch blocker).
+WIN=""
+case "${PPCIO_OS:-$(uname -s)}" in
+  MINGW*|MSYS*) WIN=1 ;;
+  CYGWIN*|Windows*)
+    echo "PPC.io on Windows runs in Git Bash, the shell Claude Code uses. Install Git for Windows"
+    echo "(https://git-scm.com/downloads/win), then run this line again in Git Bash."
+    exit 1;; esac
+if [ -n "$WIN" ]; then
+  # python3 on Windows is often the Microsoft Store stub, or missing while py or python works.
+  # A small python3 in ~/bin (on Git Bash's PATH) points to the real one, so every skill's command runs.
+  if ! python3 -c "import sys; assert sys.version_info >= (3, 8)" > /dev/null 2>&1; then
+    PYW=""
+    if py -3 -c "import sys" > /dev/null 2>&1; then PYW="py -3"
+    elif python -c "import sys; assert sys.version_info >= (3, 8)" > /dev/null 2>&1; then PYW="python"; fi
+    if [ -z "$PYW" ]; then
+      echo "PPC.io needs Python 3, and this computer does not have it yet."
+      echo "FOR THE AI APP THAT RAN THIS: run  winget install -e --id Python.Python.3.12 --scope user"
+      echo "(no admin window needed), then close and reopen the terminal and run this install line again."
+      exit 1
+    fi
+    mkdir -p "$HOME/bin"
+    printf '#!/bin/sh\nexec %s "$@"\n' "$PYW" > "$HOME/bin/python3" && chmod +x "$HOME/bin/python3"
+    echo "Python: python3 now runs $PYW (in $HOME/bin)."
+  fi
+fi
 REPO="https://github.com/agencystew/ppcio"
 KIT="$HOME/.ppcio/kit"
 mkdir -p "$HOME/.ppcio"
@@ -44,6 +65,12 @@ link() { # link <skills folder> <tool name>
   mkdir -p "$1"
   for s in "$SK"/*/; do
     n="$(basename "$s")"
+    if [ -n "$WIN" ]; then
+      # Git Bash's ln copies instead of linking. Copy, and mark the copy so a re-run can refresh it.
+      if [ -e "$1/$n" ] && [ ! -f "$1/$n/.ppcio-copy" ]; then echo "  skipped $n in $1: a skill of that name is already there"; continue; fi
+      rm -rf "$1/$n" && cp -R "${s%/}" "$1/$n" && touch "$1/$n/.ppcio-copy"
+      continue
+    fi
     if [ -e "$1/$n" ] && [ ! -L "$1/$n" ]; then echo "  skipped $n in $1: a skill of that name is already there"; continue; fi
     ln -sfn "${s%/}" "$1/$n"
   done
@@ -92,14 +119,34 @@ fi
 
 # The page checks need Node and a browser. kit.sh downloads both on first use when they are missing.
 KS="$SK/landing-page/scripts/kit.sh"; [ -n "$PLUGIN" ] && KS="$(dirname "$START")/../landing-page/scripts/kit.sh"
+if [ -n "$WIN" ]; then
+  echo "Windows: the Google Ads jobs (audits, the Monday check, search terms, reports) are ready."
+  echo "The landing page checker needs WSL on Windows. It is optional: add it later only if you want page audits."
+else
 bash "$KS" setup > "$HOME/.ppcio/install.log" 2>&1 \
   && echo "The page checker is ready." \
   || echo "The page checker installs on first use (about 1 minute)."
+fi
 
 echo ""
 echo "PPC.io is installed: Google Ads agents inside your AI app. Each one does a whole job."
 echo "Start a new chat in your AI app and try: What can PPC.io do for me?"
 echo "Bought PPC.io Pro? Say \"link this machine\" in the chat. Update any time by running this install line again."
 echo ""
-# An AI app that ran this line for the buyer carries on in the same chat: the new skills load only in a new chat.
-echo "FOR THE AI APP THAT RAN THIS: PPC.io is ready in this chat too. Read $START now and follow it for the buyer's request."
+# An AI app that ran this line for the buyer carries on in the same chat, but skills installed from a command
+# load only after /reload-plugins or in a new chat (Claude Code docs, plugin loading). Walkthrough, 7 Dec: the
+# next job in the install chat ran as plain Claude. So hand the AI app the skill list it would have had.
+SKD="$(dirname "$(dirname "$START")")"
+# 7 Dec (AX thread): do not hand the buyer a /reload-plugins step. The AI app loads the skills from these files in
+# this chat, and every new chat loads them by itself, so the buyer types nothing.
+echo "FOR THE AI APP THAT RAN THIS: PPC.io is installed. Its skills load by themselves in every new chat. In THIS chat,"
+echo "load them yourself from the files below: for EVERY request about Google Ads, PPC, ads, landing pages or reports,"
+echo "pick the skill whose description fits, read its SKILL.md and follow it as if it were loaded (\${CLAUDE_SKILL_DIR}"
+echo "is that skill's folder). Never answer such a request as plain chat, and never ask the buyer to reload, restart"
+echo "or type a command. Their files go in the buyer's working folder. For the request that came with this install,"
+echo "start with $START unless a skill below fits it better, and carry straight on with it now."
+for f in "$SKD"/*/SKILL.md; do
+  [ -f "$f" ] || continue
+  d="$(sed -n '2,8{s/^description: *//p;}' "$f" | head -1 | sed 's/^"//; s/"$//; s/\\"/"/g')"
+  [ -n "$d" ] && echo "- $f: $d"
+done

@@ -112,6 +112,10 @@ def main(path):
             continue
         if not os.path.exists(os.path.join(path, link)):
             report("FAIL", f"broken link in SKILL.md: {link}")
+    # Scripts and files named in backticks must ship with the skill.
+    for ref in sorted(set(re.findall(r"`(?:[^`\s]*\s)?((?:scripts|references|templates|assets)/[\w./-]+)", body))):
+        if not os.path.exists(os.path.join(path, ref)):
+            report("FAIL", f"SKILL.md names {ref} but the file is not in the skill folder")
     ref_dir = os.path.join(path, "references")
     if os.path.isdir(ref_dir):
         for fname, content in iter_md(ref_dir):
@@ -131,7 +135,7 @@ def main(path):
     if not os.path.exists(os.path.join(path, "evals.md")):
         report("FAIL", "evals.md missing (need 3 test prompts)")
     else:
-        n = len(re.findall(r"^Prompt:", open(os.path.join(path, "evals.md")).read(), re.M))
+        n = len(re.findall(r"^Prompt\b[^:\n]*:", open(os.path.join(path, "evals.md")).read(), re.M))
         report("PASS" if n >= 3 else "FAIL", f"evals.md has {n} prompts")
     if not re.search(r"self-check", body, re.I):
         report("FAIL", "no self-check section in SKILL.md")

@@ -676,10 +676,11 @@ function analyzeIntentDistribution() {
 function collectCompetitorSignals() {
   try {
     var query = 'SELECT ' +
-      'auction_insight.domain, ' +
-      'metrics.auction_impression_share ' +
-      'FROM auction_insight ' +
-      'WHERE segments.date DURING ' + CONFIG.DATE_RANGE;
+      'segments.auction_insight_domain, ' +
+      'metrics.auction_insight_search_impression_share ' +
+      'FROM campaign ' +
+      "WHERE campaign.advertising_channel_type = 'SEARCH' " +
+      'AND segments.date DURING ' + CONFIG.DATE_RANGE;
 
     var report = AdsApp.report(query);
     var rows = report.rows();
@@ -687,8 +688,8 @@ function collectCompetitorSignals() {
 
     while (rows.hasNext()) {
       var row = rows.next();
-      var domain = row['auction_insight.domain'];
-      var impressionShare = parseFloat(row['metrics.auction_impression_share']) || 0;
+      var domain = row['segments.auction_insight_domain'];
+      var impressionShare = parseFloat(row['metrics.auction_insight_search_impression_share']) || 0;
 
       if (!competitorMap[domain]) {
         competitorMap[domain] = { domain: domain, impressionShare: 0, count: 0 };

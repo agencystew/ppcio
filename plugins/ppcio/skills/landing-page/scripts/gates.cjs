@@ -36,7 +36,7 @@ const known = (W, own) => {
   return norm(s);
 };
 // A figure ($ price, %, count, time, years, rating) that is nowhere in what they or the audit said is invented
-// (agency test 26 Nov: builders invented figures that only the critic caught; client test 26 Nov: "one number").
+// (agency test 26 Nov: builders invented figures that only the critic caught; agency client 26 Nov: "one number").
 const stray = (W, text) => {
   const k = known(W).replace(/,/g, ''); const out = new Set();
   const t = text.replace(/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/g, ' ');

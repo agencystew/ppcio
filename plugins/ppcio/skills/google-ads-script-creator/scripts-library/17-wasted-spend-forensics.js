@@ -63,7 +63,7 @@ const CONFIG = {
   SPREADSHEET_URL: '',  // Leave empty to create new, or paste existing URL
 
   // Date Range
-  DATE_RANGE: 'LAST_30_DAYS',  // LAST_7_DAYS, LAST_30_DAYS, LAST_90_DAYS, or custom
+  DATE_RANGE: 'LAST_30_DAYS',  // LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS, or custom (for 90 days use custom dates)
   CUSTOM_START_DATE: '',  // Format: 'YYYY-MM-DD' (only if DATE_RANGE is custom)
   CUSTOM_END_DATE: '',    // Format: 'YYYY-MM-DD' (only if DATE_RANGE is custom)
 

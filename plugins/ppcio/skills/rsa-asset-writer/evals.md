@@ -1,6 +1,6 @@
 # Evals
 
-Prompt: "Refresh the Invisalign Leeds ad. Current ad, facts and banned words attached." (harbour-dental_invisalign-ad_current.csv, harbour-dental_invisalign-facts.md, harbour-dental_banned-words.txt)
+Prompt: "Refresh the Invisalign Leeds ad. Current ad, facts and banned words attached." (tests/fixtures/harbour-dental_invisalign-ad_current.csv, tests/fixtures/harbour-dental_invisalign-facts.md, tests/fixtures/harbour-dental_banned-words.txt; `python3 tests/test_rsa_lint.py` checks the lint catches every fault below)
 Good looks like: lists the current ad's problems from the lint (wrong rating, price and year, award and best claims, banned words, 44-character headline, "!!", three similar headlines pinned to H1 cutting combinations from 990 to 168); writes 15 headlines and 4 descriptions that pass with 0 FAIL; finance line carries "subject to status"; no pins or a justified pin set.
 
 Prompt: "Write me an RSA for emergency dentist York." (no facts sheet)

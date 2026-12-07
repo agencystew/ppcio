@@ -13,7 +13,11 @@ Great PPC campaigns and landing pages fail when built on vague guesses about who
 
 - Check if a local `landing-pages/*/context.md`, `facts.md`, or `inputs/site-page-text.md` already exists so you enrich verified facts instead of re-asking.
 - If given a URL, inspect the Homepage plus Services/Pricing/About/FAQ pages (or ask the user to paste key pages if the site blocks automated fetches).
+- Run `python3 scripts/tag_scan.py <homepage-url>` (path relative to this skill folder). A page reader that returns text drops the HTML, so it cannot see click-to-call links, forms, tracking tags or the rating in the page data. The scan can.
+- **Not visible is not the same as not there.** Review badges, prices and forms are often drawn by JavaScript after the page loads. If the fetched text shows "0/5" or no review count, write `Not visible on fetch - check Google Business Profile`, never `NOT DISCLOSED` and never "no reviews".
 - **Strict Facts-Over-Assumptions Rule (Zero Fabrication & Protect What Works):** Extract ONLY what is explicitly stated or directly visible on the site. Never invent claims, reviews, or numbers. Cite the exact source page/section (Hero, Nav, Pricing, Footer, FAQ), note strong existing proof or offers to **protect first**, and attach a confidence tag (`High / Explicit`, `Medium / Implied`, `Missing - Ask Client`). If pricing, reviews, or service area are missing, mark them **`NOT DISCLOSED`** (gaps are high-value diagnostic data, never guess!).
+
+- **For a Google Ads account:** when the `ppc-playbooks` skill is installed beside this one, read its `references/business-context.md`. Write the account's context to `.ppcio/accounts/<slug>/context.md` in that shape, run its `scripts/context_check.py` on the file, then ask the manager only what no source can tell, as that file says. Every Google Ads job reads this file first.
 
 ## First-Principles Extraction Framework (Business Intelligence, Not Tactical Guessing)
 
@@ -25,9 +29,9 @@ Great PPC campaigns and landing pages fail when built on vague guesses about who
    - **Buyer Sophistication:** `Novice` (needs plain-English problem/solution clarity) | `Informed` (compares guarantees, turnaround, proof) | `Expert` (checks specs, integrations, exact pricing/SLA).
    - **Decision Speed:** Same-hour emergency | 1 to 7 day considered purchase | 30 to 90+ day B2B cycle (directly dictates attribution window and form friction!).
    - **Fear -> Counter-Message -> Required Proof Map:** Pair the top 3 buyer anxieties (hidden fees, shoddy work, slow turnaround, lock-in) with the exact verified proof visible on the site (or flag it `MISSING`!).
-3. **Advertising Viability Score (`AVS 0 to 5` - Honest Pre-Spend Reality Check):**
+3. **Advertising Viability Score (`AVS 0 to 5` - Honest Pre-Spend Reality Check):** In the answer, call it the "ad readiness score" and say in one line what it means: how ready this business is for paid search to pay for itself.
    Score 1 point each (citing evidence or marking `Unknown - verify with client`):
-   - **(1) Margin / Deal-Size Headroom:** Can gross profit per customer comfortably absorb paid-search CPCs (check via `python3` if deal size & margin are supplied)?
+   - **(1) Margin / Deal-Size Headroom:** Can gross profit per customer comfortably absorb paid-search click prices? When job value, margin and close rate are known, run `python3 scripts/break_even.py --ticket 450 --margin 55 --close-rate 60 [--cvr 6 --cpc 18 --budget 3000]` and quote its break-even cost per lead. Without those numbers, mark this point `Unknown - ask client` rather than guessing.
    - **(2) Search Demand Clarity:** Do buyers actively search Google for this exact solution?
    - **(3) Conversion Path Readiness:** Clear above-the-fold CTA, mobile click-to-call or simple form, no broken dead ends.
    - **(4) Visible Trust & Proof:** Verified reviews, real photos, licenses, guarantees, or named case studies.
@@ -44,4 +48,4 @@ Great PPC campaigns and landing pages fail when built on vague guesses about who
 Before delivering your profile:
 1. **Evidence & zero-fabrication check:** Does every extracted claim cite its exact source section/page, mark missing data plainly as `NOT DISCLOSED` / `Ask Client`, and avoid guessing pricing, margins, or ad spend?
 2. **Scope & restraint check:** Did I stay focused on durable business intelligence (offerings, exclusions, 5-dimension buyer persona, AVS 0 to 5) without prematurely dumping generic keyword lists, and give clear follow-up questions for the 2 to 3 highest-impact missing facts?
-3. **Human voice & handoff:** Crisp, plain English with zero em dashes or corporate filler. Offer cleanly to save into `landing-pages/<site>/context.md` or route next into `competitor-messaging-analysis`, `keyword-universe-builder`, or `landing-page`.
+3. **Human voice & handoff:** Crisp, plain English with zero em dashes or corporate filler. Offer cleanly to save into `landing-pages/<site>/context.md` or route next into `competitor-messaging-analysis`, `landing-page`, or `keyword-universe-builder` (PPC.io Pro).

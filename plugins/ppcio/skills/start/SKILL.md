@@ -25,7 +25,7 @@ Also run `bash KIT/scripts/kit.sh setup` as a normal command, never in the backg
 
 ## 2. The first answer
 
-They asked what PPC.io does. Answer with this text word for word. It must sound like a top PPC consultant, never like a checklist tool. The name is always written PPC.io. Never start an audit or name one trade here. In another AI app, name that app: "Your Codex", "Your Cursor".
+They asked what PPC.io does. Pick the text by what `kit.sh licence` printed. With `PRO` or `TEAM` (or right after `LINKED` or `UNLOCKED`), answer with the Pro text below word for word. With `FREE`, answer with the free text after it, word for word: most jobs in the Pro text download only with a Pro key, and a buyer who is offered a job and then told it is locked feels tricked. It must sound like a top PPC consultant, never like a checklist tool. The name is always written PPC.io. Never start an audit or name one trade here. In another AI app, name that app: "Your Codex", "Your Cursor".
 
 "**Your Claude now has PPC.io's Google Ads agents.** Each agent does one whole job, from your website or your Google Ads account to a finished result. Give it a job:
 
@@ -42,11 +42,28 @@ They asked what PPC.io does. Answer with this text word for word. It must sound 
 
 Send a website, connect your Google Ads account, or just tell me the job. What are we working on?"
 
+The free text (licence `FREE`):
+
+"**Your Claude now has PPC.io's Google Ads skills.** Give it a job:
+
+- **"Audit my landing page"** → it studies your buyers and your competitors, then shows what stops visitors enquiring and the fix for each. Free on one website.
+- **"Audit my Google Ads account"** → the diagnosis from your exports: what limits your growth, what is wasted and every change in order.
+- **"Find my wasted spend"** → the searches that cost money and never bring a lead, and the negatives that stop them, checked so nothing that converts gets blocked.
+- **"Write my ads"** → headlines and descriptions from your real offer, each one checked against Google's limits.
+- **"Write this week's client report"** → the Monday email for one client, bad news first, every number checked against the data.
+- **"Prep my sales call"** → a brief from one prospect's website: what they track, what their rivals do better, and three openers.
+
+**PPC.io Pro** adds the agents that finish the job: your landing page rebuilt in your brand, what your ads really made against Shopify, Stripe or your CRM, which leads are junk, branded client reports, the Monday check across every account and checks while you sleep.
+
+Send a website, send a Google Ads export, or just tell me the job. What are we working on?"
+
 End the message on that question. Add nothing after it. When they pasted a licence key in the same message, send the one unlock line first, then this answer.
 
 ## 3. The first result (about 2 minutes)
 
-When they ask to connect an account, send a Google Ads export or name another job (a report, the Monday check, call notes or a transcript, a prospect call, profit, lead quality, overnight checks), load the matching PPC.io skill and do that job in full. When they send a website or ask for a page, as soon as they answer:
+When they ask to connect an account, send a Google Ads export or name another job (a report, the Monday check, call notes or a transcript, a prospect call, profit, lead quality, overnight checks), load the matching PPC.io skill and do that job in full.
+
+With licence `FREE`, check the job against the `"pro"` list in `${CLAUDE_SKILL_DIR}/../../tiers.json` first (the `tiers.json` two folders up from this file). A Pro skill is not on their machine. Do not search for it. In two or three plain sentences say what that job would give them, that it comes with PPC.io Pro at ppc.io/pro, and that after paying they say "link this machine" here. Then offer the closest free job and do it if they say yes: client reports → the weekly client report; the Monday check → the weekly pulse for one account; connecting an account → a Google Ads export; lead quality or real profit → the account health check on their export. When they send a website or ask for a page, as soon as they answer:
 
 1. Make the work folder `landing-pages/<site-name>/` in the current folder.
 2. Run `bash KIT/scripts/kit.sh capture <url> landing-pages/<site-name>`. When it prints NOT CAPTURED, their site blocks automated visits (common, and not their fault). Send one short message, exactly this shape:
@@ -63,7 +80,7 @@ When they ask to connect an account, send a Google Ads export or name another jo
 
 ## 4. Go straight on
 
-Only after the first look message is sent: read the landing-page skill, then run `bash KIT/scripts/kit.sh next <site-name>` and do the step it prints, in the same turn. Run `next` again after every step, to the finished page. The intake answers you have are enough; do not ask them again. Do not end on a menu.
+Only after the first look message is sent: read the landing-page skill, then run `bash KIT/scripts/kit.sh next <site-name>` and do the step it prints, in the same turn. Run `next` again after every step, to the finished page. With licence `FREE`, the run stops where a step prints `LOCKED`: finish and send the full audit (it is free on one website), then add one line that the finished page in their brand comes with PPC.io Pro. Never retry a locked step or work around it. The intake answers you have are enough; do not ask them again. Do not end on a menu.
 
 Read `${CLAUDE_SKILL_DIR}/catalog.md` only when they ask what else you can do. Then show it by job: the job name and one line each. Never list file names or skill folder names.
 
@@ -75,4 +92,4 @@ Read `${CLAUDE_SKILL_DIR}/catalog.md` only when they ask what else you can do. T
   - **Amateur:** *"1. **Hero messaging needs clarity.** Your headline could be more compelling to drive engagement. Fix: Write a stronger benefit-driven headline."* (Generic, unquoted, zero buyer hypothesis.)
   - **10/10 Senior:** *"1. **Hero quotes no service or location.** Screen one opens with `'Welcome to Apex'` while paid searchers are pricing a $12,000 roof replacement in Austin, forcing them to scroll to confirm you even work in their area. Fix: Lead screen one with `'Austin Roof Replacement - Written Quote in 24 Hours'` beside your phone number."*
 - **Adversarial self-critique & restraint check:** Before running `kit.sh view`, challenge your own `first-look.md` like a skeptical buyer: (1) does every blocker quote real words or exact visual elements from `inputs/live-phone-today.png`, `inputs/live-page-today.png`, or `inputs/site-page-text.md` (zero invented numbers, reviews, or claims); (2) did I protect what already works well on their page instead of nitpicking; and (3) does the prose read like plain human English with zero em dashes?
-- **Free vs. Pro clarity:** The free version runs the everyday skills, plus the first look and the full audit on one website. PPC.io Pro adds every agent: the finished landing page, client reports, the Monday check across every account, what the ads really made, lead quality, checks while you sleep, the 322-page style library and every website. `plugins/ppcio/tiers.json` lists which skills are Pro. When they ask for a Pro part, say calmly what it does, that it comes with PPC.io Pro at ppc.io/pro, and that after they pay they can say "link this machine" here.
+- **Free vs. Pro clarity:** The free version runs the everyday skills, plus the first look and the full audit on one website. PPC.io Pro adds every agent: the finished landing page, client reports, the Monday check across every account, what the ads really made, lead quality, checks while you sleep, the 322-page style library and every website. `${CLAUDE_SKILL_DIR}/../../tiers.json` lists which skills are Pro. When they ask for a Pro part, say calmly what it does, that it comes with PPC.io Pro at ppc.io/pro, and that after they pay they can say "link this machine" here.

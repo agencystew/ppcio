@@ -23,15 +23,19 @@ Never recommend spreading budget across new networks if any of these fail:
 
 ## Channel Selection Matrix (Match to Real Economics, Not Hype)
 
-- **Microsoft Ads (Bing):** Fastest low-effort expansion when Search works. Captures ~5% to 15% incremental search volume (often older, higher-income, B2B/desktop skew) at lower CPCs. Warning: disable Audience Network syndication right away so Bing does not burn budget on junk native placements!
+- **Microsoft Ads (Bing):** Fastest low-effort expansion when Search works. Captures ~5% to 15% incremental search volume (often older, higher-income, B2B/desktop skew) at lower CPCs. Setup: use Microsoft's Google Import to copy the winning Non-Brand Search campaigns, then set the Audience ads bid adjustment to -100% on every ad group so budget stays on search results, install the UET tag with matching conversion goals, and re-check budgets and bids (import copies Google's as they are; set them from Microsoft's own estimates).
 - **Meta Ads (Facebook / Instagram):** Best for visual DTC/ecommerce, local services with strong before/after or clear dollar offers, and B2C demand creation. Requires fresh creative every 2 to 4 weeks, mobile-fast landing pages (watch Link Click -> Landing Page View drop-off!), and a stronger hook/offer than Search.
-- **LinkedIn Ads:** Only viable when gross LTV / deal size is high enough (typically **$10,000+ ACV / B2B**) to absorb $8 to $25+ CPCs and $150 to $400+ CPLs. Best for tight job-title + company-size ABM paired with high-value offers (not cold "Book a Demo" blasts).
+- **LinkedIn Ads:** Only viable when gross LTV / deal size is high enough (typically **$10,000+ ACV / B2B**) to absorb CPCs and CPLs several times Search's (check the Campaign Manager forecast for their audience before quoting a figure). Best for tight job-title + company-size ABM paired with high-value offers (not cold "Book a Demo" blasts).
 - **TikTok / YouTube Demand Gen:** Only when the brand can actually produce authentic, native short-form video consistently and has broad visual mass-market appeal (strong margins + creative team).
 
 ### Weak 5/10 vs. 10/10 Expansion Plan
 
 - **Amateur:** *"You should launch Meta, TikTok, and LinkedIn with $1,000 each to build omnichannel brand awareness and retargeting!"* (Starves every algorithm, burns $3,000 with zero statistical power, ignores unit economics.)
 - **10/10 Senior:** *"Do NOT launch LinkedIn or TikTok yet. Your Non-Brand Google Search sits at 81% IS ($62 CPA vs. $85 break-even on $18,000/mo spend), so Search is genuinely near ceiling. Pick ONE next channel: (1) Low-effort quick add: Microsoft Ads Search-only ($2,000/mo, Audience Network OFF) to capture ~10% extra desktop search at ~$45 to $60 CPA; (2) Primary growth test: Meta Ads ($3,000/mo for 30 days = ~40 to 50 expected leads at $75 ceiling), built around 3 real job-site videos + a cold-traffic landing page leading with your $75 off offer (`landing-page`). Kill or pivot rule: if Meta qualified CPL exceeds $105 (or close rate lags Search by >50%) after $2,500 spent and 1 creative refresh, pause and reallocate."*
+
+## Judge the New Channel on the Same Ruler
+
+Each platform counts its own conversions its own way (Meta defaults to 7-day click plus 1-day view; Google to its own click window), so platform-reported CPA flatters the new channel. Set the kill and scale rules on leads or sales in the CRM or store (with UTM source), or on total revenue and spend across channels, never on the new platform's own dashboard. For Meta lead gen, prefer the website form, or an instant form with the higher-intent review step, and count only leads that pass the same qualification as Search leads; cheap instant-form leads that never answer the phone are the most common failed Meta test.
 
 ## Delivery Standard
 

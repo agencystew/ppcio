@@ -5,11 +5,16 @@ Computes Brand vs. Non-Brand split, expected_leads < 2 noise floors, wasted spen
 PMax brand-padding red flags, fragmentation risk, and healthy campaigns to PROTECT.
 """
 import argparse
+import os
 import csv
 import json
 import re
+import os
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "core"))
+import campaign_rules as cr  # noqa: E402  the same rules as ops_engine.py
 
 
 def parse_num(val):
@@ -31,6 +36,23 @@ def parse_num(val):
         return 0.0
 
 
+def window_days(lines):
+    """Days covered by a UI export, from its date line ("September 3, 2026 - December 1, 2026"). None if absent."""
+    from datetime import datetime
+    for line in lines:
+        m = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})\s*[-\u2013]\s*([A-Z][a-z]+ \d{1,2}, \d{4})", line)
+        if m:
+            try:
+                a, b = (datetime.strptime(x, "%B %d, %Y") for x in m.groups())
+            except ValueError:
+                try:
+                    a, b = (datetime.strptime(x, "%b %d, %Y") for x in m.groups())
+                except ValueError:
+                    return None
+            return (b - a).days + 1
+    return None
+
+
 def load_gads_csv(path):
     lines = Path(path).read_text(encoding="utf-8-sig", errors="replace").splitlines()
     header_idx = 0
@@ -41,6 +63,8 @@ def load_gads_csv(path):
         ):
             header_idx = i
             break
+    global WINDOW_DAYS
+    WINDOW_DAYS = window_days(lines[:header_idx])
     reader = csv.DictReader(lines[header_idx:])
     rows = []
     for r in reader:
@@ -51,6 +75,9 @@ def load_gads_csv(path):
             continue
         rows.append({(k or "").strip(): (v or "").strip() for k, v in r.items()})
     return rows
+
+
+WINDOW_DAYS = None
 
 
 def col(row, candidates):
@@ -77,17 +104,11 @@ def money(row, candidates):
     return 0.0
 
 
-def is_brand(name, pattern):
-    if pattern:
-        return bool(re.search(pattern, name, re.I))
-    return bool(re.search(r"\bbrand(ed)?\b", name, re.I))
+is_brand = cr.is_brand
+is_pmax = cr.is_pmax
 
 
-def is_pmax(name, ctype):
-    return bool(re.search(r"pmax|performance\s*max", f"{name} {ctype}", re.I))
-
-
-def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
+def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None, window_days=None):
     camps = []
     for r in rows:
         name = col(r, ["Campaign", "Campaign name"])
@@ -108,7 +129,8 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
         if cost == 0 and clicks == 0 and conv == 0:
             continue
         cpa = (cost / conv) if conv > 0 else None
-        roas = (val / cost) if (cost > 0 and val > 0) else None
+        # With a ROAS target the export carries sales value, so no value on real spend is ROAS 0, not "unknown".
+        roas = (val / cost) if (cost > 0 and (val > 0 or target_roas)) else None
         cvr = (conv / clicks) if clicks > 0 else 0.0
         ctr = (clicks / impr) if impr > 0 else 0.0
         cpc = (cost / clicks) if clicks > 0 else 0.0
@@ -153,21 +175,15 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
         }
 
     total = summarize(camps)
-    # 28 Nov, a blind test: the model passed the business name ("Flock") as the brand pattern, and every campaign
-    # name starts with it, so the whole account was called brand. A pattern that matches every campaign is the
-    # account's naming, not its brand campaigns: drop it and say so.
-    brand_note = ""
-    if brand_pattern and camps and all(c["is_brand"] for c in camps) and not any(re.search(r"\bbrand(ed)?\b", c["campaign"], re.I) for c in camps):
-        for c in camps:
-            c["is_brand"] = False
-        brand_note = (f"BRAND_PATTERN_MATCHES_EVERY_CAMPAIGN: '{brand_pattern}' matches all {len(camps)} campaign names, "
-                      "so it is treated as the account's naming. No campaign is counted as brand. To split brand searches, "
-                      "use the search terms report: terms that contain the business name.")
+    # The brand pattern rules live in core/campaign_rules.py, shared with ops_engine.py.
+    use_pattern, brand_note = cr.brand_note([c["campaign"] for c in camps], brand_pattern)
+    for c in camps:
+        c["is_brand"] = cr.is_brand(c["campaign"], use_pattern)
     brand_sum = summarize([c for c in camps if c["is_brand"]])
     nonbrand_items = [c for c in camps if not c["is_brand"]]
     nonbrand_sum = summarize(nonbrand_items)
     nb_cvr = (nonbrand_sum["conversions"] / nonbrand_sum["clicks"]) if nonbrand_sum["clicks"] > 0 else 0.0
-    effective_target = target_cpa or nonbrand_sum["cpa"] or total["cpa"] or 100.0
+    effective_target, _ = cr.target_for(target_cpa, nonbrand_sum["cpa"], total["cpa"])
 
     flags = [brand_note] if brand_note else []
     protect = []
@@ -191,74 +207,79 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
             )
 
     enabled_nb = [c for c in nonbrand_items if "paused" not in c["status"].lower() and c["cost"] > 0]
+    # 5 Dec: a 7-day export was judged against a monthly floor and called fragmented. Scale to 30 days first.
     if len(enabled_nb) >= 5 and nonbrand_sum["conversions"] > 0:
-        avg_conv_per_camp = nonbrand_sum["conversions"] / len(enabled_nb)
+        avg_conv_per_camp = nonbrand_sum["conversions"] / len(enabled_nb) * (30.0 / window_days if window_days else 1.0)
+        per = "per 30 days" if window_days else "in this export (no date line found: check it covers about 30 days)"
         if avg_conv_per_camp < 15:
             flags.append(
-                f"OVER_FRAGMENTATION: {len(enabled_nb)} active Non-Brand campaigns average only {avg_conv_per_camp:.1f} conversions each "
-                "(starves Smart Bidding below the 30/mo density floor)."
+                f"OVER_FRAGMENTATION: {len(enabled_nb)} active Non-Brand campaigns average only {avg_conv_per_camp:.1f} conversions each {per} "
+                "(Smart Bidding learns poorly under about 15 a month per campaign)."
             )
+
+    # A budget-limited campaign that beats target is where rescued money goes, once waste is cut (never move 1).
+    for c in nonbrand_items:
+        if c["lost_is_budget"] >= 20 and c["cpa"] is not None and c["cpa"] <= effective_target and c["conversions"] >= 3:
+            flags.append(
+                f"BUDGET_LIMITED_WINNER: '{c['campaign']}' loses {c['lost_is_budget']:.0f}% of its searches to budget at CPA {c['cpa']:.2f} "
+                f"(target {effective_target:.2f}). Move money here from the waste below; do not raise the account budget first."
+            )
+
+    # Search-only figures, for judging Performance Max against.
+    search_nb = [c for c in nonbrand_items if not c["is_pmax"]]
+    s_cost = sum(c["cost"] for c in search_nb)
+    s_conv = sum(c["conversions"] for c in search_nb)
+    s_val = sum(c["conv_value"] for c in search_nb)
+    search_cpa = s_cost / s_conv if s_conv else None
+    search_roas = s_val / s_cost if (s_cost and s_val) else None
 
     for c in camps:
         expected_leads = c["clicks"] * (nb_cvr if not c["is_brand"] else (total["cvr_pct"] / 100.0))
         c["expected_leads"] = round(expected_leads, 2)
 
-        if c["is_pmax"] and ((c["roas"] and c["roas"] >= 5.0) or (c["cvr"] >= 0.15 and c["clicks"] >= 40)):
+        if c["is_pmax"]:
+            # 5 Dec, a test run: a lead-gen PMax at a third of the Search cost per lead (brand searches and button
+            # taps) passed the old 15% CVR test and landed on the PROTECT list. PMax is never protected unchecked.
+            cheap = (search_cpa and c["cpa"] and c["cpa"] < 0.6 * search_cpa) or \
+                    (search_roas and c["roas"] and c["roas"] > 1.5 * search_roas) or \
+                    (c["roas"] and c["roas"] >= 5.0) or (c["cvr"] >= 0.15 and c["clicks"] >= 40)
+            vs = (f"CPA {c['cpa']:.2f} vs {search_cpa:.2f} on non-brand Search" if (c["cpa"] and search_cpa)
+                  else f"ROAS {c['roas']}, CVR {c['cvr']*100:.1f}%")
             flags.append(
-                f"PMAX_BRAND_AUDIT_NEEDED: '{c['campaign']}' shows suspiciously high efficiency "
-                f"(ROAS={c['roas']}, CVR={c['cvr']*100:.1f}%). Run pmax-health-check to strip Brand before trusting it."
+                f"PMAX_BRAND_AUDIT_NEEDED: '{c['campaign']}' ({vs}) "
+                + ("looks too good to be true. " if cheap else "")
+                + "Strip brand searches and check which conversion actions it counts before trusting or protecting it."
             )
 
-        if c["is_brand"]:
-            if not target_cpa or (c["cpa"] and c["cpa"] <= effective_target):
-                protect.append({"campaign": c["campaign"], "reason": f"Brand capture ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {c['cpa']})"})
-            continue
-
-        # Small-sample noise floor
-        if c["clicks"] < 20 or (c["conversions"] == 0 and expected_leads < 2.0 and c["cost"] < effective_target):
+        # The verdict comes from core/campaign_rules.py, the same function ops_engine.py calls.
+        verdict, _ = cr.judge(c, effective_target, nb_cvr, target_roas, brand_cvr=total["cvr_pct"] / 100.0)
+        cpa_txt = f"{c['cpa']:.2f}" if c["cpa"] is not None else "none"
+        if verdict == "brand":
+            protect.append({"campaign": c["campaign"], "reason": f"Brand capture ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {cpa_txt})"})
+        elif verdict == "noise":
             noise_campaigns.append({
                 "campaign": c["campaign"],
                 "cost": round(c["cost"], 2),
                 "clicks": int(c["clicks"]),
                 "expected_leads": round(expected_leads, 2),
             })
-            continue
-
-        # Waste vs Healthy classification
-        if c["conversions"] == 0 and (c["cost"] >= effective_target or expected_leads >= 2.0):
-            waste_candidates.append({
-                "campaign": c["campaign"],
-                "cost": round(c["cost"], 2),
-                "clicks": int(c["clicks"]),
-                "conversions": 0.0,
-                "cpa": None,
-                "issue": f"Zero conversions on {c['cost']:.2f} ({c['clicks']:.0f} clicks, expected {expected_leads:.1f} leads)",
-            })
-        elif target_roas and c["roas"] is not None and c["roas"] < target_roas * 0.75:
-            waste_candidates.append({
-                "campaign": c["campaign"],
-                "cost": round(c["cost"], 2),
-                "clicks": int(c["clicks"]),
-                "conversions": round(c["conversions"], 2),
-                "roas": round(c["roas"], 2),
-                "issue": f"ROAS {c['roas']:.2f}x is >25% below target {target_roas:.2f}x on {c['cost']:.2f} spend",
-            })
-        elif c["cpa"] is not None and c["cpa"] > effective_target * 1.35 and c["conversions"] >= 3:
-            waste_candidates.append({
-                "campaign": c["campaign"],
-                "cost": round(c["cost"], 2),
-                "clicks": int(c["clicks"]),
-                "conversions": round(c["conversions"], 2),
-                "cpa": round(c["cpa"], 2),
-                "issue": f"CPA {c['cpa']:.2f} is {((c['cpa']/effective_target)-1)*100:.0f}% above target {effective_target:.2f}",
-            })
-        elif (target_roas and c["roas"] is not None and c["roas"] >= target_roas) or (
-            not target_roas and c["cpa"] is not None and c["cpa"] <= effective_target and c["conversions"] >= 3
-        ):
+        elif verdict == "waste":
+            w = {"campaign": c["campaign"], "cost": round(c["cost"], 2), "clicks": int(c["clicks"]),
+                 "conversions": round(c["conversions"], 2), "cpa": round(c["cpa"], 2) if c["cpa"] else None}
+            if c["conversions"] == 0:
+                w["issue"] = f"Zero conversions on {c['cost']:.2f} ({c['clicks']:.0f} clicks, expected {expected_leads:.1f} leads)"
+            elif target_roas and c["roas"] is not None and c["roas"] < target_roas * 0.75:
+                w["roas"] = round(c["roas"], 2)
+                w["issue"] = f"ROAS {c['roas']:.2f}x is >25% below target {target_roas:.2f}x on {c['cost']:.2f} spend"
+            else:
+                w["issue"] = f"CPA {c['cpa']:.2f} is {((c['cpa']/effective_target)-1)*100:.0f}% above target {effective_target:.2f}"
+            waste_candidates.append(w)
+        elif verdict in ("protect", "close"):
             headroom = f", {c['lost_is_budget']:.0f}% Lost IS (Budget)" if c["lost_is_budget"] >= 15 else ""
+            word = "Healthy winner" if verdict == "protect" else "Close to target, leave it running"
             protect.append({
                 "campaign": c["campaign"],
-                "reason": f"Healthy winner ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {c['cpa']:.2f}{headroom})",
+                "reason": f"{word} ({c['cost']:.0f} spend, {c['conversions']:.1f} conv, CPA {cpa_txt}{headroom})",
             })
 
     waste_candidates.sort(key=lambda x: x["cost"], reverse=True)
@@ -274,12 +295,63 @@ def analyze(rows, brand_pattern="", target_cpa=None, target_roas=None):
     }
 
 
+def apply_crm(res, ads_rows, crm_path, brand_pattern=""):
+    """Judge campaigns by the leads the CRM kept, not by Google's count.
+
+    The CRM check lives in the Pro skill lead-gen-quality. Without it, the audit says so
+    and keeps Google's count, so the reader knows which number the verdicts rest on."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    engine = os.path.join(here, "..", "..", "lead-gen-quality", "scripts")
+    try:  # a plugin update puts the stub back: fetch the full skill with the saved key first
+        import pro_fetch
+        pro_fetch.ensure("lead-gen-quality")
+    except ImportError:
+        pass
+    if not os.path.exists(os.path.join(engine, "lead_quality_engine.py")):
+        res["crm"] = None
+        res["flags"].insert(0, "CRM_NOT_READ: a CRM file was given, but the lead-gen-quality skill is not installed "
+                               "beside this one. Every verdict below uses Google's conversion count.")
+        return res
+    sys.path.insert(0, engine)
+    import lead_quality_engine as lq
+    crm_rows = lq.load_csv(crm_path)
+    lq_res = lq.analyze_lead_quality(ads_rows, crm_rows, brand_pattern=brand_pattern)
+    lq_res.pop("_oct_rows", None)
+    by_name = {c["campaign"]: c for c in lq_res["campaigns"]}
+    res["crm"] = {"summary": lq_res["summary"], "campaigns": lq_res["campaigns"]}
+
+    # Tracking comes first: a cut made on fake leads is a cut made blind.
+    res["flags"] = lq_res["flags"] + res["flags"]
+
+    keep = []
+    for p in res["protect_healthy"]:
+        c = by_name.get(p["campaign"])
+        if c and c["crm_leads"] >= 5 and c["sqls"] == 0:
+            res["waste_candidates"].append({
+                "campaign": p["campaign"], "cost": c["cost"], "clicks": None,
+                "conversions": c["surface_leads"], "cpa": None,
+                "issue": (f"Google counts {c['surface_leads']:.0f} conversions, but the CRM holds {c['crm_leads']} leads "
+                          f"and 0 qualified ({c['junk_rate_pct']}% junk). It only looks healthy."),
+            })
+        elif c and c["surface_leads"] >= 10 and c["surface_leads"] > 1.5 * c["crm_leads"]:
+            p["reason"] += (f". Check first: Google counts {c['surface_leads']:.0f} conversions, "
+                            f"the CRM {c['crm_leads']} leads")
+            keep.append(p)
+        else:
+            keep.append(p)
+    res["protect_healthy"] = keep
+    res["waste_candidates"].sort(key=lambda x: x["cost"], reverse=True)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description="Deterministic Google Ads causal audit engine")
     ap.add_argument("--campaigns", required=True, help="Campaigns CSV export path")
     ap.add_argument("--brand", default="", help="Regex pattern matching brand campaign names")
     ap.add_argument("--target-cpa", type=float, default=None, help="Target CPA")
     ap.add_argument("--target-roas", type=float, default=None, help="Target ROAS (e.g. 3.5)")
+    ap.add_argument("--account", default=None, help="Account name, for the memory file in chat apps")
+    ap.add_argument("--crm", default="", help="CRM or call-tracking export with a Campaign and a Stage column. Needs the lead-gen-quality skill")
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     args = ap.parse_args()
 
@@ -288,7 +360,9 @@ def main():
         print("ERROR: No campaign rows parsed from CSV.", file=sys.stderr)
         sys.exit(1)
 
-    res = analyze(rows, args.brand, args.target_cpa, args.target_roas)
+    res = analyze(rows, args.brand, args.target_cpa, args.target_roas, WINDOW_DAYS)
+    if args.crm:
+        res = apply_crm(res, rows, args.crm, args.brand)
     if args.json:
         print(json.dumps(res, indent=2))
         return
@@ -299,6 +373,11 @@ def main():
     print(f"Brand     : {b['campaigns']} camps | Cost {b['cost']:,.2f} | Clicks {b['clicks']:,} | Conv {b['conversions']} | CPA {b['cpa']} | ROAS {b['roas']} | CVR {b['cvr_pct']}%")
     print(f"Non-Brand : {nb['campaigns']} camps | Cost {nb['cost']:,.2f} | Clicks {nb['clicks']:,} | Conv {nb['conversions']} | CPA {nb['cpa']} | ROAS {nb['roas']} | CVR {nb['cvr_pct']}%")
 
+    if WINDOW_DAYS:
+        print(f"Window    : {WINDOW_DAYS} days (from the export's date line)")
+    if res.get("crm"):
+        cs = res["crm"]["summary"]
+        print(f"CRM       : {cs['total_crm_leads']} leads | {cs['total_sqls']} qualified | {cs['total_closed_won']} won | cost per qualified lead {cs['blended_cost_per_sql']}")
     if res["flags"]:
         print("\n=== CRITICAL SYSTEM FLAGS ===")
         for f in res["flags"]:
@@ -320,6 +399,21 @@ def main():
         print("\n=== SMALL-SAMPLE NOISE (HOLD OFF - EXPECTED LEADS < 2 OR < 20 CLICKS) ===")
         for n in res["small_sample_noise"]:
             print(f"  - {n['campaign']}: {n['cost']:,.2f}, {n['clicks']} clicks, expected_leads={n['expected_leads']}")
+    _remember(args, res)
+
+
+def _remember(args, res):
+    """In a chat app, save the facts and the top findings to ppcio-memory.md (core/account.py)."""
+    core = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "core")
+    sys.path.insert(0, core)
+    try:
+        import account as acct
+    except ImportError:
+        return
+    found = list(res["flags"][:2]) + [f"{w['campaign']}: {w['issue']}" for w in res["waste_candidates"][:2]]
+    acct.chat_autosave(account=args.account, job="Audit", findings=found,
+                       facts={"brand_terms": acct.brand_terms(args.brand) if args.brand else None,
+                              "target_cpa": args.target_cpa, "target_roas": args.target_roas})
 
 
 if __name__ == "__main__":

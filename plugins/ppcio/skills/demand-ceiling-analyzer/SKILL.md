@@ -9,14 +9,22 @@ description: "Diagnose whether Google Search still has profitable headroom to sc
 
 Raising Google Ads budgets blindly on a saturated Search campaign does not buy more cheap customers; it forces Smart Bidding to pay double for bottom-of-the-barrel marginal clicks and broad-match junk. Your job is to test a clear hypothesis about **where real profitable Search headroom actually exists** using impression share and marginal return math, so the business knows whether to scale Search, improve CVR/Rank first, or expand to new channels.
 
+## Start from the account picture
+
+First, every time, run `python3 "${CLAUDE_SKILL_DIR}/../../core/account.py" status` in the work folder (if `${CLAUDE_SKILL_DIR}` is empty, the `core` folder sits two levels above this file). It lists each account the folder knows: the facts the owner already confirmed (brand words, business type, target cost, budget, currency, what a result is), the live data pulled from Google Ads and how old it is, the business context file, and what the tools learned before (tracking marked broken, advice the owner turned down). Use them and do not ask again. For what it lists under "Missing", never stop the job to ask. Work each one out from the data where it can be (brand words from the brand campaign's search terms, currency from the cost column, area from place names in the searches, a working target from the best non-brand campaign's own 90-day cost per result), use it, and label it in the answer as an assumption. End the answer with at most 3 questions, only those whose answer would change the advice. Save with `account.py set "<account>" --brand "..." --target-cpa ...` only what the owner told you or confirmed, so no other tool asks again; a working value is never saved. `account.py flags "<account>" --for <script>` prints that script's flags filled in (`weekly_triage`, `audit_engine`, `lag_check`, `budget_plan`, `st_miner`, `build_facts`, `live_to_report`, `ops_engine`). Data, in this order: exports the owner already gave (in the folder or the chat) are the data; use them and name their date range. With no exports, read the account live when there is no live data or it is more than 2 days old: in Claude Code with connect-data-sources, in a chat app through its Google Ads connector or the PPC.io folder in Drive, as `core/LIVE-DATA.md` says. Ask for exports only when neither exists.
+
 ## Start here
 
 - Check if a local `landing-pages/*/context.md` exists first for business model, target CPA/ROAS, contribution margin, and geography.
-- Ask in one line if data is missing: *"In Google Ads, open Campaigns (last 30 to 90 days, plus a prior spend tier if you scaled recently), include Cost, Clicks, Conversions, Conv. value, Cost / conv., Search impr. share, Search lost IS (budget), and Search lost IS (rank), Download .csv and drop it here. Or ask me to help connect Google Ads + Search Console via `connect-data-sources`."*
+- Connect first. If nothing is connected and no files were given, ask in one line to connect Google Ads read-only (load `connect-data-sources`: it prepares the connection and the owner only pastes one script into Google Ads). Only if they cannot connect, give the export steps: *"In Google Ads, open Campaigns (last 30 to 90 days, plus a prior spend tier if you scaled recently), include Cost, Clicks, Conversions, Conv. value, Cost / conv., Search impr. share, Search lost IS (budget), and Search lost IS (rank), Download .csv and drop it here. Or ask me to help connect Google Ads + Search Console via `connect-data-sources`."*
 
 ## First-Principles Scaling Math (Average CPA Lies; Marginal CPA Decides)
 
 Run exact arithmetic via `python3` whenever given CSV exports; never eyeball headroom or marginal return, and never fabricate industry benchmarks.
+
+**Run the headroom math first** (script path: if `${CLAUDE_SKILL_DIR}` is empty, use the folder containing this `SKILL.md`):
+`python3 "${CLAUDE_SKILL_DIR}/scripts/is_headroom.py" --csv <campaigns.csv> --days <days in export> [--brand "<brand terms>"] [--target-cpa <CPA>] [--marginal-cpc-uplift 1.3]`
+It reads Google's hidden values (`< 10%`, `> 90%`, `--`) as bounds and lists them under `hidden_values` (say "under 10%", never a made-up exact figure), strips Brand, and per Non-Brand campaign gives the impressions, clicks, cost and conversions the budget missed: `missed impressions = impressions / IS x Lost IS (budget)`. The marginal CPC uplift is an assumption: say so, and show the result at 1.2 and 1.5 when the verdict flips between them. Never sum or average impression share across campaigns or days; it only weights by eligible impressions. Use a campaign-level (not daily) export.
 
 1. **Read the 3-way Impression Share Split (Non-Brand ONLY; always strip Brand first):**
    - **High Search Lost IS (Budget) (>15% to 20%) on profitable Non-Brand campaigns:** Genuine unmet demand. Why: Google already wins the auction cheaply and simply runs out of daily budget. Scale in controlled 15% to 20% steps every 7 to 14 days while watching marginal CPA.
@@ -26,7 +34,8 @@ Run exact arithmetic via `python3` whenever given CSV exports; never eyeball hea
 3. **Check for Organic / SEO Cannibalization & Conversion Ceiling:**
    - Before pouring extra Search budget into keywords where the business already ranks Organic #1 to #3 with low competition, note the 10% to 30% organic click cannibalization risk (cross-check Search Console via `connect-data-sources`).
    - Remember: lifting landing page CVR from 3% to 4.5% (`landing-page`) expands profitable Search headroom by 50% automatically because you can afford higher Ad Rank at the same CPA.
-4. **Small-sample & restraint discipline:** Never judge headroom on <20 clicks or <10 conversions, never raise an unspent budget, and never recommend raising spend on a leaking account before waste is cut (`ppc-strategic-audit`).
+4. **Fund winners from losers before raising the total:** If one Non-Brand campaign is budget-limited at a good CPA while another spends with zero conversions (`zero_conversion_campaigns`) or runs over 1.5x target, move that money first. The buyer gets more leads at the same total spend, which beats any budget raise.
+5. **Small-sample & restraint discipline:** Never judge headroom on <20 clicks or <10 conversions, never raise an unspent budget, and never recommend raising spend on a leaking account before waste is cut (`ppc-strategic-audit`).
 
 ### Weak 5/10 vs. 10/10 Scaling Verdict
 

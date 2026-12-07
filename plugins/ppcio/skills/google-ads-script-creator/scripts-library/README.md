@@ -1,4 +1,4 @@
-# Production Google Ads Scripts Library (21 Ready-to-Run Scripts)
+# Production Google Ads Scripts Library (22 Ready-to-Run Scripts)
 
 Every script below is production-tested, GAQL-first, and ready to paste into Google Ads (**Tools & Settings > Bulk Actions > Scripts**). Update the `CONFIG` block at the top, run in **Preview** mode first, then schedule.
 
@@ -11,7 +11,7 @@ Every script below is production-tested, GAQL-first, and ready to paste into Goo
 | `03-ad-copy-performance-matrix.js` | Side-by-side RSA & ad copy performance comparison | Google Sheet |
 | `04-pmax-asset-performance-dump.js` | Performance Max asset group & asset-level performance dump | Google Sheet |
 | `05-negative-keyword-gap-finder.js` | Finds wasted search terms missing from negative lists across campaigns | Google Sheet |
-| `06-competitor-auction-insights-export.js` | Exports competitor impression share & overlap trends | Google Sheet |
+| `06-competitor-auction-insights-export.js` | Exports competitor impression share & overlap trends (Google refuses these fields for some accounts; the script then says so) | Google Sheet |
 | `07-landing-page-ad-mismatch-detector.js` | Flags ad-to-landing-page URL, status, and relevance mismatches | Google Sheet |
 | `08-budget-pacing-intelligence.js` | Monthly budget pacing projections and daily spend alerts | Google Sheet / Email |
 
@@ -37,3 +37,6 @@ Every script below is production-tested, GAQL-first, and ready to paste into Goo
 | `20-ai-keyword-expansion-engine.js` | Surfaces high-converting search terms ready for exact-match promotion | Google Sheet |
 | `21-pmax-insight-engine.js` | PMax channel split (Shopping/Search/Display/Video), search themes & waste | Google Sheet / Email |
 | `22-mcc-daily-monitor.js` | Daily MCC anomaly monitor (spend spikes, zero-impression drops, disapproval alerts) | MCC Email Alert |
+| `23-ppcio-live-sync-bridge.js` | Daily read-only copy of the account (campaigns, search terms, landing pages, conversion setup, bidding, networks, change history, products) into a private Sheet in your own Drive. Same file as connect-data-sources uses | Google Sheet |
+
+Check any script before handing it over: `node ../scripts/check_script.cjs <script.js>`.

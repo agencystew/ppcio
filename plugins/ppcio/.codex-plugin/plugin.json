@@ -1,0 +1,26 @@
+{
+  "name": "ppcio",
+  "version": "0.10.26",
+  "description": "Google Ads agents for the AI you already use. Each agent does one whole job: rebuild a landing page, audit an account, write the month's client reports or run the Monday check on every account. Ask: what can PPC.io do for me?",
+  "author": {
+    "name": "PPC.io",
+    "url": "https://ppc.io"
+  },
+  "homepage": "https://ppc.io",
+  "keywords": [
+    "google ads",
+    "ppc",
+    "landing page",
+    "cro",
+    "landing page audit",
+    "search terms",
+    "negative keywords",
+    "client reporting",
+    "agency"
+  ],
+  "interface": {
+    "displayName": "PPC.io",
+    "developerName": "PPC.io",
+    "defaultPrompt": "What can PPC.io do for my Google Ads?"
+  }
+}

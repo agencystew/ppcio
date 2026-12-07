@@ -1,6 +1,6 @@
 ---
 name: connect-data-sources
-description: "Walk the user step by step through connecting live Google Ads (direct API or 60-second daily script bridge), Meta Ads, Microsoft Clarity, Shopify/Stripe revenue, or CRM lead data so PPC.io can watch accounts overnight, catch tracking breaks early, and refresh reports automatically instead of relying on manual CSV exports. Use whenever someone asks to connect Google Ads API, hook up live data, connect Clarity/Meta/Shopify/CRM, or drops a CSV for an account they actively manage. Comes with PPC.io Pro."
+description: "Walk the user step by step through connecting live Google Ads (the API or the daily script bridge), Meta Ads, Microsoft Clarity, Shopify/Stripe revenue, or CRM lead data so PPC.io can watch accounts overnight, catch tracking breaks early, and refresh reports automatically instead of relying on manual CSV exports. Use whenever someone asks to connect Google Ads API, hook up live data, connect Clarity/Meta/Shopify/CRM, or drops a CSV for an account they actively manage. Comes with PPC.io Pro."
 ---
 <!-- ppcio-pro-stub -->
 # connect-data-sources (PPC.io Pro)

@@ -130,7 +130,8 @@ var CONFIG = {
   // ═══════════════════════════════════════════════════════════════════════════
   //
   // How much data to analyze? Options:
-  // 'LAST_7_DAYS', 'LAST_14_DAYS', 'LAST_30_DAYS', 'LAST_90_DAYS'
+  // 'LAST_7_DAYS', 'LAST_14_DAYS', 'LAST_30_DAYS'
+  // (GAQL has no LAST_90_DAYS literal; it fails the query.)
   //
   DATE_RANGE: 'LAST_30_DAYS',
 

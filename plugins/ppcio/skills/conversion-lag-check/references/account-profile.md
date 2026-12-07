@@ -9,10 +9,13 @@ targets change.
 ## How a skill uses it
 1. Look for a file named `account-profile*.md` in the chat, the Project
    knowledge, or pasted text that starts with "Account profile".
-2. If there is none, ask only for the fields marked with the skill's name
-   below, one question at a time, then offer the filled profile back so
-   the user can save it.
-3. Never fill a field with a guess. Write "unknown" and say what that
+2. If there is none, do not stop the job to ask. Fill the fields marked
+   with the skill's name below from the data where it can (and label each
+   as an assumption in the answer), then ask at most 3 questions at the
+   end, only those whose answer would change the advice.
+3. Never save a guess as a fact. A working value is used and labelled;
+   only what the owner told you or confirmed goes into the profile. Where
+   the data cannot give a value, write "unknown" and say what that
    changes in the answer.
 
 ## Template (copy, fill, save)

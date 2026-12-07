@@ -1,14 +1,32 @@
 # What changed in PPC.io
 
-Newest first. Update: in Claude Code, /plugin then Marketplaces then ppcio then Update. Elsewhere, run the install line again.
+Newest first. How to update:
 
-## 0.10.24 (05 Dec 2026)
+- Claude Code: /plugin, then Marketplaces, then ppcio, then Update.
+- claude.ai: Plugins in the left sidebar, then Add, then Upload plugin, and pick each new PPC.io ZIP. Choose Replace.
+- ChatGPT: the PPC.io plugin's page, then More actions, then Upload new version, and pick the new ppcio.zip. Swap the new ppcio-tools.zip into the project's files.
+- Anywhere else: run the install line again.
 
-- Removes client names from code comments
+In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
-## 0.10.23 (05 Dec 2026)
+## 0.10.27 (07 Dec 2026)
 
-- Tidied a code comment in the report design file
+- Launch build: walkthrough fixes (install chat uses PPC.io, buyer files in your folder, Windows via Git Bash), second shop checks, report restyle
+
+## 0.10.26 (06 Dec 2026)
+
+- Asking where the money is wasted, or for negative keywords, now starts PPC.io's search-term check straight away
+- In ChatGPT every job runs PPC.io's own scripts instead of redoing the sums by hand
+- Money shows in your account's own currency, read from your data
+- In Claude Code and Codex, every job saves what it learned about the account in the work folder, so the next session does not ask again
+
+## 0.10.25 (06 Dec 2026)
+
+- Monday check: a BUDGET section raises campaigns held back by budget and cuts proven losers to fit your monthly budget, never a service you are fixing
+- Change history now shows old and new values, such as a budget going from $75 to $55
+- Every job asks to connect Google Ads first; exports are only a fallback
+- ChatGPT: put ppcio-tools.zip in a Project's Sources once and every chat there runs PPC.io's own checks
+- Connect Google Ads live in claude.ai or ChatGPT through Google's own server on your Cloud Run, read-only
 
 ## 0.10.22 (05 Dec 2026)
 

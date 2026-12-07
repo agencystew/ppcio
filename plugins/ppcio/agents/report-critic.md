@@ -25,6 +25,12 @@ Score each of the 5 dimensions from 1 to 10 (be brutal: a generic Bootstrap-look
 4. `mobile_polish` — Does `phone.png` (390px) read effortlessly with zero horizontal overflow or clipped tables?
 5. `truth_zero_slop` — Does every visible number match `facts.json`, zero JS errors (`shot-report.json`), zero AI deck buzzwords, zero em dashes, and zero platform jargon?
 
+Then check the 8 Client Report Rules in `SKILL_DIR/TASTE.md` one by one, on what is rendered. Each broken rule caps one score at 6:
+- No eyebrows, and every trend drawn as a chart: `chart_craft`.
+- Proof the client can see, the whole period by every person, and a plan with named owners: `executive_hierarchy`.
+- A good month called luck, a lead count that differs from the last report, a stock claim, or homework for the client: `truth_zero_slop`.
+Name the broken rule in `critic.md`, with the exact line or element.
+
 Write two files:
 - `<work-dir>/final/scores.json`: `{"brand_fidelity": N, "executive_hierarchy": N, "chart_craft": N, "mobile_polish": N, "truth_zero_slop": N, "min_score": N, "pass": true|false}` (`pass` is true ONLY when `min_score >= 9`).
 - `<work-dir>/final/critic.md`: Crisp verdict + numbered list of exact surgical fixes for every dimension below 9 (naming exact elements, spacing/contrast flaws, or copy lines to fix).
