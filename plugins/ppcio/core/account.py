@@ -70,6 +70,16 @@ AREA_CURRENCY = [
 ]
 
 
+# The account facts a person confirms. A field in a profile's "working" list holds a value a script or the
+# model worked out, used until the owner confirms it with set.
+FACT_KEYS = ("brand_terms", "type", "target_cpa", "target_roas", "budget", "currency", "label", "area", "margin",
+             "vat", "targets", "website")
+FACT_LABELS = {"brand_terms": "brand words", "type": "business type", "target_cpa": "target cost",
+               "target_roas": "target return", "budget": "budget", "currency": "currency", "label": "what a result is",
+               "area": "service area", "margin": "margin", "vat": "VAT", "targets": "per-service targets",
+               "website": "website"}
+
+
 def currency_from_area(area):
     """The currency sign for a service area, or None when the area does not name one clear country."""
     hits = {sign for sign, pat in AREA_CURRENCY if re.search(pat, (area or "").lower())}
@@ -199,6 +209,11 @@ def write_memory(root, note=None, account=None, out=None):
         if note and (account is None or find(root, account) and find(root, account)["slug"] == a["slug"]):
             # The same finding from a rerun on the same exports is said once (6 Dec: one file held it 6 times).
             notes = [x for x in notes if x.split(": ", 1)[-1] != note]
+            if " found:" in note:
+                # One job's findings once a day: a second run of the same job (the 7-day view after the 90-day
+                # one) replaces the first instead of adding a near copy (AX run 6, 7 Dec 2026).
+                job_ = note.split(" found:")[0]
+                notes = [x for x in notes if not (x.startswith(today) and x.split(": ", 1)[-1].split(" found:")[0] == job_)]
             notes.append(f"{today}: {note}")
             notes_p.parent.mkdir(parents=True, exist_ok=True)
             notes_p.write_text("\n".join(notes) + "\n", encoding="utf-8")
@@ -269,6 +284,15 @@ def chat_autosave(root=".", account=None, facts=None, findings=None, job="check"
         p = root / ".ppcio" / "accounts" / slug / "profile.json"
         prof = read_json(p) or {"name": name}
         if auto and not existing:
+            # One stand-in account at most: a second script run with other flags joins the first.
+            stand = [a for a in accts if a["facts"].get("auto_named")]
+            if stand:
+                existing = stand[0]
+                name = existing["facts"].get("name") or existing["slug"]
+                slug = existing["slug"]
+                p = root / ".ppcio" / "accounts" / slug / "profile.json"
+                prof = read_json(p) or {"name": name}
+        if auto and not existing:
             prof["auto_named"] = True  # account.py set "<real name>" adopts it, so memory holds one account
         if not existing:
             # Facts from a script's flags may be the agent's working values, not the owner's word (AX run, 7 Dec 2026:
@@ -280,10 +304,19 @@ def chat_autosave(root=".", account=None, facts=None, findings=None, job="check"
             # (AX run 3, 7 Dec: a Monday check overwrote the service area the agent had just saved).
             if v not in (None, "", []) and not (owner_set and prof.get(k) not in (None, "", [])):
                 prof[k] = v
+                # A value a script ran with is a working value until the owner confirms it with set. It is kept,
+                # marked per field, so the next job starts from it and still calls it an assumption (7 Dec 2026:
+                # a guessed brand word read as confirmed after set confirmed other fields).
+                if k not in ("name",):
+                    prof["working"] = sorted(set(prof.get("working") or []) | {k})
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         old_ver = memory_kit_version(root)
         note = None
+        if findings and prof.get("target_roas") not in (None, "", []):
+            # A shop is judged on sales value: cost-per-conversion findings built on a count that may hold carts
+            # mislead the next session (AX run 6: memory files carried "true Non-Brand CPA 30.61").
+            findings = [f for f in findings if not re.search(r"\bCPA\b", str(f))]
         if findings:
             short = [_first_sentence(f) for f in findings[:4]]
             note = f"{job} found: " + "; ".join(short)
@@ -410,7 +443,8 @@ def picture(root, today=None):
         i, m = find_pull(prof)
         if i is not None:
             used.add(i)
-        accounts.append(_entry(root, slug, prof, m, today, confirmed=prof.get("confirmed", True) is not False))
+        accounts.append(_entry(root, slug, prof, m, today, confirmed=prof.get("confirmed", True) is not False
+                               and not prof.get("working")))
     for i, m in enumerate(pulls):
         if i not in used:
             name = m.get("account_name") or clean_cid(m.get("customer_id")) or "Live account"
@@ -585,7 +619,11 @@ def describe(a):
     if f.get("budget"):
         facts.append(f"budget {cur}{show_money(f['budget'])} a month")
     if facts:
-        lines.append("  Facts: " + "; ".join(facts) + ("" if a["confirmed"] else " (not confirmed)"))
+        lines.append("  Facts: " + "; ".join(facts) + (" (not confirmed)" if f.get("confirmed") is False else ""))
+    wk = [FACT_LABELS.get(k, k) for k in (f.get("working") or []) if f.get(k) not in (None, "", [])]
+    if wk:
+        lines.append("  Working values, not confirmed by the owner: " + ", ".join(wk) + ". Use them and call them"
+                     " assumptions in the answer. When the owner confirms one, run set with it.")
     live = a.get("live")
     if live:
         age = live["age_days"]
@@ -682,9 +720,30 @@ def main():
                 if not p.parent.exists():
                     old_dir.rename(p.parent)
         prof = read_json(p) or {"name": args.account}
+        # Any other stand-in left by a job script folds into this account, so memory holds one picture
+        # (AX run 6, 7 Dec 2026: the buyer's memory file held "Harbourline Outdoor" and a copy as "My account").
+        notes_here = p.parent / "notes.md"
+        for a in picture(root):
+            if a["facts"].get("auto_named") and a["slug"] != slug:
+                d_ = root / ".ppcio" / "accounts" / a["slug"]
+                old_n = (d_ / "notes.md").read_text(encoding="utf-8").splitlines() if (d_ / "notes.md").exists() else []
+                have = notes_here.read_text(encoding="utf-8").splitlines() if notes_here.exists() else []
+                add = [n for n in old_n if n.strip() and n not in have]
+                if add:
+                    notes_here.parent.mkdir(parents=True, exist_ok=True)
+                    notes_here.write_text("\n".join(have + add) + "\n", encoding="utf-8")
+                for k_, v_ in a["facts"].items():
+                    if k_ not in ("name", "auto_named", "confirmed", "slug", "working") and prof.get(k_) in (None, "", []):
+                        prof[k_] = v_
+                        if k_ in FACT_KEYS:
+                            prof["working"] = sorted(set(prof.get("working") or []) | {k_})
+                import shutil
+                shutil.rmtree(d_, ignore_errors=True)
         prof["name"] = args.account
         prof.pop("auto_named", None)
-        prof.pop("confirmed", None)  # the owner's word now stands behind the profile
+        was_unconfirmed = prof.get("confirmed") is False
+        prof.pop("confirmed", None)
+        given = set()
         for k, v in (("brand_terms", brand_terms(args.brand) if args.brand is not None else None), ("type", args.type),
                      ("target_cpa", args.target_cpa), ("target_roas", args.target_roas), ("budget", args.budget),
                      ("currency", args.currency), ("label", args.label),
@@ -694,12 +753,31 @@ def main():
                      ("targets", args.targets)):
             if v is not None:
                 prof[k] = v
+                given.add(k)
+        # The owner's word stands behind the fields given here, and only those. A field a script saved before
+        # stays a working value until set names it.
+        working = set(prof.get("working") or [])
+        if was_unconfirmed:
+            working |= {k_ for k_ in FACT_KEYS if prof.get(k_) not in (None, "", [])}
+        working -= given
+        if working:
+            prof["working"] = sorted(working)
+        else:
+            prof.pop("working", None)
         if existing and not existing["confirmed"]:
             prof.setdefault("customer_id", existing["facts"].get("customer_id", ""))
         prof["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("SAVED:\n" + describe(find(root, args.account) or _entry(root, slug, prof, None, None)))
+        # Keep every memory file in the folder in step with the saved facts (AX runs, 7 Dec 2026: the buyer's
+        # ppcio-memory.md still showed a stand-in "My account" after the owner's name was saved).
+        for mp in (root / ".ppcio" / MEMORY_NAME, root / MEMORY_NAME):
+            if mp.exists():
+                try:
+                    write_memory(root, None, args.account, out=mp)
+                except Exception as e:
+                    print(f"(Memory file {mp} not refreshed: {e})")
         return 0
 
     if args.cmd == "memory":
@@ -712,17 +790,20 @@ def main():
             prof = read_json(pp) or {"name": target["facts"].get("name") or target["slug"]}
             before = dict(prof)
             for k, v in (("currency", args.currency), ("area", args.area)):
-                if v:
+                if v and prof.get(k) != v.strip():
                     prof[k] = v.strip()
+                    # What the model worked out is a working value; set confirms it when the owner says so.
+                    prof["working"] = sorted(set(prof.get("working") or []) | {k})
             if args.currency:
                 prof.pop("currency_from", None)
             # A currency the model will not save itself comes from the area when it names one country (rerun 4).
             guess = None if prof.get("currency") else currency_from_area(prof.get("area"))
             if guess:
                 prof["currency"], prof["currency_from"] = guess, "area"
-                print(f"SAVED: currency {guess}, from the service area ({prof.get('area')})."
-                      " Correct it with --currency if that is wrong. In your answer say the currency is saved;"
-                      " do not call it assumed.")
+                prof["working"] = sorted(set(prof.get("working") or []) | {"currency"})
+                print(f"KEPT AS A WORKING VALUE: currency {guess}, from the service area ({prof.get('area')})."
+                      " Call it an assumption in the answer, like any working value; it is confirmed when the owner"
+                      " says so and you run set --currency.")
             if prof != before:
                 pp.parent.mkdir(parents=True, exist_ok=True)
                 pp.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

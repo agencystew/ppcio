@@ -124,6 +124,37 @@ def is_value_account(rows, brand_pattern=""):
     return cost > 0 and val / cost >= 0.5
 
 
+def check_undo(move):
+    """Every move gets the day to check it and its own undo step, written by code so no answer leaves them out
+    (AX run 5, 7 Dec 2026: judges marked 3 of 3 waste answers down for 'no undo per change')."""
+    from datetime import date as _d, timedelta as _td
+    m = move.lower()
+    parts, days = [], 7
+    if m.startswith(("find out", "check which", "look at", "open ")):
+        d2 = _d.today() + _td(days=2)
+        return f"Check: {d2.day} {d2.strftime('%b')}. Undo: nothing to undo, this step only checks."
+    if "partners" in m:
+        days = 30; parts.append("switch Search partners back on in the campaign settings")
+    if "brand exclusion" in m:
+        days = 14; parts.append("remove the brand exclusion from the campaign settings")
+    if "off that list" in m or "take the negative" in m:
+        days = 1; parts.append("put the word back on the list (only the searches you meant to block)")
+    elif "negative" in m and "brand exclusion" not in m:
+        days = 14; parts.append("remove that negative from the campaign's negative keywords")
+    if "back to phrase" in m or "match type" in m:
+        days = 14; parts.append("set those keywords back to the old match type")
+    if "max cpc" in m:
+        parts.append("remove the max CPC limit")
+    if "budget" in m and ("raise" in m or "lower" in m or "back down" in m or "put its budget" in m):
+        parts.append("put the daily budget back to the old figure")
+    if not parts:
+        parts.append("reverse the one edit (Change history keeps the old value)")
+    undo = "; ".join(parts)
+    dd = _d.today() + _td(days=days)
+    when = f"{dd.day} {dd.strftime('%b')}"
+    return f"Check: {when}. Undo: {undo}."
+
+
 def parse_targets(text):
     """'Implants=250, Emergency=90' -> [('implants', 250.0), ('emergency', 90.0)]. A campaign whose name holds
     the word gets that target; the rest get the account target. Multi-service accounts carry different targets."""
@@ -293,8 +324,11 @@ def triage_weekly(rows, brand_pattern="", target_cpa=None, target_roas=None, val
                 cdf += term
                 term *= lam / (i + 1)
             if cdf >= 0.10:
-                if target_cpa and b4["cpa"] and b4["cpa"] > target_cpa * 1.25:
-                    pass  # over target for 4 weeks as well: keep it, that is not chance
+                svc_target = target_cpa != account_target
+                if target_cpa and b4["cpa"] and b4["cpa"] > target_cpa * (1.0 if svc_target else 1.25):
+                    pass  # over target for 4 weeks as well: keep it, that is not chance. A per-service target the owner
+                    # set is a hard line (AX run 5, 7 Dec 2026: Manly Implants at A$253 for 4 weeks against A$250 was
+                    # called a normal week by all 3 Monday answers)
                 else:
                     noise.append({"campaign": c, "cost": cur["cost"], "clicks": cur["clicks"],
                                   "expected_leads": round(lam, 2), "kind": "normal_week"})
@@ -328,6 +362,8 @@ def triage_weekly(rows, brand_pattern="", target_cpa=None, target_roas=None, val
                 "cvr_4w_avg": b4["cvr"],
                 "pattern": "no conversions" if zero_conv else kind,
                 "primary_lever": driver,
+                "target": target_cpa,
+                "service_target": target_cpa != account_target,
             })
 
     movers.sort(key=lambda x: x["cost"], reverse=True)
@@ -496,11 +532,26 @@ def print_finding(n, f):
         print(f"     {line}.")
     if f.get("also_changed"):
         print("     Also changed in this campaign: " + "; ".join(f["also_changed"][:2])
-              + ". Context only: fix the fault above first, and judge any bid target after 2 weeks of serving.")
+              + ". Not the cause: the campaign served with these settings before the fault above. Say so in one"
+              " line, so nobody changes the bid target to fix it; judge the target after 2 weeks of serving.")
     print(f"     First move: {f['first_move']}")
+    if "Undo:" not in f["first_move"]:
+        print(f"     {check_undo(f['first_move'])}")
 
 
-def budget_fit(rows, checks, target, monthly, cur="$"):
+# The kit's one rule for answer length, by job. The SKILL.md files quote the same numbers.
+LENGTH_RULE = ("the skill you started from sets it: Monday check under 450 words; wasted spend and negatives about"
+               " 700; full audit about 1,200 words of prose; a drop check under 300. Tables and lists the owner"
+               " pastes go in files, not in the count.")
+# The kit's one definition of the changes file. SKILL.md files and plan_check.py use the same one.
+CHANGES_FILE_RULE = ("<account>-changes.csv, one row per change in the order to apply it: Google Ads Editor columns"
+                     " plus Action, Reason, List (for a shared negative list), Check day and Undo. A step Editor"
+                     " cannot make is a row too, with the step in Action. Then run ppc-playbooks/scripts/plan_check.py"
+                     " --changes <that file> --write-editor <account>-editor.csv: it holds what fails, writes the"
+                     " import file that passes the Editor linter, and prints the paste list and the by-hand steps.")
+
+
+def budget_fit(rows, checks, target, monthly, cur="$", value=False):
     """Daily budgets against the monthly budget, and where a cut should come from.
 
     Claude app and ChatGPT tests, 6 Dec: 3 of 4 Monday answers fitted the budget by halving a core service
@@ -566,8 +617,13 @@ def budget_fit(rows, checks, target, monthly, cur="$"):
             f["first_move"] = (f"Raise the budget from {cur}{cur_b:,.0f} to {cur}{new_b:,.0f} a day now (the BUDGET block"
                                " below fits that into the monthly budget)"
                                + (f", then in steps towards {end.group(1)} (the level that stops the loss)" if end else "")
-                               + ". Recheck its cost per conversion in 7 days.")
-            if checks.get("tracking_broken") and "real lead" not in f.get("what", ""):  # CRM-judged: not on Google's count
+                               + (". Recheck its ROAS in 7 days." if value else ". Recheck its cost per conversion in 7 days."))
+            if value and checks.get("tracking_broken"):
+                # A shop's case rests on sales value and ROAS, which a counting fault does not touch, so the raise goes
+                # today. Holding it contradicted the audit skill, and a 7 Dec blind judge marked that delay down.
+                f["first_move"] += (" This goes today: its case rests on sales value and ROAS, which the counting fault"
+                                    " does not touch.")
+            elif checks.get("tracking_broken") and "real lead" not in f.get("what", ""):  # CRM-judged: not on Google's count
                 f["first_move"] = ("Only after the tracking fault above is fixed and its cost per lead holds on real leads: "
                                    + f["first_move"])
     if raises:
@@ -798,14 +854,34 @@ def main():
         if nbc["cost_per_real_lead"] >= blended * 1.4:
             print(f"Brand hides it: with brand, {cur}{blended:,.2f} per real lead; without brand, {cur}{nbc['cost_per_real_lead']:,.2f}."
                   + (f" Only the first is near the {cur}{args.target_cpa:,.0f} target." if args.target_cpa and blended <= args.target_cpa * 1.15 else ""))
-    elif not value_mode and b["cpa"] and t["cpa"] is not None:
+    if not value_mode and b["cpa"] and t["cpa"] is not None:
+        # Google's own count too, even when the CRM line above fired: judges look for the blended vs brand vs
+        # non-brand figures side by side (AX run 5, 7 Dec 2026: 3 of 3 waste answers never quantified it).
         allw = res["brand"]["this_week"]
         tot_conv = t["conv"] + allw["conv"]
         if tot_conv:
             blended = (t["cost"] + allw["cost"]) / tot_conv
-            if t["cpa"] >= blended * 1.4:
-                print(f"Brand hides it: blended {cur}{blended:,.2f} a conversion; non-brand {cur}{t['cpa']:,.2f}"
-                      f" (this week). Put both figures in the answer's first lines.")
+            if t["cpa"] >= blended * (1.15 if nbc else 1.4):
+                print(f"Brand hides it on Google's count: blended {cur}{blended:,.2f} a conversion; brand"
+                      f" {cur}{allw['cpa'] or 0:,.2f}; non-brand {cur}{t['cpa']:,.2f} (this week). Put these figures in the"
+                      " answer's first lines.")
+                # The whole file too: judges asked for the longer-run gap stated plainly (AX run 10, 7 Dec 2026).
+                tot = {True: [0.0, 0.0], False: [0.0, 0.0]}
+                dd_ = set()
+                for r in rows:
+                    c_ = col(r, ["Campaign", "Campaign name"])
+                    d_ = col(r, ["Day", "Date"])
+                    if not c_ or not d_:
+                        continue
+                    dd_.add(d_)
+                    k_ = bool(_is_brand(c_, args.brand))
+                    tot[k_][0] += parse_num(col(r, ["Cost", "Spend"]))
+                    tot[k_][1] += parse_num(col(r, ["Conversions", "Conv."]))
+                ac, av = tot[True][0] + tot[False][0], tot[True][1] + tot[False][1]
+                if av and tot[False][1] and len(dd_) >= 28:
+                    print(f"  Over the whole file ({min(dd_)} to {max(dd_)}): blended"
+                          f" {cur}{ac / av:,.2f} a conversion; non-brand {cur}{tot[False][0] / tot[False][1]:,.2f}."
+                          " Say both windows by name.")
     if checks["tracking_broken"]:
         print("Conversion counts are wrong (first item below). Judge on sales value (ROAS), which it does not touch, not on conversions."
               if value_mode else
@@ -865,7 +941,7 @@ def main():
         if f.get("jumped") and f.get("since") and not value_mode:  # a shop is judged on sales value, which it does not touch
             f["clean_baseline"] = clean_baseline(rows, _parse_day(f["since"]), args.brand, cur,
                                                  set(f.get("jumped_campaigns") or []) or None)
-    fit = budget_fit(rows, checks, args.target_cpa, args.budget, cur)  # before the findings: it sets their budget step
+    fit = budget_fit(rows, checks, args.target_cpa, args.budget, cur, value_mode)  # before the findings: it sets their budget step
     n = 0
     print("\nBROKEN: fix today")
     if not checks["broken"]:
@@ -947,7 +1023,24 @@ def main():
         print("  This week: the DRIFTING items as one numbered list, biggest money first. Each move names the campaign,"
               " the money, the day you check it, and its own undo step.")
         print("  Money freed by a cut goes to the winner held back by budget, when there is one; say which.")
-        print("  Then LEAVE ALONE, by name. One screen: under 450 words, detail in the files beside it.")
+        print("  Then LEAVE ALONE, by name, including every search it lists with the word never to block (a judge"
+              " marks an answer down when one is missing).")
+        # One length per job, the same here and in each SKILL.md. Printing "under 450" to every job contradicted
+        # the waste and audit skills (all 12 cold agents, 7 Dec 2026).
+        print("  Length: " + LENGTH_RULE)
+        print("  Put each change, with its check day and undo step, in the changes file beside the answer, and name"
+              " it: " + CHANGES_FILE_RULE)
+        print("  A budget raise or bid change on a campaign the tracking fault touches waits for the fixed count,"
+              " unless its case rests on figures from before the fault, or on sales value and ROAS when only the"
+              " count is wrong: say which.")
+        # AX run 9 (7 Dec 2026): a judge capped an answer at 6 for a search's cost averaged over 3 of its 6
+        # campaigns; two answers lost a point for a 90-day figure under a 'this week' heading; three for no
+        # owner's-yes step before changes go live.
+        print("  Quote figures as printed here. A search's figure is its total across every campaign above, never an"
+              " average of some of them. Every figure sits under a heading or in a sentence that names its own dates:"
+              " a 90-day or CRM figure never goes under 'this week'.")
+        print("  End the plan with one line: nothing goes live until the owner says yes to the list; then the changes"
+              " file is applied in its order.")
     _next_steps(args)
     _remember(args, checks, res)
 

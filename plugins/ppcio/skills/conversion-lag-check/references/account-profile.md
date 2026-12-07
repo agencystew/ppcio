@@ -13,8 +13,9 @@ targets change.
    with the skill's name below from the data where it can (and label each
    as an assumption in the answer), then ask at most 3 questions at the
    end, only those whose answer would change the advice.
-3. Never save a guess as a fact. A working value is used and labelled;
-   only what the owner told you or confirmed goes into the profile. Where
+3. Never save a guess as a fact. A working value is used and labelled.
+   The job scripts keep it marked as working; only what the owner told you
+   or confirmed is confirmed (`account.py set`). Where
    the data cannot give a value, write "unknown" and say what that
    changes in the answer.
 

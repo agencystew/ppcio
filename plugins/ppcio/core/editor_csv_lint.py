@@ -23,11 +23,14 @@ VALID_EDITOR_HEADERS = {
     "Networks", "Targeting method", "Broad match keywords", "Bid strategy type",
     "Ad schedule", "Location", "Location ID", "Ad Group", "Ad group", "Status",
     "Ad type", "Keyword", "Placement", "Criterion Type", "Final URL",
-    "Max CPC", "Bid adjustment", "Labels", "Currency code",
+    "Max CPC", "Bid adjustment", "Labels", "Currency code", "Target CPA", "Target ROAS",
     *{f"Headline {i}" for i in range(1, 16)},
     *{f"Description {i}" for i in range(1, 5)},
     *{f"Path {i}" for i in range(1, 3)},
 }
+
+# Columns of the changes file that plan_check.py reads and drops when it writes the import file.
+REVIEW_COLUMNS = {"Action", "Reason", "List", "Check day", "Undo", "Why", "Order", "Where", "Change"}
 
 VALID_CRITERION_TYPES = {
     "Exact", "Phrase", "Broad",
@@ -226,8 +229,8 @@ def lint_csv(csv_path, protected_terms=None):
     unknown_headers = [h for h in headers if h and h not in VALID_EDITOR_HEADERS]
     for uh in unknown_headers:
         errors.append(f"Header '{uh}': UNRECOGNIZED_EDITOR_COLUMN (Google Ads Editor ignores or rejects non-standard headers)."
-                      + (" Keep Action and Reason in a separate review copy for plan_check; the import file holds only"
-                         " Editor columns." if uh in ("Action", "Reason", "List", "Target CPA") else ""))
+                      + (" This is the changes file, not the import file: run plan_check.py --changes <this file>"
+                         " --write-editor <import.csv> and lint the file it writes." if uh in REVIEW_COLUMNS else ""))
     if unknown_headers:
         errors.append("Allowed columns: " + ", ".join(sorted(h for h in VALID_EDITOR_HEADERS
                                                                if not h[-1].isdigit())) + ", Headline 1-15, Description 1-4, Path 1-2.")
@@ -257,8 +260,9 @@ def lint_csv(csv_path, protected_terms=None):
         if camp.lower() == "account":
             errors.append(f"Row {idx}: FABRICATED_ACCOUNT_CAMPAIGN ('Account' is not a real campaign name).")
         if ctype in ("Campaign Negative Location", "Campaign Negative Placement", "Negative Exact", "Negative Phrase", "Negative Broad") and not camp:
-            errors.append(f"Row {idx}: MISSING_CAMPAIGN on '{ctype}' row. Give the campaign; words for a shared negative"
-                          " list go in the answer's paste list (Tools > Shared library), not in this file.")
+            errors.append(f"Row {idx}: MISSING_CAMPAIGN on '{ctype}' row. Give the campaign. A shared negative list row"
+                          " belongs in the changes file with a List column; plan_check.py --write-editor checks it and"
+                          " prints it as the paste list (Tools > Shared library).")
 
         # Negative file accidentally using positive Phrase/Exact match type
         if is_negative_file and kw and ctype in ("Phrase", "Exact", "Broad"):
@@ -368,7 +372,10 @@ def main():
     if args.csv:
         targets.append(pathlib.Path(args.csv))
     if args.dir:
-        targets.extend(sorted(x for x in pathlib.Path(args.dir).glob("*.csv") if x.name != "ad-schedule-CURRENT.csv"))
+        # A changes file (<account>-changes.csv) is the plan the owner reads, not an import file: plan_check.py
+        # checks it and writes the import file, which is the one linted here.
+        targets.extend(sorted(x for x in pathlib.Path(args.dir).glob("*.csv") if x.name != "ad-schedule-CURRENT.csv"
+                              and not x.name.endswith("-changes.csv")))
     if not targets:
         ap.error("Provide --csv or --dir")
 

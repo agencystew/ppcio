@@ -9,6 +9,10 @@ Newest first. How to update:
 
 In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
+## 0.10.29 (07 Dec 2026)
+
+- Clearer Monday checks, audits and reports: every figure names its dates, leaks are ranked by money, and the skills' rules agree with each other
+
 ## 0.10.28 (07 Dec 2026)
 
 - One zip for the Claude app, the Monday check reads the daily Google Ads script files, at most 5 campaign pauses per push, and Codex gets each update
