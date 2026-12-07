@@ -28,6 +28,7 @@ import math
 import re
 import sys
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # sibling imports work under python3 -I too
 from gads_io import load_table, num, share, parse_date, guess_dayfirst, check_totals, currency_of
 
 DAILY = {
@@ -128,6 +129,7 @@ def main():
     ap.add_argument("--changes", help="change history export; found by itself when change_history*.csv sits beside --daily")
     ap.add_argument("--campaigns", help="campaign report for the recent week with the lost impression share columns; "
                     "found by itself when campaigns_7d*.csv sits beside --daily")
+    ap.add_argument("--currency", default="", help="Money sign, e.g. £ (default: the sign in the export, if any)")
     ap.add_argument("--today", help="today's date (default: the computer's date), for the data age warning")
     ap.add_argument("--min-complete", type=float, default=0.5,
                     help="days less complete than this are shown but marked too early")
@@ -140,7 +142,7 @@ def main():
     if not cm["cost"] and not cm["cost_micros"]:
         sys.exit("No Cost column found.")
     df = guess_dayfirst([r[cm["day"]] for r in rows])
-    cur = currency_of(rows, [cm["cost"]]) or ""
+    cur = a.currency or currency_of(rows, [cm["cost"]]) or ""
     data = []
     for r in rows:
         d = parse_date(r[cm["day"]], df)
@@ -201,7 +203,10 @@ def main():
             c = curves.get(camp)
             if c and sum(c.values()) >= 30:
                 curve_for[camp] = c
-                print(f"  {camp} (own curve): " + "  ".join(f"day{n}:{completeness(c, n):.0%}" for n in (0, 1, 2, 6, 13)))
+                same = all(abs(completeness(c, n) - completeness(acct, n)) < 0.02 for n in (0, 1, 2, 6, 13))
+                # "own curve" on five curves identical to the account's read as a bug (AX run 3, 7 Dec 2026).
+                print(f"  {camp} ({'own curve, same as the account' if same else 'own curve'}): "
+                      + "  ".join(f"day{n}:{completeness(c, n):.0%}" for n in (0, 1, 2, 6, 13)))
             else:
                 curve_for[camp] = acct
                 print(f"  {camp}: under 30 conversions in the lag file, using the account curve")
@@ -278,6 +283,21 @@ def main():
         late = R["adj"] - R["conv"]
         print(f"Still to arrive for the recent window (estimate): {late:.1f} conversions "
               f"({late / R['adj']:.0%} of the final count)")
+        if (today - as_of).days >= 2:
+            # The export is older than today, so more late conversions have arrived since. Give the agent the
+            # number a fresh export of the same dates should show, so it never works it out by hand (AX run 3,
+            # 7 Dec 2026: 3 of 3 drop runs derived it themselves, one wrongly).
+            ac = curves["__account__"]
+            exp_now = 0.0
+            for r in data:
+                if r_start <= r["day"] <= r_end:
+                    est = r["conv"] / max(comp(r["camp"], r["day"]), 1e-6)
+                    exp_now += est * completeness(curve_for.get(r["camp"], ac), (today - r["day"]).days)
+            lo_n, hi_n = max(exp_now - 1.645 * math.sqrt(exp_now), R["conv"]), exp_now + 1.645 * math.sqrt(exp_now)
+            print(f"RE-EXPORT CHECK: this export ends {as_of}; today is {today}. Export the same dates ({r_start} to"
+                  f" {r_end}) again today. If nothing broke it should show about {exp_now:.0f} conversions"
+                  f" (90% range {lo_n:.0f} to {hi_n:.0f}); under {lo_n:.0f} means a real drop. Give the owner this"
+                  " check in one line.")
         if R["early_days"]:
             print("Too early to judge on their own: " + ", ".join(str(d) for d in sorted(R["early_days"]))
                   + f" (under {a.min_complete:.0%} complete)")
@@ -380,6 +400,20 @@ def main():
         for d, who, what in side["changes"].get(camp, []):
             if b_start <= d <= r_end:
                 flags.append(f"CHANGE ON {d}: {what}" + (f" ({who})" if who else ""))
+                if "budget" in what.lower() and rw["adj"]:
+                    # Real spend either side of a budget change, and what undoing it buys. Agents did this sum
+                    # by hand and two got it wrong (AX run 3, 7 Dec 2026: "+£30 a day" when real spend moved £20).
+                    pre = [r for r in data if r["camp"] == camp and d - dt.timedelta(days=14) <= r["day"] < d]
+                    post = [r for r in data if r["camp"] == camp and d <= r["day"] <= r_end]
+                    if pre and post:
+                        sp_pre = sum(r["cost"] for r in pre) / len({r["day"] for r in pre})
+                        sp_post = sum(r["cost"] for r in post) / len({r["day"] for r in post})
+                        gap = sp_pre - sp_post
+                        more = gap * 7 / cpa if cpa and cpa != float("inf") and gap > 0 else 0
+                        flags.append(f"REAL SPEND {fm0(cur, sp_pre)} a day in the 14 days before {d}, {fm0(cur, sp_post)}"
+                                     f" a day since ({d} to {r_end})" + (f"; undoing it costs about {fm0(cur, gap)} a day"
+                                     f" ({fm0(cur, gap * 7)} a week) and should bring about {more:.1f} more conversions a"
+                                     f" week at its lag-adjusted CPA of {fm0(cur, cpa)}" if more else ""))
         if moved:
             for d, who, what in side["changes"].get("*", []):
                 if b_start <= d <= r_end:
@@ -408,6 +442,10 @@ def main():
             if line:
                 print(f"  {camp[:44]:<44} {line}")
 
+    print("\nHOW TO OPEN YOUR ANSWER: line 1 says whether something broke, with the lag-adjusted count against a"
+          " normal week and the dates. Line 2 is the one real loss above (if any) and its first move, with the money."
+          " Then at most 3 short points. One screen, under 300 words: the lag needs two sentences, not a lesson."
+          " Use the figures printed here; work out nothing by hand that this output already gives.")
     print("\nNotes: z beyond +/-1.96 means a change this big would happen by chance about 1 time in 20 or less. "
           "Lag-adjusted numbers are estimates from this account's own history, not Google's figures.")
 

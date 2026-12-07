@@ -13,7 +13,7 @@ The person just installed PPC.io, or wants to know what it does. Your job: get t
 
 Run `bash KIT/scripts/kit.sh licence`.
 
-- When they ask to link this machine (or computer), turn on or activate PPC.io Pro, or say they bought it, and sent no key: run `bash KIT/scripts/kit.sh link`. It prints `LINK:`, `CODE:` and the message to send. Send that message word for word as visible chat text, and end that message there: the buyer cannot click a link they have not seen. Only then, in the same turn, run `bash KIT/scripts/kit.sh link wait`. It waits for the click (up to 100 seconds, or 20 seconds when no page opened).
+- When they ask to link this machine (or computer), turn on or activate PPC.io Pro, or say they bought it, and sent no key: run `bash KIT/scripts/kit.sh link`. It prints `LINK:`, `CODE:` and the message to send. Send that message word for word as your reply, add "Tell me when you've clicked it.", and END YOUR TURN: the buyer cannot click a link they have not seen, and a chat shows nothing until the turn ends. Never run `link wait` in the same turn. When they answer, run `bash KIT/scripts/kit.sh link wait` (it checks for about 5 seconds).
   - `LINKED`: send the 2 "You're in" lines below. It already downloaded the Pro skills and the style library.
   - `WAITING`: send the message it prints word for word, add "Tell me when you've clicked it.", and end the turn. When they answer, run `bash KIT/scripts/kit.sh link wait` again.
   - `EXPIRED` or `NOT LINKED`: say what it printed in one plain line, and run `bash KIT/scripts/kit.sh link` again only when they ask.
