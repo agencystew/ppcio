@@ -186,7 +186,10 @@ def cmd_sum(a):
         per = colname(a.per)
         bot = sum(_num(r[per]) or 0 for r in picked)
         if not bot:
-            sys.exit(f"{per} sums to 0 over those rows, so there is no ratio.")
+            line = f"{a.label or 'total ' + col}: {tot:,.2f} with 0 {per}, so there is no ratio (say 'no {per.lower()} for {tot:,.2f}')"
+            print(line)
+            record([(tot, f"{tot:,.2f}", line), (round(tot, 2), f"{tot:,.2f}", line)], "facts.py sum")
+            return 0
         val = tot / bot * (100 if a.pct else 1)
         what = f"{col} / {per}" + (" x 100" if a.pct else "")
     else:
@@ -205,12 +208,36 @@ def cmd_sum(a):
     return 0
 
 
+ID = re.compile(r"\b(?:[A-Za-z]{1,6}[-_/]?\d[\w-]*|\d+[-_][A-Za-z][\w-]*)\b")
 DATED = re.compile(r"\d{4}-\d{2}-\d{2}|\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", re.I)
 SAFE = re.compile(r"^[\d\s.,+\-*/()%]+$")
 
 
+def _json_numbers(root=None):
+    """Every number in the facts.json files the kit's own scripts wrote (.ppcio/runs/*/facts.json)."""
+    out = []
+    def walk(o):
+        if isinstance(o, bool):
+            return
+        if isinstance(o, (int, float)):
+            out.append(float(o))
+        elif isinstance(o, dict):
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    base = pathlib.Path(root or os.getcwd()) / ".ppcio" / "runs"
+    for p in base.glob("*/facts.json"):
+        try:
+            walk(json.loads(p.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def _known(data_dir=None):
-    vals = [e["v"] for e in load()["entries"]]
+    vals = [e["v"] for e in load()["entries"]] + _json_numbers()
     if data_dir:
         sys.path.insert(0, str(HERE))
         from check_figures import read_export
@@ -261,15 +288,24 @@ def cmd_check(a):
     sys.path.insert(0, str(HERE))
     import check_figures as cf
     known = sorted({e["v"] for e in load()["entries"]} | {abs(e["v"]) for e in load()["entries"]})
+    if known and a.data:
+        # A cell copied exactly from the owner's own export is traceable too (AX run 12: "46.8%" lost to budget,
+        # straight from campaigns_90d.csv, failed). label_check below still catches one quoted for the wrong dates.
+        known = sorted(set(known) | set(_known(a.data)))
     if not known:
         print("NO LEDGER: no PPC.io script has run in this folder, so no figure can be traced. Run the job's scripts"
               " here (the work folder), then check again.")
         return 1
     bad_all, n_all, off_all = [], 0, []
+    skipped = []
     for f in a.files:
+        if pathlib.Path(f).name.lower() == "ppcio-memory.md":
+            skipped.append(f)  # written by the kit's own account.py, not by the agent
+            continue
         text = pathlib.Path(f).read_text(errors="replace")
         if f.lower().endswith((".html", ".htm")):
             text = _visible_text(text)
+        text = ID.sub(" ", text)  # product IDs, SKUs and codes (HT-210, 4471-B) are names, not figures
         figs = cf.figures(text)
         n_all += len(figs)
         for raw, v, unit, dec in figs:
@@ -305,6 +341,8 @@ def cmd_check(a):
         print("Each one: take it from a script's output, or get it with facts.py sum (rows of an export) or"
               " facts.py calc (arithmetic on figures already printed), then check again. Never type a figure you"
               " worked out yourself.")
+    if skipped:
+        print("Not checked (the kit wrote it): " + ", ".join(pathlib.Path(f).name for f in skipped))
     if bad_all or off_all:
         return 1
     print(f"FIGURES OK: all {n_all} figures in {len(a.files)} file(s) come from script output.")
@@ -313,6 +351,7 @@ def cmd_check(a):
 
 def _visible_text(html):
     html = re.sub(r"(?is)<(script|style|svg|head)[^>]*>.*?</\1>", " ", html)
+    html = re.sub(r'(?is)<div class="lc-y"[^>]*>.*?</div>', " ", html)  # chart scale ticks: a scale, not a claim
     html = re.sub(r"(?s)<[^>]+>", " ", html)
     import html as _h
     return _h.unescape(html)

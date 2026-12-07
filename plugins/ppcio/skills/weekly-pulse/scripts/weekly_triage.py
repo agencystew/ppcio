@@ -539,10 +539,6 @@ def print_finding(n, f):
         print(f"     {check_undo(f['first_move'])}")
 
 
-# The kit's one rule for answer length, by job. The SKILL.md files quote the same numbers.
-LENGTH_RULE = ("the skill you started from sets it: Monday check under 450 words; wasted spend and negatives about"
-               " 700; full audit about 1,200 words of prose; a drop check under 300. Tables and lists the owner"
-               " pastes go in files, not in the count.")
 # The kit's one definition of the changes file. SKILL.md files and plan_check.py use the same one.
 CHANGES_FILE_RULE = ("<account>-changes.csv, one row per change in the order to apply it: Google Ads Editor columns"
                      " plus Action, Reason, List (for a shared negative list), Check day and Undo. A step Editor"
@@ -1008,45 +1004,29 @@ def main():
         print(f"\n(CRM figures cover {checks['crm_window']}. Real lead = not spam, not out of area.)")
     if checks.get("lag_shape") and not checks["broken"]:
         acts = checks["drifting"]
-        print("\n=== HOW TO OPEN YOUR ANSWER ===")
-        print("The check tested every campaign, Brand included, against this account's own delay. Open with:")
+        print("\n=== WHAT THIS MEANS ===")
+        print("The check tested every campaign, Brand included, against this account's own delay: the short week is"
+              " conversions still arriving, not a fault. Nothing needs cutting for it; the Days to conversion report"
+              " confirms it.")
         if acts:
-            print(f"  1. The real fix: {acts[0]['campaign']}: {acts[0]['first_move']}")
-        print("  2. Last week is not finished: conversions are still arriving (the LOOKS LIKE LATE CONVERSIONS line, in"
-              " your words). Nothing is cut for it.")
-        print("Do not put a tracking check, a test booking or 'hold all changes' under Fix today. The numbers above"
-              " say the short week is normal at this delay. Mention the Days to conversion report once, as the way to"
-              " confirm it.")
+            print(f"  The one real fix: {acts[0]['campaign']}: {acts[0]['first_move']}")
     elif checks["broken"] or checks["drifting"]:
         # Blind judges, AX run 3 (7 Dec 2026): answers lost a point for moving a BROKEN item to "this week",
         # burying the first move, and giving one undo line for the whole plan.
         nb = len(checks["broken"])
-        print("\n=== ANSWER ORDER ===")
-        print("  First line: the dates judged, then the one thing limiting results and the money it costs"
-              + (" (item 1)." if nb else " (the first DRIFTING item)."))
+        # 7 Dec 2026, Stewy: answers written to a template read "like another language" next to plain Claude.
+        # So this prints what the engine knows about priority, and leaves how to say it to the model.
+        print("\n=== WHAT MATTERS MOST ===")
+        print("  The lists above are ranked by money. BROKEN costs money every day it stays; DRIFTING can wait a few"
+              " days; LEAVE ALONE is what to protect. These labels are for you, not for the owner.")
         if nb:
-            print(f"  Fix today: all {nb} BROKEN item(s), in the order above. Never move one to 'this week'.")
-        print("  This week: the DRIFTING items as one numbered list, biggest money first. Each move names the campaign,"
-              " the money, the day you check it, and its own undo step.")
-        print("  Money freed by a cut goes to the winner held back by budget, when there is one; say which.")
-        print("  Then LEAVE ALONE, by name, including every search it lists with the word never to block (a judge"
-              " marks an answer down when one is missing).")
-        # One length per job, the same here and in each SKILL.md. Printing "under 450" to every job contradicted
-        # the waste and audit skills (all 12 cold agents, 7 Dec 2026).
-        print("  Length: " + LENGTH_RULE)
-        print("  Put each change, with its check day and undo step, in the changes file beside the answer, and name"
-              " it: " + CHANGES_FILE_RULE)
-        print("  A budget raise or bid change on a campaign the tracking fault touches waits for the fixed count,"
-              " unless its case rests on figures from before the fault, or on sales value and ROAS when only the"
-              " count is wrong: say which.")
-        # AX run 9 (7 Dec 2026): a judge capped an answer at 6 for a search's cost averaged over 3 of its 6
-        # campaigns; two answers lost a point for a 90-day figure under a 'this week' heading; three for no
-        # owner's-yes step before changes go live.
-        print("  Quote figures as printed here. A search's figure is its total across every campaign above, never an"
-              " average of some of them. Every figure sits under a heading or in a sentence that names its own dates:"
-              " a 90-day or CRM figure never goes under 'this week'.")
-        print("  End the plan with one line: nothing goes live until the owner says yes to the list; then the changes"
-              " file is applied in its order.")
+            if value_mode:
+                print("  While sales counting is wrong, Google's ROAS since the fault reads too high, so a budget or bid"
+                      " change on those campaigns is judged on sales value or the figures from before it.")
+            else:
+                print("  While conversion counting is wrong, Google's cost per conversion since the fault reads too low,"
+                      " so a budget or bid change on those campaigns is judged on the figures from before it.")
+        print("  Each figure above covers the dates printed beside it, which match the owner's export.")
     _next_steps(args)
     _remember(args, checks, res)
 

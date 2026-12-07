@@ -339,10 +339,11 @@ def nice_ticks(top, most=5):
     step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
     return [round(step * k, 10) for k in range(math.ceil(top / step - 1e-9) + 1)]
 
-def line_chart(labels, series, prev=None, w=1080, h=280, fmt=None):
+def line_chart(labels, series, prev=None, w=1080, h=280, fmt=None, keep=()):
     """One axis. series: list of numbers (accent line). prev: optional dotted comparison.
     The lines are SVG that stretches to the card; the axis labels are HTML, so they stay 13 px
-    on a phone. (A scaled SVG drew them 5 px tall at 390 px wide.)"""
+    on a phone. (A scaled SVG drew them 5 px tall at 390 px wide.) Past 7 labels every other one is shown;
+    a label named in keep (the day a change went live, say) always shows (AX run 12: the key date vanished)."""
     vals = [float(v) for v in series] + [float(v) for v in (prev or [])]
     if not vals or len(series) < 2:
         return ""
@@ -353,8 +354,20 @@ def line_chart(labels, series, prev=None, w=1080, h=280, fmt=None):
     fmt_t = lambda v: fmt(v) if fmt else (f"{v:,.0f}" if float(v).is_integer() or v >= 10 else f"{v:,.1f}")
     grid = "".join(f'<line x1="0" x2="100" y1="{Y(t):.2f}" y2="{Y(t):.2f}" stroke="var(--edge)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>' for t in ticks)
     ylab = "".join(f'<span style="top:{Y(t):.2f}%">{esc(fmt_t(t))}</span>' for t in ticks)
-    step = 1 if len(labels) <= 7 else 2
-    xlab = "".join(f'<span style="left:{X(i):.2f}%">{esc(l)}</span>' for i, l in enumerate(labels) if i % step == 0 or i == len(labels) - 1)
+    # At most about 5 date labels, so two never touch on a phone (buyer run, 7 Dec: "16 Nov" ran into "23 Nov").
+    n = len(labels)
+    step = max(1, -(-n // 5))
+    show = [i for i in range(n) if i % step == 0]
+    if show and show[-1] != n - 1:
+        if (n - 1 - show[-1]) * 2 <= step and len(show) > 1:
+            show[-1] = n - 1  # too close to the last shown label: the last date wins
+        else:
+            show.append(n - 1)
+    for i, l in enumerate(labels):
+        if l in keep and i not in show:  # a kept date replaces its nearest neighbour rather than crowding it
+            show = [j for j in show if abs(j - i) * 2 > step or j in (0, n - 1)] + [i]
+    show = sorted(set(show))
+    xlab = "".join(f'<span style="left:{X(i):.2f}%">{esc(labels[i])}</span>' for i in show)
     pts = " ".join(f"{X(i):.2f},{Y(v):.2f}" for i, v in enumerate(series))
     area = f"0,100 {pts} 100,100"
     pv = (f'<polyline points="{" ".join(f"{X(i):.2f},{Y(v):.2f}" for i, v in enumerate(prev))}" fill="none" stroke="color-mix(in srgb,var(--a) 35%,#bbb)" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>' if prev else "")

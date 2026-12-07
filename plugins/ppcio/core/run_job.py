@@ -10,7 +10,7 @@ ledger (core/facts.py), and saves each step's output under .ppcio/runs/<job>/ (n
         [--budget 40000] [--currency A$] [--month 2026-11]
 
 Facts you leave out are looked up in the folder's saved account (account.py); a value nobody confirmed is
-used and printed as an assumption. Then read the brief top to bottom: the steps' output, then YOUR PART.
+used and printed as an assumption. Then read the brief top to bottom: the steps' output, then the tools for the rest.
 """
 import argparse
 import json
@@ -22,15 +22,51 @@ import sys
 
 CORE = pathlib.Path(__file__).resolve().parent
 SK = CORE.parent / "skills"
-WORDS = {"monday": 450, "waste": 700, "audit": 1200, "drop": 300}
 
 
 def find(d, *pats, exclude=()):
-    for p in sorted(pathlib.Path(d).glob("*.csv")):
-        n = p.name.lower()
-        if any(re.search(x, n) for x in pats) and not any(re.search(x, n) for x in exclude):
-            return p.name
+    """The first file matching the first pattern that matches any file (pattern order is priority)."""
+    files = sorted(pathlib.Path(d).glob("*.csv"))
+    for x in pats:
+        for p in files:
+            n = p.name.lower()
+            if re.search(x, n) and not any(re.search(e, n) for e in exclude):
+                return p.name
     return None
+
+
+def find_all(d, pat, exclude=()):
+    return [p.name for p in sorted(pathlib.Path(d).glob("*.csv"))
+            if re.search(pat, p.name.lower()) and not any(re.search(e, p.name.lower()) for e in exclude)]
+
+
+def same_window(d, name, pat):
+    """A file matching pat that covers the same days as name (both end _90d, say), else None."""
+    m = re.search(r"(\d+d)", name or "")
+    return find(d, pat + r".*" + m.group(1)) if m else None
+
+
+def working_target(d, campaigns, brand):
+    """No target given: the account's own non-brand cost per conversion over the campaigns file, as an assumption."""
+    try:
+        sys.path.insert(0, str(CORE))
+        from check_figures import read_export  # skips Google's title rows
+        _, rows = read_export(pathlib.Path(d) / campaigns)
+    except Exception:  # noqa: BLE001
+        return None, ""
+    words = [w.strip().lower() for w in (brand or "").split(",") if w.strip()] + ["brand"]
+    num = lambda v: float(re.sub(r"[^\d.\-]", "", str(v or "")) or 0)
+    cost = conv = 0.0
+    for r in rows:
+        name = (r.get("Campaign") or r.get("Campaign name") or "").lower()
+        if not name or name.startswith("total") or any(w in name for w in words):
+            continue
+        cost += num(r.get("Cost")); conv += num(r.get("Conversions") or r.get("Conv."))
+    if not conv:
+        return None, ""
+    v = round(cost / conv, 2)
+    return v, (f"working target cost per result = {v:,.2f} (assumed: the account's own non-brand cost {cost:,.2f}"
+                f" / {conv:,.1f} conversions in {campaigns}; replace it with the owner's real target)")
 
 
 def saved_facts(d, account):
@@ -91,6 +127,16 @@ def main(argv=None):
         "crm": find(d, r"crm|leads"),
     }
     shop = bool(troas or margin)
+    if not (tcpa or troas) and files["campaigns"] and a.job in ("waste", "monday", "audit"):
+        tcpa, why = working_target(d, files["campaigns"], brand)
+        if tcpa:
+            assumed.append(why)
+            try:
+                sys.path.insert(0, str(CORE))
+                import facts as _fx
+                _fx.record([(tcpa, f"{tcpa:,.2f}", why)], "run_job.py working target")
+            except Exception:  # noqa: BLE001
+                pass
     job = a.job
     runs = d / ".ppcio" / "runs" / job
     runs.mkdir(parents=True, exist_ok=True)
@@ -135,8 +181,9 @@ def main(argv=None):
         steps.append(("shop profit", c))
     if job == "audit" and files["pmax_terms"] and brand:
         c = [py, str(SK / "pmax-health-check/scripts/pmax_check.py"), "--search-terms", files["pmax_terms"],
-             "--brand-pattern", brand.replace(",", "|")]
-        c += (["--campaigns", files["campaigns"]] if files["campaigns"] else []) + (["--channels", files["pmax_channels"]] if files["pmax_channels"] else [])
+             "--brand-pattern", brand.replace(",", "|")] + (["--currency", cur] if cur else [])
+        pcamps = same_window(d, files["pmax_terms"], r"^campaign")  # same days as the terms, or none
+        c += (["--campaigns", pcamps] if pcamps else []) + (["--channels", files["pmax_channels"]] if files["pmax_channels"] else [])
         c += (["--gross-margin", str(margin)] if margin else []) + (["--target-cpa", str(tcpa)] if tcpa and not shop else [])
         steps.append(("Performance Max", c))
     if job in ("waste", "monday", "audit") and files["terms"]:
@@ -151,7 +198,7 @@ def main(argv=None):
 
     print(f"=== {job.upper()} BRIEF for {a.account or 'this account'}  (folder {d.name}) ===")
     if assumed:
-        print("Using saved facts: " + "; ".join(assumed))
+        print("Assumed (label each one as an assumption in the answer): " + "; ".join(assumed))
     missing = [n for n, v in (("brand words", brand), ("target", tcpa or troas)) if not v]
     if missing:
         print("Not known: " + ", ".join(missing) + ". Work them out from the data, label them as assumptions in the"
@@ -162,6 +209,15 @@ def main(argv=None):
         (runs / f"{i:02d}-{re.sub(r'[^a-z]+', '-', name.lower()).strip('-')}.txt").write_text(out)
         print(f"\n##### STEP {i}: {name.upper()}" + ("" if r.returncode in (0, 1) else f"  (exit {r.returncode})"))
         print(out.rstrip())
+    if job != "report" and files["daily"]:
+        # The Pro brief page (core/pro_brief.py): proof charts and fixes the owner can open.
+        c = [py, str(CORE / "pro_brief.py"), "--dir", ".", "--job", job, "--account", a.account or "", "--open"]
+        for flag, v in (("--brand", brand), ("--target-cpa", tcpa), ("--target-roas", troas), ("--margin", margin),
+                        ("--budget", budget), ("--currency", cur)):
+            if v not in (None, ""):
+                c += [flag, str(v)]
+        r = subprocess.run(c, capture_output=True, text=True, cwd=d)
+        print("\n##### " + ((r.stdout or "").strip() or "PRO BRIEF: not built (" + (r.stderr or "").strip()[-200:] + ")"))
     _your_part(job, files, runs, a, d)
     return 0
 
@@ -170,25 +226,46 @@ def _your_part(job, files, runs, a, d):
     acct = re.sub(r"[^a-z0-9]+", "-", (a.account or "account").lower()).strip("-")
     pc = SK / "ppc-playbooks/scripts/plan_check.py"
     sim = SK / "search-term-miner/scripts/simulate_negatives.py"
+    guards = SK / "ppc-playbooks/scripts/negative_guards.py"
     fx = CORE / "facts.py"
-    kw = find(d, r"keyword")
-    print("\n##### YOUR PART")
-    print("The steps above are saved in .ppcio/runs/" + job + "/ (working files, not for the owner).")
-    print("1. Judge: decide what matters most and in what order, from the figures above. Quote them as printed.")
+    rs = SK / "reporting-studio"
+    # Every keyword export: a quality-score file can miss whole campaigns, and then plan_check cannot see that a
+    # broken negative blocks them (AX run 12 held the most urgent fix that way).
+    kws = ",".join(sorted(find_all(d, r"keyword", exclude=(r"negative",)), key=lambda n: "search_keyword" not in n))
+    negs = find(d, r"negative")
+    steps = []
     if job in ("waste", "monday", "audit") and files["terms"]:
-        print(f"2. Negatives: start from {runs / 'draft-negatives.txt'}; cut any that hold a service, a place they"
-              " serve or the brand. Then check them until it prints Checks: PASS:\n"
-              f"   python3 \"{sim}\" {files['terms']} <your negatives.txt>" + (f" --keywords {kw}" if kw else ""))
-    if job in ("waste", "monday", "audit", "report"):
-        print(f"3. Changes: write {acct}-changes.csv (one row per change, in order: Editor columns plus Action, Reason,"
-              f" List, Check day, Undo), then:\n   python3 \"{pc}\" --changes {acct}-changes.csv"
+        steps.append(f"Negatives: a draft is in {runs / 'draft-negatives.txt'}. The simulator shows what each one would"
+                     " block, and the guards flag brand, service and place words:\n"
+                     f"   python3 \"{sim}\" {files['terms']} <negatives.txt>" + (f" --keywords {kws.split(',')[0]}" if kws else "")
+                     + f"\n   python3 \"{guards}\" --negatives <negatives.txt>" + (f" --names \"{a.brand}\"" if a.brand else ""))
+    if job == "report":
+        slug = acct
+        steps.append(f"Report page: the fields render_dashboard reads are in {rs / 'steps/build-lean.md'};"
+                     f" month_plan.py lands a plan on budget. Render with python3 \"{SK / 'client-report-dashboard/scripts/render_dashboard.py'}\""
+                     f" reports/{slug}/report-data.json --out reports/{slug}/final/page.html, shoot it with"
+                     f" node \"{rs / 'scripts/studio_board.cjs'}\" shot <page.html> <dir>, and verify_report.py checks its money figures.")
+    hist = f" --history {files['changes']}" if files["changes"] else ""
+    terms = f" --terms {files['terms']}" if files["terms"] else ""
+    camps = f" --campaigns {files['campaigns']}" if files["campaigns"] else ""
+    kwf = f" --keywords {kws}" if kws else ""
+    negf = f" --negatives {negs}" if negs else ""
+    pc_cmd = (f"python3 \"{pc}\" --changes {acct}-changes.csv{hist}{terms}{kwf}{camps}{negf}"
               f" --write-editor {acct}-editor.csv --answer answer.md")
-    print(f"4. A figure no step printed: python3 \"{fx}\" sum <export.csv> --col Cost [--where \"Campaign~X\"]"
-          " [--from YYYY-MM-DD --to YYYY-MM-DD] [--per Conversions], or calc \"<a> - <b>\" --label \"...\". Never your own sums.")
-    limit = WORDS.get(job)
-    print(f"5. Write answer.md" + (f" (under about {limit} words; the detail goes in the files)" if limit else "")
-          + ", then run until it prints FIGURES OK:\n"
-          f"   python3 \"{fx}\" check . answer.md <every other file you hand over>")
+    steps.append(f"Changes: if you propose changes, a CSV with Editor columns (plus Action, Reason, Check day, Undo)"
+                 " can be checked against the account's recent history and searches, and turned into an Editor import:\n   " + pc_cmd)
+    steps.append(f"Figures: every figure the steps printed is in .ppcio/facts.json. For one they did not print:"
+                 f" python3 \"{fx}\" sum <export.csv> --col Cost [--where \"Campaign~X\"] [--from --to] [--per Conversions]."
+                 f" Before handing over, python3 \"{fx}\" check . <your answer> <every file you hand over> lists any figure no script"
+                 " printed; it prints FIGURES OK when every figure traces to the data.")
+    if job != "report" and files["daily"]:
+        steps.append(f"Brief page: the page built above can take the files you hand over and refresh its figures:"
+                     f" python3 \"{CORE / 'pro_brief.py'}\" --dir . --job {job} --account \"{a.account or '<name>'}\" --answer answer.md <files>")
+    print("\n##### TOOLS FOR THE REST")
+    print("The steps above are saved in .ppcio/runs/" + job + "/ (working files). What matters, what to do and how"
+          " to say it is your call; these tools are here if they help.")
+    for t in steps:
+        print("- " + t)
 
 
 if __name__ == "__main__":
