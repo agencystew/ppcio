@@ -9,6 +9,10 @@ Newest first. How to update:
 
 In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
+## 0.10.33 (07 Dec 2026)
+
+- PPC.io Pro in ChatGPT now knows you have Pro, and the Google Ads sync uses the real budget for each of the last 28 days
+
 ## 0.10.32 (07 Dec 2026)
 
 - PPC.io Pro in the Claude app now knows you have Pro, so it no longer asks you to buy it

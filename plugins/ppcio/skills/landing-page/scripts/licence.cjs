@@ -47,7 +47,11 @@ const packIsPro = () => {
     // A chat pack leaves out jobs that need a computer, so a missing Pro skill is fine; a stub is not.
     const text = (s) => { try { return fs.readFileSync(path.join(root, 'skills', s, 'SKILL.md'), 'utf8'); } catch (e) { return null; } };
     const here = pro.map(text).filter((t) => t !== null);
-    return mark.tier === 'pro' && here.length > 0 && here.every((t) => !t.includes('<!-- ppcio-pro-stub -->'));
+    if (mark.tier !== 'pro') return false;
+    if (here.length > 0) return here.every((t) => !t.includes('<!-- ppcio-pro-stub -->'));
+    // ChatGPT runs the scripts from ppcio-tools.zip, which holds no SKILL.md. There the Pro scripts themselves
+    // are the proof: a free kit's Pro skills are stubs with no scripts, so a copied marker still opens nothing.
+    return pro.some((s) => { try { return fs.readdirSync(path.join(root, 'skills', s, 'scripts')).length > 0; } catch (e) { return false; } });
   } catch (e) { return false; }
 };
 const saved = () => {
@@ -229,7 +233,7 @@ async function linkWait(seconds) {
 const [cmd, a, b] = process.argv.slice(2);
 if (cmd === 'status') {
   const r = saved();
-  console.log(r.ok ? `${plan(r)} until ${r.d.x || 'no end date'}` : `FREE${r.why ? ` (${r.why})` : ''}`);
+  console.log(r.ok ? (r.d.x ? `${plan(r)} until ${r.d.x}` : `${plan(r)}, for life`) : `FREE${r.why ? ` (${r.why})` : ''}`);
 } else if (cmd === 'unlock') {
   const r = check(a);
   if (!r.ok) { console.log(`NOT UNLOCKED: ${r.why}`); process.exit(1); }

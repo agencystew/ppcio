@@ -222,7 +222,7 @@ function collectAccount(out) {
     rows('SELECT change_event.change_date_time, change_event.user_email, change_event.change_resource_type, ' +
       'change_event.resource_change_operation, change_event.changed_fields, change_event.old_resource, ' +
       'change_event.new_resource, campaign.name FROM change_event ' +
-      "WHERE change_event.change_date_time >= '" + chFrom + "' AND change_event.change_date_time <= '" + to +
+      "WHERE change_event.change_date_time >= '" + chFrom + "' AND change_event.change_date_time <= '" + ymd(new Date(), tz) +
       " 23:59:59' ORDER BY change_event.change_date_time DESC LIMIT 1000").forEach(function (r) {
       var ce = r.changeEvent;
       out.change_history.push([name, ce.changeDateTime, ce.userEmail || '', r.campaign ? r.campaign.name : '',
