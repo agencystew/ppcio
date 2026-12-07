@@ -35,7 +35,27 @@ function check(key) {
   if (d.x && new Date(d.x + 'T23:59:59Z') < new Date()) return { ok: false, why: `This licence ended on ${d.x}. Renew it at ppc.io.`, d };
   return { ok: true, d };
 }
-const saved = () => { try { return check(fs.readFileSync(KEYFILE, 'utf8')); } catch (e) { return { ok: false }; } };
+// A Pro chat-app pack (Claude app, ChatGPT) is made for one buyer after they pay, and it carries
+// every Pro skill in full. A chat sandbox has no saved key and no way to link, so that pack is the
+// licence there (7 Dec 2026: the Pro pack said FREE and pitched Pro to a paying buyer). The marker
+// counts only when every Pro skill is really full: a free install has stubs, so a copied marker opens nothing.
+const packIsPro = () => {
+  try {
+    const root = path.resolve(__dirname, '../../..');
+    const mark = JSON.parse(fs.readFileSync(path.join(root, 'pro-pack.json'), 'utf8'));
+    const pro = JSON.parse(fs.readFileSync(path.join(root, 'tiers.json'), 'utf8')).pro || [];
+    // A chat pack leaves out jobs that need a computer, so a missing Pro skill is fine; a stub is not.
+    const text = (s) => { try { return fs.readFileSync(path.join(root, 'skills', s, 'SKILL.md'), 'utf8'); } catch (e) { return null; } };
+    const here = pro.map(text).filter((t) => t !== null);
+    return mark.tier === 'pro' && here.length > 0 && here.every((t) => !t.includes('<!-- ppcio-pro-stub -->'));
+  } catch (e) { return false; }
+};
+const saved = () => {
+  let r = { ok: false };
+  try { r = check(fs.readFileSync(KEYFILE, 'utf8')); } catch (e) {}
+  if (!r.ok && packIsPro()) return { ok: true, d: { p: 'pro' }, pack: true };
+  return r;
+};
 const plan = r => r.ok ? String(r.d.p || 'pro').toUpperCase() : 'FREE';
 
 
@@ -222,6 +242,7 @@ if (cmd === 'status') {
 } else if (cmd === 'link') {
   // link: start (prints LINK, CODE). link wait [seconds]: checks for the click (default 5 s; up to 600 when asked).
   const r = saved();
+  if (r.pack) { console.log('LINKED: this app already has PPC.io Pro. The Pro plugin you added is your licence here, so there is nothing to link.'); process.exit(0); }
   if (a !== 'wait' && r.ok && r.d.m) { console.log(`LINKED: this machine already has PPC.io ${plan(r) === 'TEAM' ? 'Team' : 'Pro'}.`); process.exit(0); }
   (a === 'wait' ? linkWait(b ? Math.min(Math.max(Number(b) || 100, 1), 600) : null) : linkStart().then(() => 0))
     .then((code) => process.exit(code))
@@ -232,6 +253,7 @@ if (cmd === 'status') {
 } else if (cmd === 'library') {
   const r = saved();
   if (!r.ok) { console.log(`LOCKED: the full style library comes with PPC.io Pro. ${BUY}`); process.exit(4); }
+  if (r.pack) { console.log('LIBRARY NOT IN THIS APP: the 322-page style library downloads in Claude Code (the Code tab of the Claude desktop app). Everything else works here.'); process.exit(1); }
   getLibrary(fs.readFileSync(KEYFILE, 'utf8').trim()).catch((e) => { console.log(`LIBRARY NOT DOWNLOADED: ${e.message}`); process.exit(1); });
 } else if (cmd === 'need') {
   const r = saved();

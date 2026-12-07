@@ -9,6 +9,10 @@ Newest first. How to update:
 
 In claude.ai and ChatGPT, the first job after an update says in one line what changed since your memory file was written.
 
+## 0.10.32 (07 Dec 2026)
+
+- PPC.io Pro in the Claude app now knows you have Pro, so it no longer asks you to buy it
+
 ## 0.10.31 (07 Dec 2026)
 
 - Clearer answers: one main call that stays the same across chats, plain-words memory, and chart dates that read well on a phone
