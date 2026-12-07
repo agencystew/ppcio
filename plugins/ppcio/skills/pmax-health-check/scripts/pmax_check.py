@@ -208,6 +208,12 @@ def add_lead_and_channel_checks(res, lead_conv, channels, target_cpa, days):
 
 
 def main():
+    try:  # record every printed figure in the folder's ledger (core/facts.py): answers quote only these
+        import importlib.util as _ilu, os as _os
+        _sp = _ilu.spec_from_file_location("ppcio_facts", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "core", "facts.py"))
+        _fx = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_fx); _fx.capture(__file__)
+    except Exception:
+        pass
     ap = argparse.ArgumentParser(description="Performance Max Incremental ROAS, P&L & Brand-Cannibalization Calculator")
     ap.add_argument("--campaigns", help="Campaigns CSV containing PMax row(s)")
     ap.add_argument("--search-terms", help="PMax Search Terms CSV (with Cost, Conversions, Conv. value)")

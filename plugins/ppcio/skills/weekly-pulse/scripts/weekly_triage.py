@@ -665,6 +665,12 @@ def budget_fit(rows, checks, target, monthly, cur="$", value=False):
 
 
 def main():
+    try:  # record every printed figure in the folder's ledger (core/facts.py): answers quote only these
+        import importlib.util as _ilu, os as _os
+        _sp = _ilu.spec_from_file_location("ppcio_facts", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "core", "facts.py"))
+        _fx = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_fx); _fx.capture(__file__)
+    except Exception:
+        pass
     ap = argparse.ArgumentParser(description="Weekly Pulse: what broke, what drifts, what to leave alone")
     ap.add_argument("--daily", help="Daily campaign CSV (at least 14 days, ideally 35+ days)")
     ap.add_argument("--dir", help="Folder of exports. Finds the daily, CRM, conversion actions, change history and campaign files by their headers")
